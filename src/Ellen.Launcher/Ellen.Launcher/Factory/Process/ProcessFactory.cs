@@ -193,8 +193,14 @@ public sealed class ProcessFactory
 
     public static void StartUsingShellExecuteRunAs(string fileName)
     {
+        StartUsingShellExecuteRunAs(fileName, arguments: null);
+    }
+
+    public static void StartUsingShellExecuteRunAs(string fileName, string? arguments)
+    {
         global::System.Diagnostics.Process.Start(new global::System.Diagnostics.ProcessStartInfo
         {
+            Arguments = arguments,
             FileName = fileName,
             UseShellExecute = true,
             Verb = "runas",
@@ -203,6 +209,10 @@ public sealed class ProcessFactory
 
     /// <summary>
     /// 以管理员权限重新启动当前进程；发起成功后当前实例会退出。
+    /// 继任实例带 <c>--elevated-restart</c> 标记 + 当前 PID，等本进程退出后再做单实例检查——
+    /// 否则本进程的 <c>Environment.Exit(0)</c> 与继任实例的单实例检查存在竞态：
+    /// 继任实例可能把还没死透的本进程当成「已运行实例」走轻量重定向后自己退出，
+    /// 本进程随后也退出，应用无声消失（用户视角：启动后「自动退出」，无崩溃日志）。
     /// </summary>
     /// <returns>是否成功发起了提权重启（用户在 UAC 弹窗点「否」时返回 false）。</returns>
     public static bool TryRestartElevated()
@@ -212,7 +222,7 @@ public sealed class ProcessFactory
             string? currentProcessPath = Environment.ProcessPath ?? global::System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
             ArgumentNullException.ThrowIfNull(currentProcessPath);
 
-            StartUsingShellExecuteRunAs(currentProcessPath);
+            StartUsingShellExecuteRunAs(currentProcessPath, $"{Bootstrap.ElevatedRestartArgument} {Environment.ProcessId}");
             Environment.Exit(0);
             return true;
         }

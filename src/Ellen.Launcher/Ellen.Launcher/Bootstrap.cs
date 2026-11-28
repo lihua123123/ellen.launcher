@@ -17,6 +17,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using System.Threading;
 using WinRT;
 
 [assembly: DisableRuntimeMarshalling]
@@ -112,6 +113,14 @@ public static partial class Bootstrap
         {
             Environment.ExitCode = Ellen.Launcher.Service.EnemyArchive.WikiBenchRunner.RunAsync(benchOutput).GetAwaiter().GetResult();
             return;
+        }
+
+        // 提权重启的继任实例：等发起重启的前一个进程退出后，再进入单实例检查。
+        // 否则旧实例的 Environment.Exit(0) 与新实例的单实例检查竞态时，
+        // 新实例会把垂死的旧实例当成「已运行实例」重定向后退出，应用无声消失。
+        if (TryGetElevatedRestartPredecessorPid(args, out int predecessorPid))
+        {
+            WaitForProcessExit(predecessorPid, TimeSpan.FromSeconds(3));
         }
 
         // Check for toast notification helper process (non-elevated, launched via explorer.exe).
@@ -239,6 +248,53 @@ public static partial class Bootstrap
     /// </summary>
     internal static bool SingleInstanceBypass()
         => string.Equals(Environment.GetEnvironmentVariable("ELLEN_DISABLE_SINGLE_INSTANCE"), "1", StringComparison.Ordinal);
+
+    /// <summary>
+    /// 提权重启继任实例的启动标记；由 <see cref="ProcessFactory.TryRestartElevated"/> 传入，
+    /// 后随发起重启的前一个进程的 PID。
+    /// </summary>
+    public const string ElevatedRestartArgument = "--elevated-restart";
+
+    private static bool TryGetElevatedRestartPredecessorPid(string[] args, out int pid)
+    {
+        pid = default;
+
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (string.Equals(args[i], ElevatedRestartArgument, StringComparison.Ordinal)
+                && int.TryParse(args[i + 1], out int parsed))
+            {
+                pid = parsed;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static void WaitForProcessExit(int pid, TimeSpan timeout)
+    {
+        Stopwatch watch = Stopwatch.StartNew();
+
+        while (watch.Elapsed < timeout)
+        {
+            try
+            {
+                using Process process = Process.GetProcessById(pid);
+                if (process.HasExited)
+                {
+                    return;
+                }
+            }
+            catch (ArgumentException)
+            {
+                // GetProcessById 找不到进程 = 前任已退出
+                return;
+            }
+
+            Thread.Sleep(50);
+        }
+    }
 
     private static bool ShouldRestartAsAdmin()
     {

@@ -31,6 +31,14 @@ public sealed class CardVerificationHeaders
         return Create("/event/game_record_zzz/api/zzz/note", $"{HoyolabOptions.ToolVersion}_#/zzz", 9);
     }
 
+    /// <summary>
+    /// 星穹铁道便笺的人机验证参数：挑战路径是 hkrpg note，游戏编号为星穹铁道。
+    /// </summary>
+    public static CardVerificationHeaders CreateForStarRailNote()
+    {
+        return Create("/game_record/app/hkrpg/api/note", $"{HoyolabOptions.ToolVersion}_#/sr", 3);
+    }
+
     public static CardVerificationHeaders CreateForIndex(IApiEndpoints apiEndpoints)
     {
         return Create(apiEndpoints.GameRecordIndexPath());

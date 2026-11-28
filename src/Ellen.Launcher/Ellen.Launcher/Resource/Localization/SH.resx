@@ -2739,6 +2739,36 @@
   <data name="ViewPageDailyNoteZenlessWeeklyTask" xml:space="preserve">
     <value>丽都周纪</value>
   </data>
+  <data name="ViewPageDailyNoteStarRailExpedition" xml:space="preserve">
+    <value>委托</value>
+  </data>
+  <data name="ViewPageDailyNoteStarRailLoadFailed" xml:space="preserve">
+    <value>暂时无法获取星穹铁道便笺，请稍后点「刷新」重试</value>
+  </data>
+  <data name="ViewPageDailyNoteStarRailReserve" xml:space="preserve">
+    <value>后备开拓力</value>
+  </data>
+  <data name="ViewPageDailyNoteStarRailReserveStoring" xml:space="preserve">
+    <value>储存中</value>
+  </data>
+  <data name="ViewPageDailyNoteStarRailRogue" xml:space="preserve">
+    <value>模拟宇宙</value>
+  </data>
+  <data name="ViewPageDailyNoteStarRailRogueTourn" xml:space="preserve">
+    <value>差分宇宙 {0}/{1}</value>
+  </data>
+  <data name="ViewPageDailyNoteStarRailStamina" xml:space="preserve">
+    <value>开拓力</value>
+  </data>
+  <data name="ViewPageDailyNoteStarRailStaminaFull" xml:space="preserve">
+    <value>已回满</value>
+  </data>
+  <data name="ViewPageDailyNoteStarRailStaminaRecovering" xml:space="preserve">
+    <value>将于 {0:MM.dd HH:mm} 恢复满值</value>
+  </data>
+  <data name="ViewPageDailyNoteStarRailTrain" xml:space="preserve">
+    <value>本周活跃</value>
+  </data>
         <data name="ViewPageFeedbackCurrentProxyNoProxyDescription" xml:space="preserve">
     <value>无代理</value>
   </data>

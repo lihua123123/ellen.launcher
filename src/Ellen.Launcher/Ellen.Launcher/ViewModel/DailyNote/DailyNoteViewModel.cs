@@ -21,6 +21,8 @@ using Ellen.Launcher.UI.Xaml.View.Dialog;
 using Ellen.Launcher.UI.Xaml.View.Page;
 using Ellen.Launcher.UI.Xaml.View.Window.WebView2;
 using Ellen.Launcher.ViewModel.Game;
+using Ellen.Launcher.Web.Hoyolab.Takumi.GameRecord.StarRail;
+using Microsoft.Extensions.DependencyInjection;
 using Ellen.Launcher.Web.Hoyolab.Takumi.Binding;
 using Ellen.Launcher.Web.Hoyolab.Takumi.Event.BbsSignReward;
 using Ellen.Launcher.Web.Hoyolab.Takumi.GameRecord.ZZZ;
@@ -72,6 +74,12 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel
     public partial ObservableCollection<ZenlessNoteEntry>? ZenlessNoteEntries { get; set; }
 
     /// <summary>
+    /// 星穹铁道便笺列。与绝区零便笺同款：不落库，进页面/刷新时联网拉取。
+    /// </summary>
+    [ObservableProperty]
+    public partial ObservableCollection<StarRailNoteEntry>? StarRailNoteEntries { get; set; }
+
+    /// <summary>
     /// 按米游社账号分好组的便笺，页面上一组（一个账号）一张卡片。
     /// </summary>
     [ObservableProperty]
@@ -95,19 +103,21 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel
             // 和下方绝区零便笺「进页面即拉取」的表现保持一致。
             ObservableCollection<DailyNoteEntry> entries = await dailyNoteService.GetDailyNoteEntryCollectionAsync(metadataContext, true, token).ConfigureAwait(false);
 
-            // 绝区零便笺只在内存里，失败不影响原神部分。
-            // 与原神便笺共用「是否添加过便笺」这一开关：没添加便笺的账号不显示绝区零列。
+            // 绝区零 / 星穹铁道便笺只在内存里，失败不影响原神部分。
+            // 与原神便笺共用「是否添加过便笺」这一开关：没添加便笺的账号不显示这两列。
             ObservableCollection<ZenlessNoteEntry> zenlessEntries = await CreateZenlessNoteEntriesAsync(users.Source, entries, token).ConfigureAwait(false);
+            ObservableCollection<StarRailNoteEntry> starRailEntries = await CreateStarRailNoteEntriesAsync(users.Source, entries, token).ConfigureAwait(false);
 
             await taskContext.SwitchToMainThreadAsync();
             Users = users;
             DailyNoteEntries = entries;
             ZenlessNoteEntries = zenlessEntries;
+            StarRailNoteEntries = starRailEntries;
 
             RebuildCards();
 
-            // 添加 / 移除原神便笺后，绝区零便笺的可见账号集合也会变化，一并重建卡片
-            entries.CollectionChanged += (_, _) => RefreshZenlessEntriesAsync().SafeForget();
+            // 添加 / 移除原神便笺后，绝区零 / 星穹铁道便笺的可见账号集合也会变化，一并重建卡片
+            entries.CollectionChanged += (_, _) => RefreshDerivedEntriesAsync().SafeForget();
             return true;
         }
         catch (EllenException ex)
@@ -147,16 +157,16 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel
         SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Refresh daily note", "DailyNoteViewModel.Command"));
         await dailyNoteService.RefreshDailyNotesAsync().ConfigureAwait(false);
 
-        // 绝区零便笺只在内存里，按当前已添加便笺的账号重建并重新拉取一次，
-        // 这样刚添加的账号也会出现绝区零列，移除后也会随之消失。
-        await RefreshZenlessEntriesAsync().ConfigureAwait(false);
+        // 绝区零 / 星穹铁道便笺只在内存里，按当前已添加便笺的账号重建并重新拉取一次，
+        // 这样刚添加的账号也会出现新列，移除后也会随之消失。
+        await RefreshDerivedEntriesAsync().ConfigureAwait(false);
     }
 
     /// <summary>
-    /// 重新创建绝区零便笺卡片：只对已经添加过实时便笺的账号显示。
+    /// 重新创建绝区零 / 星穹铁道便笺列：只对已经添加过实时便笺的账号显示。
     /// 失败的角色保留错误信息，不影响原神便笺。
     /// </summary>
-    private async Task RefreshZenlessEntriesAsync()
+    private async Task RefreshDerivedEntriesAsync()
     {
         if (Users is null)
         {
@@ -164,10 +174,12 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel
         }
 
         ObservableCollection<DailyNoteEntry>? genshinEntries = DailyNoteEntries;
-        ObservableCollection<ZenlessNoteEntry> entries = await CreateZenlessNoteEntriesAsync(Users.Source, genshinEntries ?? []).ConfigureAwait(false);
+        ObservableCollection<ZenlessNoteEntry> zenlessEntries = await CreateZenlessNoteEntriesAsync(Users.Source, genshinEntries ?? []).ConfigureAwait(false);
+        ObservableCollection<StarRailNoteEntry> starRailEntries = await CreateStarRailNoteEntriesAsync(Users.Source, genshinEntries ?? []).ConfigureAwait(false);
 
         await taskContext.SwitchToMainThreadAsync();
-        ZenlessNoteEntries = entries;
+        ZenlessNoteEntries = zenlessEntries;
+        StarRailNoteEntries = starRailEntries;
         RebuildCards();
     }
 
@@ -230,9 +242,49 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel
         ];
     }
 
+    /// <summary>
+    /// 为一个米游社账号下的每个星穹铁道角色建一列便笺。
+    /// 角色走绑定接口（<see cref="IGameRoleCollectionService"/> 内部带 5 分钟缓存）。
+    /// 与绝区零列同款门控：只有该账号添加过实时便笺才显示。
+    /// </summary>
+    private async ValueTask<ObservableCollection<StarRailNoteEntry>> CreateStarRailNoteEntriesAsync(
+        IEnumerable<BindingUser> users,
+        IEnumerable<DailyNoteEntry> genshinEntries,
+        CancellationToken token = default)
+    {
+        HashSet<Guid> trackedUserIds = genshinEntries.Select(static entry => entry.UserId).ToHashSet();
+        List<StarRailNoteEntry> entries = [];
+
+        foreach (BindingUser user in users)
+        {
+            if (user.Entity.IsOversea || !trackedUserIds.Contains(user.InnerId))
+            {
+                // 国际服 fp 逻辑与国服不同，先只做国服；未添加便笺的账号也不显示星穹铁道列
+                continue;
+            }
+
+            ImmutableArray<SignInGameRole> roles = await gameRoleCollectionService.GetRolesAsync(user, token).ConfigureAwait(false);
+            foreach (SignInGameRole role in roles)
+            {
+                if (role.Game is SignInGame.StarRail)
+                {
+                    entries.Add(new(serviceProvider.GetRequiredService<IStarRailGameRecordClient>(), taskContext, user.Entity, role));
+                }
+            }
+        }
+
+        if (entries.Count is 0)
+        {
+            return [];
+        }
+
+        await Task.WhenAll(entries.Select(entry => entry.UpdateAsync(token).AsTask())).ConfigureAwait(false);
+        return [.. entries];
+    }
+
     private void RebuildCards()
     {
-        DailyNoteCards = DailyNoteAccountCard.CreateFrom(DailyNoteEntries ?? [], ZenlessNoteEntries ?? [], LookupAccount);
+        DailyNoteCards = DailyNoteAccountCard.CreateFrom(DailyNoteEntries ?? [], ZenlessNoteEntries ?? [], StarRailNoteEntries ?? [], LookupAccount);
     }
 
     private (string? Nickname, Uri? AvatarUri, string? Aid) LookupAccount(Guid userId)

@@ -11,9 +11,7 @@ namespace Ellen.Launcher.ViewModel.DailyNote;
 /// <summary>
 /// 一个米游社账号对应的一张便笺卡片。
 /// 顶部是账号头像 + 昵称 + UID 与整张卡共用的操作按钮，
-/// 卡内每个角色（原神 / 绝区零）横向并排一列，整张卡左下角只有一条刷新时间。
-///
-/// 目前只承载原神与绝区零两种便笺，不包含星穹铁道。
+/// 卡内每个角色（原神 / 绝区零 / 星穹铁道）横向并排一列，整张卡左下角只有一条刷新时间。
 /// </summary>
 public sealed partial class DailyNoteAccountCard : ObservableObject
 {
@@ -51,6 +49,9 @@ public sealed partial class DailyNoteAccountCard : ObservableObject
                     entry.PropertyChanged += OnColumnPropertyChanged;
                     break;
                 case ZenlessNoteEntry entry:
+                    entry.PropertyChanged += OnColumnPropertyChanged;
+                    break;
+                case StarRailNoteEntry entry:
                     entry.PropertyChanged += OnColumnPropertyChanged;
                     break;
             }
@@ -196,6 +197,7 @@ public sealed partial class DailyNoteAccountCard : ObservableObject
                 {
                     DailyNoteEntry entry => entry.RefreshTime,
                     ZenlessNoteEntry entry => entry.RefreshTime,
+                    StarRailNoteEntry entry => entry.RefreshTime,
                     _ => default,
                 };
 
@@ -212,14 +214,16 @@ public sealed partial class DailyNoteAccountCard : ObservableObject
     }
 
     /// <summary>
-    /// 按米游社账号把原神便笺与绝区零便笺合成一张张卡片。
+    /// 按米游社账号把原神 / 绝区零 / 星穹铁道便笺合成一张张卡片。
     /// </summary>
     /// <param name="genshinEntries">原神便笺。</param>
     /// <param name="zenlessEntries">绝区零便笺。</param>
+    /// <param name="starRailEntries">星穹铁道便笺。</param>
     /// <param name="accountLookup">按账号 Id 取昵称 / 头像 / Aid。</param>
     public static ObservableCollection<DailyNoteAccountCard> CreateFrom(
         IEnumerable<DailyNoteEntry> genshinEntries,
         IEnumerable<ZenlessNoteEntry> zenlessEntries,
+        IEnumerable<StarRailNoteEntry> starRailEntries,
         Func<Guid, (string? Nickname, Uri? AvatarUri, string? Aid)> accountLookup)
     {
         List<DailyNoteAccountCard> cards = [];
@@ -247,6 +251,11 @@ public sealed partial class DailyNoteAccountCard : ObservableObject
         }
 
         foreach (ZenlessNoteEntry entry in zenlessEntries)
+        {
+            GetColumns(entry.UserId).Add(entry);
+        }
+
+        foreach (StarRailNoteEntry entry in starRailEntries)
         {
             GetColumns(entry.UserId).Add(entry);
         }

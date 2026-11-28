@@ -799,10 +799,237 @@
             </StackPanel>
         </DataTemplate>
 
+        <!--  星穹铁道角色一列：与绝区零同款行高 / 进度条样式，内容换成开拓力、后备开拓力、委托、模拟宇宙、本周活跃  -->
+        <DataTemplate x:Key="StarRailNoteColumnTemplate" x:DataType="shvd:StarRailNoteEntry">
+            <StackPanel
+                Width="308"
+                Spacing="8">
+                <Grid MinHeight="40">
+                    <TextBlock
+                        Margin="4,2,0,4"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource BaseTextBlockStyle}"
+                        Text="{Binding RoleDisplay}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="NoWrap"/>
+                </Grid>
+
+                <StackPanel Spacing="6" Visibility="{Binding HasNote, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <!--  开拓力  -->
+                    <Grid Style="{ThemeResource GridShimmerStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar
+                            Grid.ColumnSpan="2"
+                            Height="40"
+                            MinHeight="48"
+                            Margin="-1"
+                            Background="{x:Null}"
+                            BorderBrush="{x:Null}"
+                            BorderThickness="0"
+                            CornerRadius="{ThemeResource ControlCornerRadius}"
+                            Maximum="{Binding Note.StaminaMax, Mode=OneWay}"
+                            Opacity="{StaticResource LargeBackgroundProgressBarOpacity}"
+                            Value="{Binding Note.StaminaCurrent, Mode=OneWay}"/>
+                        <Image
+                            Grid.Column="0"
+                            Width="28"
+                            Height="28"
+                            Margin="4,0,0,0"
+                            VerticalAlignment="Center"
+                            Source="ms-appx:///Resource/Icon/UI_GameIcon_StarRail.png"/>
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="8,0,12,0"
+                            VerticalAlignment="Center">
+                            <TextBlock
+                                Style="{StaticResource SubtitleTextBlockStyle}"
+                                Text="{Binding Note.FormattedStamina, Mode=OneWay}"
+                                TextWrapping="NoWrap"/>
+                            <TextBlock
+                                Opacity="0.6"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{Binding Note.StaminaDescription, Mode=OneWay}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!--  后备开拓力  -->
+                    <Grid MinHeight="48" Style="{ThemeResource GridShimmerStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar
+                            Grid.ColumnSpan="2"
+                            Height="40"
+                            MinHeight="48"
+                            Margin="-1"
+                            Background="{x:Null}"
+                            BorderBrush="{x:Null}"
+                            BorderThickness="0"
+                            CornerRadius="{ThemeResource ControlCornerRadius}"
+                            Maximum="{Binding Note.ReserveStaminaProgressMax, Mode=OneWay}"
+                            Opacity="{StaticResource LargeBackgroundProgressBarOpacity}"
+                            Value="{Binding Note.ReserveStaminaCurrent, Mode=OneWay}"/>
+                        <Border
+                            Grid.Column="0"
+                            Width="28"
+                            Height="28"
+                            Margin="4,0,0,0"
+                            VerticalAlignment="Center"/>
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="8,0,12,0"
+                            VerticalAlignment="Center">
+                            <TextBlock
+                                Style="{StaticResource SubtitleTextBlockStyle}"
+                                Text="{Binding Note.FormattedReserveStamina, Mode=OneWay}"
+                                TextWrapping="NoWrap"/>
+                            <TextBlock
+                                Opacity="0.6"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{Binding Note.ReserveStaminaDescription, Mode=OneWay}"
+                                TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!--  委托  -->
+                    <Grid Style="{ThemeResource GridShimmerStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar
+                            Grid.ColumnSpan="2"
+                            Height="40"
+                            MinHeight="48"
+                            Margin="-1"
+                            Background="{x:Null}"
+                            BorderBrush="{x:Null}"
+                            BorderThickness="0"
+                            CornerRadius="{ThemeResource ControlCornerRadius}"
+                            Maximum="{Binding Note.ExpeditionMax, Mode=OneWay}"
+                            Opacity="{StaticResource LargeBackgroundProgressBarOpacity}"
+                            Value="{Binding Note.ExpeditionCurrent, Mode=OneWay}"/>
+                        <Border
+                            Grid.Column="0"
+                            Width="28"
+                            Height="28"
+                            Margin="4,0,0,0"/>
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="8,0,12,0"
+                            VerticalAlignment="Center">
+                            <TextBlock
+                                Style="{StaticResource SubtitleTextBlockStyle}"
+                                Text="{Binding Note.FormattedExpedition, Mode=OneWay}"
+                                TextWrapping="NoWrap"/>
+                            <TextBlock
+                                Opacity="0.6"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{Binding Note.ExpeditionLabel, Mode=OneWay}"
+                                TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!--  模拟宇宙（说明行是差分宇宙周常积分）  -->
+                    <Grid Style="{ThemeResource GridShimmerStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar
+                            Grid.ColumnSpan="2"
+                            Height="40"
+                            MinHeight="48"
+                            Margin="-1"
+                            Background="{x:Null}"
+                            BorderBrush="{x:Null}"
+                            BorderThickness="0"
+                            CornerRadius="{ThemeResource ControlCornerRadius}"
+                            Maximum="{Binding Note.RogueMax, Mode=OneWay}"
+                            Opacity="{StaticResource LargeBackgroundProgressBarOpacity}"
+                            Value="{Binding Note.RogueCurrent, Mode=OneWay}"/>
+                        <Border
+                            Grid.Column="0"
+                            Width="28"
+                            Height="28"
+                            Margin="4,0,0,0"/>
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="8,0,12,0"
+                            VerticalAlignment="Center">
+                            <TextBlock
+                                Style="{StaticResource SubtitleTextBlockStyle}"
+                                Text="{Binding Note.FormattedRogue, Mode=OneWay}"
+                                TextWrapping="NoWrap"/>
+                            <TextBlock
+                                Opacity="0.6"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{Binding Note.RogueDescription, Mode=OneWay}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!--  本周活跃  -->
+                    <Grid Style="{ThemeResource GridShimmerStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar
+                            Grid.ColumnSpan="2"
+                            Height="40"
+                            MinHeight="48"
+                            Margin="-1"
+                            Background="{x:Null}"
+                            BorderBrush="{x:Null}"
+                            BorderThickness="0"
+                            CornerRadius="{ThemeResource ControlCornerRadius}"
+                            Maximum="{Binding Note.TrainScoreMax, Mode=OneWay}"
+                            Opacity="{StaticResource LargeBackgroundProgressBarOpacity}"
+                            Value="{Binding Note.TrainScoreCurrent, Mode=OneWay}"/>
+                        <Border
+                            Grid.Column="0"
+                            Width="28"
+                            Height="28"
+                            Margin="4,0,0,0"/>
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="8,0,12,0"
+                            VerticalAlignment="Center">
+                            <TextBlock
+                                Style="{StaticResource SubtitleTextBlockStyle}"
+                                Text="{Binding Note.FormattedTrainScore, Mode=OneWay}"
+                                TextWrapping="NoWrap"/>
+                            <TextBlock
+                                Opacity="0.6"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{Binding Note.TrainScoreLabel, Mode=OneWay}"
+                                TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <TextBlock
+                    Opacity="0.7"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Text="{Binding LoadFailedText}"
+                    TextWrapping="Wrap"
+                    Visibility="{Binding HasNote, Converter={StaticResource BoolToVisibilityRevertConverter}}"/>
+            </StackPanel>
+        </DataTemplate>
+
         <shvd:DailyNoteColumnTemplateSelector
             x:Key="DailyNoteColumnTemplateSelector"
             GenshinTemplate="{StaticResource GenshinNoteColumnTemplate}"
-            ZenlessTemplate="{StaticResource ZenlessNoteColumnTemplate}"/>
+            ZenlessTemplate="{StaticResource ZenlessNoteColumnTemplate}"
+            StarRailTemplate="{StaticResource StarRailNoteColumnTemplate}"/>
 
         <!--  同一个米游社账号下的角色共用一张卡片  -->
         <DataTemplate x:Key="DailyNoteAccountCardTemplate" x:DataType="shvd:DailyNoteAccountCard">

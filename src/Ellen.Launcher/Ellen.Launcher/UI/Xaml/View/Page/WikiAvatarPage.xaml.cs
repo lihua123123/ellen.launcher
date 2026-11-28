@@ -17,4 +17,10 @@ public sealed partial class WikiAvatarPage : ScopedPage
     {
         InitializeDataContext<WikiAvatarViewModel>();
     }
+
+    /// <summary>
+    /// 命中 Frame 缓存（`WikiAvatarPage.xaml` 根节点上的 `NavigationCacheMode="Required"`）：
+    /// 与 WikiMonsterPage 同款，离开视觉树不拆 ViewModel / 容器，二次进入零实例化。
+    /// </summary>
+    protected override bool PreserveOnUnload => true;
 }

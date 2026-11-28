@@ -81,6 +81,7 @@ public sealed partial class RedeemService : IRedeemService
         return role.GameBiz switch
         {
             "hk4e_cn" => role.Game is SignInGame.Genshin && role.Region is "cn_gf01" or "cn_qd01",
+            "hkrpg_cn" => role.Game is SignInGame.StarRail && role.Region is "prod_gf_cn" or "prod_qd_cn",
             "nap_cn" => role.Game is SignInGame.ZenlessZoneZero && role.Region is "prod_gf_cn" or "prod_qd_cn",
             _ => false,
         };

@@ -962,6 +962,37 @@
                                                         </StackPanel>
                                                     </ScrollViewer>
                                                 </PivotItem>
+                                                <PivotItem Header="{shuxm:ResourceString Name=ServiceSignInGameStarRail}">
+                                                    <ScrollViewer MaxHeight="360">
+                                                        <StackPanel Padding="0,4,0,4" Spacing="10">
+                                                            <TextBlock Style="{ThemeResource BaseTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewRedeemManualCode}"/>
+                                                            <Grid ColumnSpacing="8">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBox
+                                                                    MaxLength="128"
+                                                                    PlaceholderText="{shuxm:ResourceString Name=ViewRedeemManualCodePlaceholder}"
+                                                                    Text="{Binding DataContext.StarRailManualCode, Source={StaticResource ViewModelBindingProxy}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                                                <Button
+                                                                    Grid.Column="1"
+                                                                    Command="{Binding DataContext.RedeemStarRailManualCodeCommand, Source={StaticResource ViewModelBindingProxy}}"
+                                                                    Content="{shuxm:ResourceString Name=ViewRedeemSubmit}"
+                                                                    IsEnabled="{Binding DataContext.CanRedeemCode, Source={StaticResource ViewModelBindingProxy}, Mode=OneWay}"/>
+                                                            </Grid>
+                                                            <TextBlock Style="{ThemeResource BaseTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewRedeemLiveSection}"/>
+                                                            <TextBlock
+                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                                Text="{shuxm:ResourceString Name=ViewRedeemLiveEmpty}"
+                                                                Visibility="{Binding DataContext.StarRailRedeemCodes, Source={StaticResource ViewModelBindingProxy}, Mode=OneWay, Converter={StaticResource EmptyCollectionToVisibilityRevertConverter}}"/>
+                                                            <ItemsControl
+                                                                ItemTemplate="{StaticResource LiveRedeemCodeTemplate}"
+                                                                ItemsPanel="{ThemeResource StackPanelSpacing8Template}"
+                                                                ItemsSource="{Binding DataContext.StarRailRedeemCodes, Source={StaticResource ViewModelBindingProxy}, Mode=OneWay}"/>
+                                                        </StackPanel>
+                                                    </ScrollViewer>
+                                                </PivotItem>
                                                 <PivotItem Header="{shuxm:ResourceString Name=ServiceSignInGameZenlessZoneZero}">
                                                     <ScrollViewer MaxHeight="360">
                                                         <StackPanel Padding="0,4,0,4" Spacing="10">

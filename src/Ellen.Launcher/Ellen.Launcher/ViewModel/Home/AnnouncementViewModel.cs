@@ -72,8 +72,10 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
     private int shouldRefreshDashboardOnSuccess;
     private int isFetchingLiveCodes;
     private string? genshinLiveCodeFingerprint;
+    private string? starRailLiveCodeFingerprint;
     private string? zenlessLiveCodeFingerprint;
     private bool hasUnseenGenshinLiveCodes;
+    private bool hasUnseenStarRailLiveCodes;
     private bool hasUnseenZenlessLiveCodes;
 
     [GeneratedConstructor]
@@ -92,7 +94,13 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
     public partial ImmutableArray<LiveRedeemCode> ZenlessRedeemCodes { get; set; } = [];
 
     [ObservableProperty]
+    public partial ImmutableArray<LiveRedeemCode> StarRailRedeemCodes { get; set; } = [];
+
+    [ObservableProperty]
     public partial string GenshinManualCode { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string StarRailManualCode { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string ZenlessManualCode { get; set; } = string.Empty;
@@ -244,8 +252,9 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
         IHomeClient homeClient = scope.ServiceProvider.GetRequiredService<IOverseaSupportFactory<IHomeClient>>().Create(false);
         IMiyoliveClient miyoliveClient = scope.ServiceProvider.GetRequiredService<IOverseaSupportFactory<IMiyoliveClient>>().Create(false);
         Task<LiveRedeemBatch?> genshinTask = FetchLiveCodesAsync(homeClient, miyoliveClient, 2, SignInGame.Genshin, token);
+        Task<LiveRedeemBatch?> starRailTask = FetchLiveCodesAsync(homeClient, miyoliveClient, 6, SignInGame.StarRail, token);
         Task<LiveRedeemBatch?> zenlessTask = FetchLiveCodesAsync(homeClient, miyoliveClient, 8, SignInGame.ZenlessZoneZero, token);
-        LiveRedeemBatch?[] batches = await Task.WhenAll(genshinTask, zenlessTask).ConfigureAwait(false);
+        LiveRedeemBatch?[] batches = await Task.WhenAll(genshinTask, starRailTask, zenlessTask).ConfigureAwait(false);
 
         await taskContext.SwitchToMainThreadAsync();
         token.ThrowIfCancellationRequested();
@@ -260,15 +269,21 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
             UpdateLiveCodeNoticeState(genshin, SettingKeys.HomeRedeemGenshinNotice, ref genshinLiveCodeFingerprint, ref hasUnseenGenshinLiveCodes);
         }
 
-        if (batches[1] is { } zenless)
+        if (batches[1] is { } starRail)
+        {
+            StarRailRedeemCodes = starRail.Codes;
+            UpdateLiveCodeNoticeState(starRail, SettingKeys.HomeRedeemStarRailNotice, ref starRailLiveCodeFingerprint, ref hasUnseenStarRailLiveCodes);
+        }
+
+        if (batches[2] is { } zenless)
         {
             ZenlessRedeemCodes = zenless.Codes;
             UpdateLiveCodeNoticeState(zenless, SettingKeys.HomeRedeemZenlessNotice, ref zenlessLiveCodeFingerprint, ref hasUnseenZenlessLiveCodes);
         }
 
-        HasNewLiveRedeemCodes = hasUnseenGenshinLiveCodes || hasUnseenZenlessLiveCodes;
+        HasNewLiveRedeemCodes = hasUnseenGenshinLiveCodes || hasUnseenStarRailLiveCodes || hasUnseenZenlessLiveCodes;
 
-        bool success = batches[0] is not null && batches[1] is not null;
+        bool success = batches[0] is not null && batches[1] is not null && batches[2] is not null;
         if (!success)
         {
             MarkHomePendingForRetry();
@@ -345,12 +360,18 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
             LocalSetting.Set(SettingKeys.HomeRedeemGenshinNotice, genshinFingerprint);
         }
 
+        if (starRailLiveCodeFingerprint is { } starRailFingerprint)
+        {
+            LocalSetting.Set(SettingKeys.HomeRedeemStarRailNotice, starRailFingerprint);
+        }
+
         if (zenlessLiveCodeFingerprint is { } zenlessFingerprint)
         {
             LocalSetting.Set(SettingKeys.HomeRedeemZenlessNotice, zenlessFingerprint);
         }
 
         hasUnseenGenshinLiveCodes = false;
+        hasUnseenStarRailLiveCodes = false;
         hasUnseenZenlessLiveCodes = false;
         HasNewLiveRedeemCodes = false;
     }
@@ -500,6 +521,12 @@ public sealed partial class AnnouncementViewModel : Abstraction.ViewModel, IReci
     private Task RedeemZenlessManualCodeAsync()
     {
         return RedeemAsync(SignInGame.ZenlessZoneZero, ZenlessManualCode);
+    }
+
+    [Command("RedeemStarRailManualCodeCommand")]
+    private Task RedeemStarRailManualCodeAsync()
+    {
+        return RedeemAsync(SignInGame.StarRail, StarRailManualCode);
     }
 
     [SuppressMessage("", "SH003")]

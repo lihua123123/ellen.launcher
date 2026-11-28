@@ -3,6 +3,7 @@
 
 using Microsoft.Windows.AppNotifications;
 using Ellen.Launcher.Core;
+using Ellen.Launcher.Core.LifeCycle.InterProcess;
 using Ellen.Launcher.Core.LifeCycle.InterProcess.Model;
 using System.Diagnostics;
 
@@ -45,15 +46,25 @@ public sealed partial class ToastNotificationService : IToastNotificationService
             ToastNotificationRequest request = new(rawXml, suppressDisplay);
             using ToastNotificationPipeServer pipeServer = new();
 
-            // Launch helper via explorer.exe so it runs non-elevated
-            Process.Start(new ProcessStartInfo
+            // 经 explorer.exe 降权启动 helper。命令行只能带 exe 路径这一个参数：
+            // explorer 会把多余的参数当作第二个要打开的位置，解析失败时直接打开
+            // 「文档」文件夹（用户可见 bug）。helper 模式改由 ToastHelperMarker 传递。
+            ToastHelperMarker.Mark();
+            try
             {
-                FileName = "explorer.exe",
-                Arguments = $"\"{exePath}\" {Bootstrap.ToastHelperArgument}",
-                UseShellExecute = true,
-            });
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "explorer.exe",
+                    Arguments = $"\"{exePath}\"",
+                    UseShellExecute = true,
+                });
 
-            pipeServer.TrySendRequest(request);
+                pipeServer.TrySendRequest(request);
+            }
+            finally
+            {
+                ToastHelperMarker.Clear();
+            }
         }
         catch
         {

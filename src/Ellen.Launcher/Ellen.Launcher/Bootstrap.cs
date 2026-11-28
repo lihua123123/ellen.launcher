@@ -28,8 +28,6 @@ public static partial class Bootstrap
 {
     private static string LockName => $"ELLEN_LAUNCHER_BOOTSTRAP_LOCK.{InstanceScope.Suffix}";
 
-    /// <summary>Toast helper 进程的启动标记；主进程与 helper 共用，改这里即可。</summary>
-    public const string ToastHelperArgument = "--toast-helper";
     private static readonly ApplicationInitializationCallback AppInitializationCallback = InitializeApp;
     private static EventWaitHandle? instanceHandle;
 
@@ -117,10 +115,11 @@ public static partial class Bootstrap
         }
 
         // Check for toast notification helper process (non-elevated, launched via explorer.exe).
-        // The main elevated process creates a named pipe and writes the toast XML before
-        // launching this helper. If we can connect to the pipe, we're in helper mode.
-        // 只在被主进程以 --toast-helper 拉起时才探测：无条件探测要白等 100ms 管道连接超时（实测 137ms/次）。
-        if (Array.IndexOf(args, ToastHelperArgument) >= 0 && TryHandleToastNotificationHelper())
+        // The main elevated process creates a named pipe, writes the toast XML, drops a marker
+        // file and then launches this helper. If we see a fresh marker and can connect to the
+        // pipe, we're in helper mode.
+        // 只在标记文件新鲜时才探测：无条件探测要白等 100ms 管道连接超时（实测 137ms/次）。
+        if (ToastHelperMarker.IsPending() && TryHandleToastNotificationHelper())
         {
             return;
         }
@@ -272,6 +271,9 @@ public static partial class Bootstrap
 
     private static bool TryHandleToastNotificationHelper()
     {
+        // 消费标记：无论成功与否都不留残留，避免下一个正常实例误入 helper 探测。
+        ToastHelperMarker.Clear();
+
         using ToastNotificationPipeClient pipeClient = new();
         ToastNotificationRequest? request = pipeClient.TryGetRequest();
 

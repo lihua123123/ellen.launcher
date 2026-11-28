@@ -34,6 +34,13 @@ public interface IStarRailGameRecordClient
 [PrimaryHttpMessageHandler(UseCookies = false)]
 public sealed partial class StarRailGameRecordClient : IStarRailGameRecordClient
 {
+    private const string HyperionAppVersion = "2.119.2";
+
+    // 星铁便笺接口只接受移动端米游社形态的请求：桌面 UA 会被直接拒绝（retcode -10001
+    // invalid request），且必须携带已成熟的 x-rpc-device_fp（缺失时 retcode 10041）。
+    // 对齐 Starward（HyperionStarRailClient.GetStarRailDailyNoteAsync）的实测可用形态。
+    private const string HyperionUserAgent = "Mozilla/5.0 (Linux; Android 17) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Mobile Safari/537.36 miHoYoBBS/" + HyperionAppVersion;
+
     private readonly IHttpRequestMessageBuilderFactory httpRequestMessageBuilderFactory;
     private readonly IApiEndpointsFactory apiEndpointsFactory;
     private readonly IServiceProvider serviceProvider;
@@ -53,6 +60,9 @@ public sealed partial class StarRailGameRecordClient : IStarRailGameRecordClient
             .SetRequestUri(apiEndpoints.GameRecordStarRailNote(uid, server))
             .SetUserCookieAndFpHeader(user, CookieType.Cookie)
             .SetReferer(apiEndpoints.WebStaticReferer())
+            .SetHeader("User-Agent", HyperionUserAgent)
+            .SetHeader("x-rpc-app_version", HyperionAppVersion)
+            .SetHeader("x-rpc-client_type", "5")
             .Get();
 
         await builder.SignDataAsync(DataSignAlgorithmVersion.Gen2, user.IsOversea ? SaltType.OSX4 : SaltType.X4, false).ConfigureAwait(false);
@@ -69,6 +79,9 @@ public sealed partial class StarRailGameRecordClient : IStarRailGameRecordClient
             if (await geetestService.TryVerifyXrpcChallengeAsync(user, CardVerificationHeaders.CreateForStarRailNote(), token).ConfigureAwait(false) is { } challenge)
             {
                 builder.Resurrect().SetXrpcChallenge(challenge);
+                builder.SetHeader("User-Agent", HyperionUserAgent)
+                    .SetHeader("x-rpc-app_version", HyperionAppVersion)
+                    .SetHeader("x-rpc-client_type", "5");
                 await builder.SignDataAsync(DataSignAlgorithmVersion.Gen2, user.IsOversea ? SaltType.OSX4 : SaltType.X4, false).ConfigureAwait(false);
                 response = await builder.SendAsync<Response<StarRailDailyNote>>(httpClient, token).ConfigureAwait(false);
             }

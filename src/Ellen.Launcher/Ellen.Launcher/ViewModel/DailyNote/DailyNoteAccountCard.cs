@@ -250,12 +250,13 @@ public sealed partial class DailyNoteAccountCard : ObservableObject
             genshinByUser[entry.UserId].Add(entry);
         }
 
-        foreach (ZenlessNoteEntry entry in zenlessEntries)
+        // 列顺序：原神 → 崩坏：星穹铁道 → 绝区零
+        foreach (StarRailNoteEntry entry in starRailEntries)
         {
             GetColumns(entry.UserId).Add(entry);
         }
 
-        foreach (StarRailNoteEntry entry in starRailEntries)
+        foreach (ZenlessNoteEntry entry in zenlessEntries)
         {
             GetColumns(entry.UserId).Add(entry);
         }

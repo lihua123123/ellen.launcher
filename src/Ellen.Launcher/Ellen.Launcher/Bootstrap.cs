@@ -138,8 +138,13 @@ public static partial class Bootstrap
         // Check if we should restart as administrator
         if (ShouldRestartAsAdmin())
         {
-            RestartAsAdministrator();
-            return;
+            // 只有提权重启真正发起成功（用户点了 UAC 的「是」）才退出当前实例；
+            // UAC 被取消/错过时继续以非提权运行——之前无论成败都 return，
+            // 应用会无声退出且不留任何日志（「启动后自动退出」的元凶）。
+            if (ProcessFactory.TryRestartElevated())
+            {
+                return;
+            }
         }
 
         StartupProbe.Mark("boot-admin-check");
@@ -318,11 +323,6 @@ public static partial class Bootstrap
         {
             return false;
         }
-    }
-
-    private static void RestartAsAdministrator()
-    {
-        ProcessFactory.TryRestartElevated();
     }
 
     private static bool TryHandleToastNotificationHelper()

@@ -4,6 +4,7 @@
 using Ellen.Launcher.Model;
 using Ellen.Launcher.Model.Calculable;
 using Ellen.Launcher.Model.Intrinsic;
+using Ellen.Launcher.Model.Metadata.Avatar;
 using Ellen.Launcher.Model.Primitive;
 using Ellen.Launcher.UI.Xaml.Data;
 using System.Collections.Immutable;
@@ -89,6 +90,11 @@ public sealed partial class AvatarView : INameIconSide<Uri>,
     /// 为真时培养计算等依赖完整元数据的功能不可用。
     /// </summary>
     public bool IsMetadataSynthesized { get; set; }
+
+    /// <summary>
+    /// 旅行者（空/荧）。角色资料列表按元素会拆成 14 个条目，排序时统一钉在列表最末尾。
+    /// </summary>
+    public bool IsTraveler => Id == AvatarIds.PlayerBoy || Id == AvatarIds.PlayerGirl;
 
     public ICalculableAvatar ToCalculable()
     {

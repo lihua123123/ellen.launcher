@@ -21,10 +21,17 @@ public static class AvatarPropertySortDescriptions
     private static readonly SortDescription CurDefense = new(nameof(AvatarView.CurDefense), SortDirection.Descending);
     private static readonly SortDescription ElementMastery = new(nameof(AvatarView.ElementMastery), SortDirection.Descending);
 
+    // 旅行者（空/荧 × 7 元素共 14 个条目）钉在列表最末尾：升序使 false（非旅行者）在前。
+    // 仅加到显式排序数组；Default 模式保持空（源顺序在 SummaryFactory 里已置底），
+    // 因为单 bool 键走 AdvancedCollectionView 的不稳定排序会打乱其余角色的相对顺序。
+    // ZZZ 代理人该值恒为 false，共用数组不改变绝区零排序；ZZZ 专用数组不带这一键。
+    private static readonly SortDescription TravelerLast = new(nameof(AvatarView.IsTraveler), SortDirection.Ascending);
+
     private static readonly ImmutableArray<SortDescription> DefaultSortDescriptions = [];
 
     private static readonly ImmutableArray<SortDescription> LevelNumberSortDescriptions =
     [
+        TravelerLast,
         LevelNumber,
         Quality,
         Element,
@@ -33,6 +40,7 @@ public static class AvatarPropertySortDescriptions
 
     private static readonly ImmutableArray<SortDescription> QualitySortDescriptions =
     [
+        TravelerLast,
         Quality,
         LevelNumber,
         Element,
@@ -41,6 +49,7 @@ public static class AvatarPropertySortDescriptions
 
     private static readonly ImmutableArray<SortDescription> ActivatedConstellationCountSortDescriptions =
     [
+        TravelerLast,
         ActivatedConstellationCount,
         LevelNumber,
         Quality,
@@ -59,6 +68,7 @@ public static class AvatarPropertySortDescriptions
 
     private static readonly ImmutableArray<SortDescription> FetterLevelSortDescriptions =
     [
+        TravelerLast,
         FetterLevel,
         LevelNumber,
         Quality,
@@ -68,6 +78,7 @@ public static class AvatarPropertySortDescriptions
 
     private static readonly ImmutableArray<SortDescription> MaxHpSortDescriptions =
     [
+        TravelerLast,
         MaxHp,
         LevelNumber,
         Quality,
@@ -77,6 +88,7 @@ public static class AvatarPropertySortDescriptions
 
     private static readonly ImmutableArray<SortDescription> CurAttackSortDescriptions =
     [
+        TravelerLast,
         CurAttack,
         LevelNumber,
         Quality,
@@ -86,6 +98,7 @@ public static class AvatarPropertySortDescriptions
 
     private static readonly ImmutableArray<SortDescription> CurDefenseSortDescriptions =
     [
+        TravelerLast,
         CurDefense,
         LevelNumber,
         Quality,
@@ -95,6 +108,7 @@ public static class AvatarPropertySortDescriptions
 
     private static readonly ImmutableArray<SortDescription> ElementMasterySortDescriptions =
     [
+        TravelerLast,
         ElementMastery,
         LevelNumber,
         Quality,

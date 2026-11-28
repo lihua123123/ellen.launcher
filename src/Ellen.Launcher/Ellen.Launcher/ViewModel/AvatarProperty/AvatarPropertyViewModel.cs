@@ -379,6 +379,10 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
             return;
         }
 
+        // 切到绝区零时不清空 Summary / IsInitialized：保持内容树可见（StandardView 不切换到空态），
+        // 角色列表短暂显示原神数据 + 顶部加载指示，等代理人缓存数据就绪后整体替换。
+        // 之前每次切换都把整页内容树拆掉重建（IsInitialized=false → StandardView 空态 →
+        // 数据就绪再重建全部卡片），这是「切换到绝区零长时间卡顿」的主要来源。
         genshinSummary ??= Summary;
         if (Summary is null && zzzEmptySearchData is not null)
         {
@@ -392,8 +396,6 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
             RemoveAllFilterTokens(SearchData.FilterTokens);
         }
 
-        Summary = null;
-        IsInitialized = false;
         await LoadZZZRolesAsync().ConfigureAwait(false);
     }
 
@@ -986,7 +988,23 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
         if (IsZZZMode)
         {
             // 同步同时刷新角色列表与代理人；LoadZZZRolesAsync 内部会用 forceRefresh 传给代理人。
-            await LoadZZZRolesAsync(forceRefresh: true).ConfigureAwait(false);
+            // 与原神同步同款：模态进度弹窗锁定交互直到数据读取完成——之前只转小圈，
+            // 拉取期间用户可以切角色/切游戏，和 IsCurrentZZZLoad 的代次守卫打架。
+            try
+            {
+                ContentDialog dialog = await scopeContext.ContentDialogFactory
+                    .CreateForIndeterminateProgressAsync(SH.ViewModelAvatarPropertyFetch)
+                    .ConfigureAwait(false);
+
+                using (await scopeContext.ContentDialogFactory.BlockAsync(dialog).ConfigureAwait(false))
+                {
+                    await LoadZZZRolesAsync(forceRefresh: true).ConfigureAwait(false);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+
             return;
         }
 

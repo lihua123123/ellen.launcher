@@ -2767,7 +2767,13 @@
     <value>将于 {0:MM.dd HH:mm} 恢复满值</value>
   </data>
   <data name="ViewPageDailyNoteStarRailTrain" xml:space="preserve">
-    <value>本周活跃</value>
+    <value>每日实训</value>
+  </data>
+  <data name="ViewPageDailyNoteStarRailWeeklyCocoon" xml:space="preserve">
+    <value>历战余响剩余</value>
+  </data>
+  <data name="ViewPageDailyNoteStarRailWeeklyPoints" xml:space="preserve">
+    <value>周期积分</value>
   </data>
         <data name="ViewPageFeedbackCurrentProxyNoProxyDescription" xml:space="preserve">
     <value>无代理</value>

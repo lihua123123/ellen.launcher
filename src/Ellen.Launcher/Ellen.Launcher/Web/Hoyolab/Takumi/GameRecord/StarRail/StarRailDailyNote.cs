@@ -52,6 +52,15 @@ public sealed class StarRailDailyNote
     public JsonElement MaxTrainScoreRaw { get; init; }
 
     /// <summary>
+    /// 本周已领取的历战余响奖励次数（weekly_cocoon_cnt），上限 3。
+    /// </summary>
+    [JsonPropertyName("weekly_cocoon_cnt")]
+    public JsonElement WeeklyCocoonCntRaw { get; init; }
+
+    [JsonPropertyName("weekly_cocoon_limit")]
+    public JsonElement WeeklyCocoonLimitRaw { get; init; }
+
+    /// <summary>
     /// 差分宇宙（幽囚狱周期）是否已解锁周常积分。
     /// </summary>
     [JsonPropertyName("rogue_tourn_weekly_unlocked")]
@@ -296,6 +305,71 @@ public sealed class StarRailDailyNote
     public string TrainScoreLabel
     {
         get => SH.ViewPageDailyNoteStarRailTrain;
+    }
+
+    /// <summary>
+    /// 后备开拓力只显示当前值（参考游戏内 / Starward 的展示）。
+    /// </summary>
+    [JsonIgnore]
+    public string FormattedReserveStaminaShort
+    {
+        get => CurrentReserveStamina.ToString();
+    }
+
+    [JsonIgnore]
+    public string FormattedWeeklyCocoon
+    {
+        get => $"{(int)ReadInt64(WeeklyCocoonCntRaw)}/{(int)ReadInt64(WeeklyCocoonLimitRaw)}";
+    }
+
+    [JsonIgnore]
+    public string WeeklyCocoonLabel
+    {
+        get => SH.ViewPageDailyNoteStarRailWeeklyCocoon;
+    }
+
+    /// <summary>
+    /// 差分宇宙周期积分（周常），未解锁时显示 0/0。
+    /// </summary>
+    [JsonIgnore]
+    public string FormattedWeeklyPoints
+    {
+        get => RogueTournWeeklyUnlocked
+            ? $"{(int)ReadInt64(RogueTournWeeklyCurRaw)}/{(int)ReadInt64(RogueTournWeeklyMaxRaw)}"
+            : "0/0";
+    }
+
+    [JsonIgnore]
+    public string WeeklyPointsLabel
+    {
+        get => SH.ViewPageDailyNoteStarRailWeeklyPoints;
+    }
+
+    /// <summary>
+    /// 进度条的 Maximum 不能为 0，否则控件会画成「已满」。
+    /// </summary>
+    [JsonIgnore]
+    public int WeeklyCocoonCurrent
+    {
+        get => (int)ReadInt64(WeeklyCocoonCntRaw);
+    }
+
+    [JsonIgnore]
+    public int WeeklyCocoonProgressMax
+    {
+        get => Math.Max((int)ReadInt64(WeeklyCocoonLimitRaw), 1);
+    }
+
+    [JsonIgnore]
+    public int WeeklyPointsCurrent
+    {
+        get => RogueTournWeeklyUnlocked ? (int)ReadInt64(RogueTournWeeklyCurRaw) : 0;
+    }
+
+    [JsonIgnore]
+    public int WeeklyPointsProgressMax
+    {
+        get => Math.Max(RogueTournWeeklyUnlocked ? (int)ReadInt64(RogueTournWeeklyMaxRaw) : 0, 1);
     }
 
     private static long ReadInt64(JsonElement element)

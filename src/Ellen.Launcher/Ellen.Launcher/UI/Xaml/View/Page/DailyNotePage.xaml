@@ -887,96 +887,17 @@
                             VerticalAlignment="Center">
                             <TextBlock
                                 Style="{StaticResource SubtitleTextBlockStyle}"
-                                Text="{Binding Note.FormattedReserveStamina, Mode=OneWay}"
+                                Text="{Binding Note.FormattedReserveStaminaShort, Mode=OneWay}"
                                 TextWrapping="NoWrap"/>
                             <TextBlock
                                 Opacity="0.6"
                                 Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{Binding Note.ReserveStaminaDescription, Mode=OneWay}"
+                                Text="{Binding Note.ReserveStaminaLabel, Mode=OneWay}"
                                 TextWrapping="NoWrap"/>
                         </StackPanel>
                     </Grid>
 
-                    <!--  委托  -->
-                    <Grid Style="{ThemeResource GridShimmerStyle}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="auto"/>
-                            <ColumnDefinition/>
-                        </Grid.ColumnDefinitions>
-                        <ProgressBar
-                            Grid.ColumnSpan="2"
-                            Height="40"
-                            MinHeight="48"
-                            Margin="-1"
-                            Background="{x:Null}"
-                            BorderBrush="{x:Null}"
-                            BorderThickness="0"
-                            CornerRadius="{ThemeResource ControlCornerRadius}"
-                            Maximum="{Binding Note.ExpeditionMax, Mode=OneWay}"
-                            Opacity="{StaticResource LargeBackgroundProgressBarOpacity}"
-                            Value="{Binding Note.ExpeditionCurrent, Mode=OneWay}"/>
-                        <Border
-                            Grid.Column="0"
-                            Width="28"
-                            Height="28"
-                            Margin="4,0,0,0"/>
-                        <StackPanel
-                            Grid.Column="1"
-                            Margin="8,0,12,0"
-                            VerticalAlignment="Center">
-                            <TextBlock
-                                Style="{StaticResource SubtitleTextBlockStyle}"
-                                Text="{Binding Note.FormattedExpedition, Mode=OneWay}"
-                                TextWrapping="NoWrap"/>
-                            <TextBlock
-                                Opacity="0.6"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{Binding Note.ExpeditionLabel, Mode=OneWay}"
-                                TextWrapping="NoWrap"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <!--  模拟宇宙（说明行是差分宇宙周常积分）  -->
-                    <Grid Style="{ThemeResource GridShimmerStyle}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="auto"/>
-                            <ColumnDefinition/>
-                        </Grid.ColumnDefinitions>
-                        <ProgressBar
-                            Grid.ColumnSpan="2"
-                            Height="40"
-                            MinHeight="48"
-                            Margin="-1"
-                            Background="{x:Null}"
-                            BorderBrush="{x:Null}"
-                            BorderThickness="0"
-                            CornerRadius="{ThemeResource ControlCornerRadius}"
-                            Maximum="{Binding Note.RogueMax, Mode=OneWay}"
-                            Opacity="{StaticResource LargeBackgroundProgressBarOpacity}"
-                            Value="{Binding Note.RogueCurrent, Mode=OneWay}"/>
-                        <Border
-                            Grid.Column="0"
-                            Width="28"
-                            Height="28"
-                            Margin="4,0,0,0"/>
-                        <StackPanel
-                            Grid.Column="1"
-                            Margin="8,0,12,0"
-                            VerticalAlignment="Center">
-                            <TextBlock
-                                Style="{StaticResource SubtitleTextBlockStyle}"
-                                Text="{Binding Note.FormattedRogue, Mode=OneWay}"
-                                TextWrapping="NoWrap"/>
-                            <TextBlock
-                                Opacity="0.6"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{Binding Note.RogueDescription, Mode=OneWay}"
-                                TextTrimming="CharacterEllipsis"
-                                TextWrapping="NoWrap"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <!--  本周活跃  -->
+                    <!--  每日实训  -->
                     <Grid Style="{ThemeResource GridShimmerStyle}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="auto"/>
@@ -1011,6 +932,84 @@
                                 Opacity="0.6"
                                 Style="{StaticResource CaptionTextBlockStyle}"
                                 Text="{Binding Note.TrainScoreLabel, Mode=OneWay}"
+                                TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!--  历战余响剩余  -->
+                    <Grid Style="{ThemeResource GridShimmerStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar
+                            Grid.ColumnSpan="2"
+                            Height="40"
+                            MinHeight="48"
+                            Margin="-1"
+                            Background="{x:Null}"
+                            BorderBrush="{x:Null}"
+                            BorderThickness="0"
+                            CornerRadius="{ThemeResource ControlCornerRadius}"
+                            Maximum="{Binding Note.WeeklyCocoonProgressMax, Mode=OneWay}"
+                            Opacity="{StaticResource LargeBackgroundProgressBarOpacity}"
+                            Value="{Binding Note.WeeklyCocoonCurrent, Mode=OneWay}"/>
+                        <Border
+                            Grid.Column="0"
+                            Width="28"
+                            Height="28"
+                            Margin="4,0,0,0"/>
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="8,0,12,0"
+                            VerticalAlignment="Center">
+                            <TextBlock
+                                Style="{StaticResource SubtitleTextBlockStyle}"
+                                Text="{Binding Note.FormattedWeeklyCocoon, Mode=OneWay}"
+                                TextWrapping="NoWrap"/>
+                            <TextBlock
+                                Opacity="0.6"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{Binding Note.WeeklyCocoonLabel, Mode=OneWay}"
+                                TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!--  周期积分（差分宇宙周常）  -->
+                    <Grid Style="{ThemeResource GridShimmerStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar
+                            Grid.ColumnSpan="2"
+                            Height="40"
+                            MinHeight="48"
+                            Margin="-1"
+                            Background="{x:Null}"
+                            BorderBrush="{x:Null}"
+                            BorderThickness="0"
+                            CornerRadius="{ThemeResource ControlCornerRadius}"
+                            Maximum="{Binding Note.WeeklyPointsProgressMax, Mode=OneWay}"
+                            Opacity="{StaticResource LargeBackgroundProgressBarOpacity}"
+                            Value="{Binding Note.WeeklyPointsCurrent, Mode=OneWay}"/>
+                        <Border
+                            Grid.Column="0"
+                            Width="28"
+                            Height="28"
+                            Margin="4,0,0,0"/>
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="8,0,12,0"
+                            VerticalAlignment="Center">
+                            <TextBlock
+                                Style="{StaticResource SubtitleTextBlockStyle}"
+                                Text="{Binding Note.FormattedWeeklyPoints, Mode=OneWay}"
+                                TextWrapping="NoWrap"/>
+                            <TextBlock
+                                Opacity="0.6"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{Binding Note.WeeklyPointsLabel, Mode=OneWay}"
                                 TextWrapping="NoWrap"/>
                         </StackPanel>
                     </Grid>

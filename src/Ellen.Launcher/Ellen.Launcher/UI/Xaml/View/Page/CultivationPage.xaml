@@ -908,18 +908,20 @@
             <PivotItem Header="{shuxm:ResourceString Name=ViewPageCultivationInventoryItem}">
                 <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
                     <Border Style="{ThemeResource AcrylicBorderCardStyle}">
-                        <GridView
-                            Padding="16,16,10,10"
-                            ItemTemplate="{StaticResource InventoryItemTemplate}"
-                            ItemsSource="{Binding InventoryItems}"
-                            SelectionMode="None">
-                            <GridView.ItemContainerStyle>
-                                <Style BasedOn="{StaticResource DefaultGridViewItemStyle}" TargetType="GridViewItem">
-                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                    <Setter Property="Margin" Value="0,0,6,6"/>
-                                </Style>
-                            </GridView.ItemContainerStyle>
-                        </GridView>
+                        <!--  背包条目数百条：GridView 的 GridViewItem 容器化与选择语义在首次
+                              实现时开销很大（点开「养成物品」标签的卡顿来源）。换成
+                              ItemsRepeater + UniformGridLayout（与上方统计页同一做法，见其注释），
+                              只实现视口内的条目。UniformGridLayout 默认按内容尺寸排布，
+                              HorizontalCard 的固定 Width=300 决定列宽。  -->
+                        <ScrollViewer Padding="16,16,10,10" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsRepeater
+                                ItemTemplate="{StaticResource InventoryItemTemplate}"
+                                ItemsSource="{Binding InventoryItems}">
+                                <ItemsRepeater.Layout>
+                                    <UniformGridLayout MinColumnSpacing="6" MinRowSpacing="6"/>
+                                </ItemsRepeater.Layout>
+                            </ItemsRepeater>
+                        </ScrollViewer>
 
                     </Border>
                 </Border>

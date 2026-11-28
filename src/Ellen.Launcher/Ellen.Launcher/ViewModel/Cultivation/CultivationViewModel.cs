@@ -117,6 +117,13 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     private const int MaterialTabEntry = 0;
     private const int MaterialTabStatistics = 1;
 
+    /// <summary>
+    /// 缓存页返回时跳过重复加载：Projects / CultivateEntries / StatisticsItems 都是绑定本地 DB
+    /// 的实时集合视图，离开页面时也保持最新；重跑 LoadOverrideAsync 只会重查数据库、触发
+    /// CurrentItem 变更级联整表重建（这正是「切走再切回、点养成物品标签卡顿」的来源）。
+    /// </summary>
+    protected override bool SkipLoadWhenInitialized => true;
+
     /// <summary>统计集合与背包视图是否已过期。只有对应标签页可见时才会真正重建。</summary>
     private bool statisticsDirty = true;
 

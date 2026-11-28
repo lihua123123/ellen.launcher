@@ -60,6 +60,14 @@ public abstract partial class ViewModel : ObservableObject, IViewModel, IDisposa
         DeferContentLoader = default;
     }
 
+    /// <summary>
+    /// 缓存页（<c>NavigationCacheMode="Required"</c> + <c>PreserveOnUnload</c>）
+    /// 返回时 Loading 会重入，XAML 上的 <c>InvokeCommandOnLoadedBehavior</c> 会再次触发 LoadCommand。
+    /// 默认 false（数据刷新照常重跑）；重跑会整表重建列表集合、造成返回瞬间卡顿的页面
+    /// （如养成计划，数据全部来自本地 DB 的实时集合视图）可覆写为 true 跳过重复加载。
+    /// </summary>
+    protected virtual bool SkipLoadWhenInitialized => false;
+
     [Command("LoadCommand")]
     protected virtual async Task LoadAsync()
     {
@@ -68,6 +76,13 @@ public abstract partial class ViewModel : ObservableObject, IViewModel, IDisposa
             if (Interlocked.Exchange(ref initializing, true))
             {
                 await Initialization.Task.ConfigureAwait(false);
+                return;
+            }
+
+            // 缓存页返回时 ViewModel 与数据集合都还活着，重跑一遍 LoadOverrideAsync
+            // 只会重建集合（数据库重查 + CurrentItem 变更事件级联），表现为返回/切标签页卡顿。
+            if (IsInitialized && SkipLoadWhenInitialized)
+            {
                 return;
             }
 

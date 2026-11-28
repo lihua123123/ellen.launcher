@@ -83,15 +83,21 @@ public sealed partial class MainViewModel : Abstraction.ViewModel, IDisposable
         base.Dispose();
     }
 
-    protected override async ValueTask<bool> LoadOverrideAsync(CancellationToken token)
+    protected override ValueTask<bool> LoadOverrideAsync(CancellationToken token)
     {
         BackgroundActivityOptions.MetadataInitialization.PropertyChanged += OnMetadataInitializationPropertyChanged;
         startupRetryRegistration ??= networkRetryCoordinator.Register("MainViewModel.Startup", RetryStartupAsync);
 
         NotifyIfDataFolderHasReparsePoint();
-        await RetryStartupAsync(token).ConfigureAwait(false);
 
-        return true;
+        /* P2 与首帧解耦：本方法原本无条件返回 true（失败路径走 MarkPending 自动重试），
+           `await RetryStartupAsync` 对 IsInitialized 没有任何语义贡献，只是把状态置位拖慢
+           实测的 ~2s（网络探测 + 元数据初始化 + 用户恢复，全在后台线程跑）。
+           需要元数据的页面各自 await MetadataService.InitializeAsync() 的 TCS，不经过这里；
+           因此改为后台执行，MainViewModel 立即就绪，主窗口可用性不再被启动网络链路拖住。 */
+        RetryStartupAsync(token).AsTask().SafeForget();
+
+        return ValueTask.FromResult(true);
     }
 
     private async ValueTask CheckUpdateAsync()

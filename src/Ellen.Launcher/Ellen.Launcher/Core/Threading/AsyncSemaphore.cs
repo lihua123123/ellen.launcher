@@ -28,7 +28,10 @@ public sealed class AsyncSemaphore
                 return Task.CompletedTask;
             }
 
-            TaskCompletionSource waiter = new();
+            // RunContinuationsAsynchronously：锁释放时等待者的后续代码必须离开释放线程。
+            // 不加的话，Release()（常在 UI 线程）会内联执行下一个等锁者的续体——
+            // 图片批量加载时表现为 UI 线程被一串等待者连续抢占。
+            TaskCompletionSource waiter = new(TaskCreationOptions.RunContinuationsAsynchronously);
             waiters.Enqueue(waiter);
             return waiter.Task;
         }

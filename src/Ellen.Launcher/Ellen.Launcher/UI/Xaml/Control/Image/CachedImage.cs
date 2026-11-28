@@ -6,11 +6,14 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Media.Imaging;
+using System.Diagnostics;
 using Ellen.Launcher.Core;
 using Ellen.Launcher.Core.Caching;
 using Ellen.Launcher.Core.DataTransfer;
 using Ellen.Launcher.Core.ExceptionService;
 using Ellen.Launcher.Core.Logging;
+using Ellen.Launcher.Core.Threading;
+using Ellen.Launcher.Service.EnemyArchive;
 using Ellen.Launcher.UI.Content;
 using Ellen.Launcher.UI.Xaml.Control.Theme;
 using Ellen.Launcher.UI.Xaml.Media.Animation;
@@ -50,6 +53,18 @@ public sealed partial class CachedImage : Microsoft.UI.Xaml.Controls.Control
     private static readonly ConditionalWeakTable<Microsoft.UI.Xaml.Controls.Image, object> NoFadeImages = [];
 
     private readonly AsyncLock sourceLock = new();
+
+    /// <summary>
+    /// 诊断开关（仅 bench 用）：<c>ELLEN_BENCH_NO_IMAGES=1</c> 时跳过一切图片解码/附着。
+    /// 用来把「图片」和「布局/绑定」分开归因——P3 的阻塞块里到底有没有图片的份。
+    /// 正常运行时该变量不存在，行为与之前完全一致。
+    /// </summary>
+    private static readonly bool BenchNoImages = Environment.GetEnvironmentVariable("ELLEN_BENCH_NO_IMAGES") == "1";
+
+    /// <summary>bench 计数：SetSourceAsync 进入次数 / 完成时控件已脱离可视树的次数。</summary>
+    internal static int SetSourceCalls { get; private set; }
+
+    internal static int DetachedCompletions { get; private set; }
 
     private CancellationTokenSource? sourceCts;
 
@@ -267,6 +282,7 @@ public sealed partial class CachedImage : Microsoft.UI.Xaml.Controls.Control
             // UriSource should be set after the Image is connected to live XAML tree
             target.Source = source;
 
+            long imageStartTimestamp = StartupProbe.Enabled ? Stopwatch.GetTimestamp() : 0;
             if (uri.IsFile)
             {
                 /* 本地文件直接喂流，**不要走 UriSource**。
@@ -279,10 +295,30 @@ public sealed partial class CachedImage : Microsoft.UI.Xaml.Controls.Control
                 {
                     await source.SetSourceAsync(stream);
                 }
+
+                /* P3 图片归因探针：本地文件路径的取文件/开流/解码附着整段发生在 UI 线程续体上，
+                   p3f 的 660ms 阻塞块被 ELLEN_BENCH_NO_IMAGES 整块消除，就是这条路。
+                   逐张记录（名称/解码宽/耗时），与 M9 阻塞块求交即可钉死是单张大图还是批量小图。
+                   StartupProbe 未开启时零开销。 */
+                if (StartupProbe.Enabled)
+                {
+                    double imageMs = (Stopwatch.GetTimestamp() - imageStartTimestamp) * 1000.0 / Stopwatch.Frequency;
+                    StartupProbe.RecordImageSample(
+                        Path.GetFileName(uri.LocalPath),
+                        (int)decodeLength,
+                        imageMs,
+                        true,
+                        StartupProbe.ElapsedMs - (imageMs));
+                }
             }
             else
             {
+                // UriSource 分支的解码完成时机在 ImageOpened，没有同步等待可测——只记起点（DurationMs=0）。
                 source.UriSource = uri;
+                if (StartupProbe.Enabled)
+                {
+                    StartupProbe.RecordImageSample(Path.GetFileName(uri.ToString()), (int)decodeLength, 0, false, StartupProbe.ElapsedMs);
+                }
             }
         }
     }
@@ -316,7 +352,9 @@ public sealed partial class CachedImage : Microsoft.UI.Xaml.Controls.Control
 
     private async Task<Uri?> ProvideCachedResourceAsync(Uri imageUri, CancellationToken token)
     {
-        if (XamlRoot.XamlContext()?.ServiceProvider.GetRequiredService<IImageCache>() is not { } imageCache)
+        // XamlContext 与 ActualTheme 必须在主线程先读（后台线程访问会抛 RPC_E_WRONG_THREAD）。
+        XamlContext? context = XamlRoot.XamlContext();
+        if (context?.ServiceProvider.GetRequiredService<IImageCache>() is not { } imageCache)
         {
             return default;
         }
@@ -325,8 +363,19 @@ public sealed partial class CachedImage : Microsoft.UI.Xaml.Controls.Control
         {
             EllenException.ThrowIf(string.IsNullOrEmpty(imageUri.Host), SH.ControlImageCachedImageInvalidResourceUri);
             ElementTheme theme = ShowAsMonoChrome ? ThemeHelper.ApplicationToElement(ThemeHelper.ElementToApplication(ActualTheme)) : ElementTheme.Default;
-            string file = await imageCache.GetFileFromCacheAsync(imageUri, theme).ConfigureAwait(true);
+
+            /* 缓存命中时 GetFileFromCacheAsync 整条路径（File.Exists、FileInfo.Length、开流读头尾、
+               单色主题文件生成）是同步的，过去全在 UI 线程跑；批量加载图标时主线程被逐张排队。
+               P1：切到后台线程执行磁盘 IO 与校验（与 Remastered 2026-10 提交同款改法），
+               重活离开主线程后，列表页/详情页批量出图不再挤占 UI 线程。 */
+            ITaskContext taskContext = context.ServiceProvider.GetRequiredService<ITaskContext>();
+            await taskContext.SwitchToBackgroundAsync();
+
+            string file = await imageCache.GetFileFromCacheAsync(imageUri, theme).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
+
+            // CachedName / SourceName 是 DependencyProperty，只能回 UI 线程写。
+            await taskContext.SwitchToMainThreadAsync();
             CachedName = Path.GetFileName(file);
             SourceName = Path.GetFileName(imageUri.ToString());
             return file.ToUri();
@@ -366,10 +415,12 @@ public sealed partial class CachedImage : Microsoft.UI.Xaml.Controls.Control
     {
         try
         {
-            if (!IsInitialized)
+            if (BenchNoImages || !IsInitialized)
             {
                 return;
             }
+
+            SetSourceCalls++;
 
             if (sourceCts is not null)
             {
@@ -440,6 +491,13 @@ public sealed partial class CachedImage : Microsoft.UI.Xaml.Controls.Control
                     };
                     if (!token.IsCancellationRequested)
                     {
+                        // 控件已经离开可视树却仍在附着图片：这类工作纯属浪费，而且全在主线程上，
+                        // 是「页面切走之后 UI 线程仍被间歇性占住」的典型来源（bench 计数用）。
+                        if (!IsLoaded)
+                        {
+                            DetachedCompletions++;
+                        }
+
                         // Only attach our image if we still have a valid request.
                         await ImageAttachUriSourceWithAnimationAsync(Image, targetUri, placeholder, decodeLength).ConfigureAwait(true);
                     }

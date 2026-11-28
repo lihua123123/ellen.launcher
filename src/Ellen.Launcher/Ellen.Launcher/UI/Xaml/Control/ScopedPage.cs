@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Navigation;
+using Ellen.Launcher.Service.EnemyArchive;
 using Ellen.Launcher.Service.Navigation;
 using Ellen.Launcher.UI.Content;
 using Ellen.Launcher.ViewModel.Abstraction;
@@ -92,6 +93,11 @@ public partial class ScopedPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         // OnNavigatedTo is called before any FrameworkElement event on the page.
+        if (StartupProbe.Enabled)
+        {
+            StartupProbe.Mark($"page:{GetType().Name}:navto");
+        }
+
         if (e.Parameter is INavigationCompletionSource data)
         {
             NavigationExtraDataSupport.NotifyRecipientAsync(this, data, CancellationToken).SafeForget();
@@ -110,11 +116,26 @@ public partial class ScopedPage : Page
 
         loadingOverrideRan = true;
 
+        // P0 导航链路埋点：navto → loading（树构建开始）→ loaded（整棵树挂进可视树）。
+        // 三个时刻的间隔就是「页面打开慢」里 XAML 实例化层所占的部分。
+        if (StartupProbe.Enabled)
+        {
+            StartupProbe.Mark($"page:{GetType().Name}:loading");
+            RealizationProbe.Attach(this);
+            Loaded += OnLoadedProbeOnce;
+        }
+
         XamlContext? context = element.XamlRoot.XamlContext();
         ArgumentNullException.ThrowIfNull(context);
         scope = context.ServiceProvider.CreateScope();
 
         LoadingOverride();
+    }
+
+    private void OnLoadedProbeOnce(object sender, RoutedEventArgs e)
+    {
+        Loaded -= OnLoadedProbeOnce;
+        StartupProbe.Mark($"page:{GetType().Name}:loaded");
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)

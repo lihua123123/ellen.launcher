@@ -41,6 +41,8 @@ public static class WikiUiBench
     private static async Task RunAsync(Window window, string outputPath)
     {
         Stopwatch watch = Stopwatch.StartNew();
+        // StartupProbe 与 bench 各用各的秒表；记录 bench 启动时 StartupProbe 的读数，两份 marks 才能对齐。
+        double probeBaseMs = StartupProbe.Enabled ? StartupProbe.ElapsedMs : -1;
         List<(string Name, double Ms)> marks = [];
         try
         {
@@ -50,6 +52,9 @@ public static class WikiUiBench
 
             await taskContext.SwitchToMainThreadAsync();
             marks.Add(("window-loaded", watch.Elapsed.TotalMilliseconds));
+
+            // 布局 pass 探针挂在窗口根上：M9 的每个阻塞块都能问「这段时间里跑过几次布局」。
+            RealizationProbe.AttachLayout(window.Content as FrameworkElement);
 
             /* 截图尺寸：默认跟窗口一致（4K 全屏截出来的图缩到聊天里看不清）。
                ELLEN_WIKI_UI_BENCH_SIZE=1440x920 可指定，仅影响取证图，不影响任何指标。 */
@@ -72,13 +77,58 @@ public static class WikiUiBench
             await navigation.NavigateAsync<WikiMonsterPage>(new NavigationExtraData(new DrillInNavigationTransitionInfo()), false);
             marks.Add(("navigated", watch.Elapsed.TotalMilliseconds));
 
+            /* M9 主线程空档取证（采样本体）：窗口从 navigated 起，覆盖「点进去 → 首屏有内容」全程。
+               每次采样带 postAt/runAt、当时页面、前后 mark，尖峰直接钉到具体环节。
+               页面名逐样本在 UI 回调里读 Frame.Content 类型名（O(1)，不走可视树，对测量污染可忽略）。 */
+            List<double> renderTicks = [];
+            List<(double PostAt, double RunAt, double Latency, string Page, string MarkBefore, string MarkAfter, double GcPauseMs, int Gen2)> dispatchSamples = [];
+            double stallWindowStartMs = watch.Elapsed.TotalMilliseconds;
+            bool stallSamplingStopped = false;
+            void OnRenderTick(object? sender, object e)
+            {
+                renderTicks.Add(watch.Elapsed.TotalMilliseconds);
+            }
+
+            CompositionTarget.Rendering += OnRenderTick;
+            Task latencyTask = Task.Run(async () =>
+            {
+                for (int i = 0; i < 160 && !stallSamplingStopped; i++)
+                {
+                    await Task.Delay(50);
+                    TaskCompletionSource enqueued = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                    double postAt = watch.Elapsed.TotalMilliseconds;
+
+                    /* GC 采样：660ms 那种「无布局 / 无图片 / 无 mark / 无派发任务」的四无空窗，
+                       最典型的成因就是一次阻塞式 GC——堆里刚被塞进几百张位图，恰好在这一刻回收。
+                       这一行比 dotnet-trace 便宜三个数量级，先排除它再谈采样器。 */
+                    double gcPauseBefore = GC.GetTotalPauseDuration().TotalMilliseconds;
+                    int gen2Before = GC.CollectionCount(2);
+
+                    string markBefore = StartupProbe.LastMarkName;
+                    string pageNow = "<none>";
+                    _ = window.DispatcherQueue.TryEnqueue(() =>
+                    {
+                        // window.Content 不是 Frame（MainView 多包了一层），且 Frame.Content 是逻辑子元素、
+                        // 不一定出现在可视树里——所以要显式找 Frame 再读它的 Content（上一版直接
+                        // `(window.Content as Frame)` 恒为 null，整列页面名退化成 <none>）。
+                        pageNow = PageNameOf(window.Content as DependencyObject);
+                        enqueued.TrySetResult();
+                    });
+                    await enqueued.Task;
+                    double runAt = watch.Elapsed.TotalMilliseconds;
+                    double gcPause = GC.GetTotalPauseDuration().TotalMilliseconds - gcPauseBefore;
+                    int gen2 = GC.CollectionCount(2) - gen2Before;
+                    dispatchSamples.Add((postAt, runAt, runAt - postAt, pageNow, markBefore, StartupProbe.LastMarkName, gcPause, gen2));
+                }
+            });
+
             WikiMonsterPage? page = null;
             WikiMonsterViewModel? vm = null;
             for (int i = 0; i < 240; i++)
             {
                 await Task.Delay(50);
                 await taskContext.SwitchToMainThreadAsync();
-                page = FindPage(window.Content as DependencyObject);
+                page = FindPage<WikiMonsterPage>(window.Content as DependencyObject);
                 vm = page?.DataContext as WikiMonsterViewModel;
                 if (vm is not null && (vm.WebMonsters is { Count: > 0 } || (vm.IsLegacyMode && vm.Monsters is not null)))
                 {
@@ -92,6 +142,17 @@ public static class WikiUiBench
             }
 
             marks.Add(("data-ready", watch.Elapsed.TotalMilliseconds));
+
+            /* M9 收尾：数据就绪后再采 2s。窗口 = navigated → data-ready → +2s，覆盖「点进去 →
+               首屏有内容」全程（上一版从 data-ready 起采，天然漏掉数据阶段，被证伪过一次）。 */
+            await Task.Delay(2000);
+            stallSamplingStopped = true;
+            CompositionTarget.Rendering -= OnRenderTick;
+            await latencyTask;
+            double stallWindowEndMs = watch.Elapsed.TotalMilliseconds;
+            List<double> dispatchLatencies = [.. dispatchSamples.Select(static s => s.Latency)];
+            marks.Add(("stall-sample-done", watch.Elapsed.TotalMilliseconds));
+
             await WaitFramesAsync(taskContext, 2);
             marks.Add(("first-frame", watch.Elapsed.TotalMilliseconds));
 
@@ -128,6 +189,8 @@ public static class WikiUiBench
 
             bool web = vm.IsWebMode && vm.WebMonsters is { Count: > 0 };
             ListView? list = page.FindName("WebMonsterList") as ListView;
+            // 页面 Loaded 时若列表还在延迟内容里没进树，探针会漏挂；这里补一次（已挂过会跳过）。
+            RealizationProbe.AttachControl(page, list!);
             int itemCount = web ? vm.WebMonsters!.Count : vm.Monsters?.Count ?? 0;
 
             // M4：程序化滚动 30 次，记录 Rendering 帧间隔
@@ -247,6 +310,46 @@ public static class WikiUiBench
 
             int rebuildsAfterSettle = vm.CatalogRebuilds;
 
+            /* M7（P2-3 验证）：AvatarPropertyPage NavigationCacheMode=Required 冷/热两进对比。
+               ELLEN_WIKI_UI_BENCH_AVATAR=1 开启。冷进 = 全量实例化；离开（去设置页）再回来 =
+               命中 Frame 缓存，新实例化容器数应接近 0，耗时显著低于冷进。 */
+            double avatarFirstMs = 0;
+            double avatarSecondMs = 0;
+            int avatarFirstContainers = 0;
+            int avatarSecondNewContainers = 0;
+            if (Environment.GetEnvironmentVariable("ELLEN_WIKI_UI_BENCH_AVATAR") is "1")
+            {
+                Stopwatch cold = Stopwatch.StartNew();
+                await navigation.NavigateAsync<AvatarPropertyPage>(new NavigationExtraData(new DrillInNavigationTransitionInfo()), false);
+                avatarFirstContainers = await AwaitCachedPageStableAsync<AvatarPropertyPage>(taskContext, window, "AvatarPropertyPage");
+                avatarFirstMs = cold.Elapsed.TotalMilliseconds;
+                marks.Add(("avatar-cold-done", watch.Elapsed.TotalMilliseconds));
+
+                Stopwatch warm = Stopwatch.StartNew();
+                await navigation.NavigateAsync<SettingPage>(new NavigationExtraData(new DrillInNavigationTransitionInfo()), false);
+                await navigation.NavigateAsync<AvatarPropertyPage>(new NavigationExtraData(new DrillInNavigationTransitionInfo()), false);
+                _ = await AwaitCachedPageStableAsync<AvatarPropertyPage>(taskContext, window, "AvatarPropertyPage");
+                avatarSecondMs = warm.Elapsed.TotalMilliseconds;
+                avatarSecondNewContainers = RealizationProbe.CountFor("AvatarPropertyPage") - avatarFirstContainers;
+                marks.Add(("avatar-warm-done", watch.Elapsed.TotalMilliseconds));
+            }
+
+            /* M8：WikiMonsterPage 缓存热回验证。ELLEN_WIKI_UI_BENCH_WIKI_WARM=1 开启。
+               冷进的容器数已在前面 realize marks 里累积，这里只测「去设置页再回来」的回归耗时与新增容器数。 */
+            double wikiWarmMs = 0;
+            int wikiWarmNewContainers = 0;
+            if (Environment.GetEnvironmentVariable("ELLEN_WIKI_UI_BENCH_WIKI_WARM") is "1")
+            {
+                int wikiContainersBeforeWarm = RealizationProbe.CountFor("WikiMonsterPage");
+                Stopwatch warm = Stopwatch.StartNew();
+                await navigation.NavigateAsync<SettingPage>(new NavigationExtraData(new DrillInNavigationTransitionInfo()), false);
+                await navigation.NavigateAsync<WikiMonsterPage>(new NavigationExtraData(new DrillInNavigationTransitionInfo()), false);
+                _ = await AwaitCachedPageStableAsync<WikiMonsterPage>(taskContext, window, "WikiMonsterPage");
+                wikiWarmMs = warm.Elapsed.TotalMilliseconds;
+                wikiWarmNewContainers = RealizationProbe.CountFor("WikiMonsterPage") - wikiContainersBeforeWarm;
+                marks.Add(("wiki-warm-done", watch.Elapsed.TotalMilliseconds));
+            }
+
             var payload = new
             {
                 schema = "wiki-ui-bench-v1",
@@ -284,6 +387,87 @@ public static class WikiUiBench
                 },
                 M5_categorySwitch = new { ms = Math.Round(categoryMs, 3), items = categoryCount },
                 M6_selectItem = new { ms = Math.Round(deepLinkMs, 3), level = deepLinkResult },
+                M7_avatarCache = new
+                {
+                    firstEntryMs = Math.Round(avatarFirstMs, 3),
+                    firstEntryContainers = avatarFirstContainers,
+                    secondEntryMs = Math.Round(avatarSecondMs, 3),
+                    secondEntryNewContainers = avatarSecondNewContainers,
+                },
+                M8_wikiCache = new
+                {
+                    warmMs = Math.Round(wikiWarmMs, 3),
+                    newContainers = wikiWarmNewContainers,
+                },
+                M9_stallProbe = new
+                {
+                    renderTickIntervals = renderTicks.Zip(renderTicks.Skip(1), static (a, b) => Math.Round(b - a, 1)).Take(30),
+                    renderTickCount = renderTicks.Count,
+                    dispatchLatencyP50 = dispatchLatencies.Count > 0 ? Math.Round(Percentile(dispatchLatencies, 0.5), 1) : -1,
+                    dispatchLatencyP95 = dispatchLatencies.Count > 0 ? Math.Round(Percentile(dispatchLatencies, 0.95), 1) : -1,
+                    dispatchLatencyMax = dispatchLatencies.Count > 0 ? Math.Round(dispatchLatencies.Max(), 1) : -1,
+                    // 累计延迟 / 窗口长度 = UI 线程被占用的比例。单看 max 会漏掉「十几次 30-60ms」这种
+                    // 更常见、也更影响跟手性的形态。
+                    dispatchLatencySum = Math.Round(dispatchLatencies.Sum(), 1),
+                    dispatchBusyRatio = stallWindowEndMs > stallWindowStartMs
+                        ? Math.Round(dispatchLatencies.Sum() / (stallWindowEndMs - stallWindowStartMs), 3)
+                        : -1,
+                    windowBenchMs = new { start = Math.Round(stallWindowStartMs, 1), end = Math.Round(stallWindowEndMs, 1) },
+                    // 窗口内的 GC 停顿时长与 gen2 次数：与 dispatchLatencySum 直接对照即可判断
+                    // 「阻塞是 GC 还是业务代码」——两者接近就说明几乎全部时间花在回收上。
+                    gcPauseTotalMs = Math.Round(dispatchSamples.Sum(static s => s.GcPauseMs), 1),
+                    gen2Total = dispatchSamples.Sum(static s => s.Gen2),
+                    // 每次采样：起止时刻 + 当时页面 + 夹住它的两条 mark + 块内布局 pass 次数。
+                    // layoutPasses=0 → 这段时间主线程不是在跑布局（绑定/解码/VM/别的控件），
+                    // >0 → 布局确实在里面跑，才轮到布局背锅。这是「713ms 是不是布局」的判据。
+                    dispatchSamples = dispatchSamples.Select(s => new
+                    {
+                        postAt = Math.Round(s.PostAt, 1),
+                        runAt = Math.Round(s.RunAt, 1),
+                        latency = Math.Round(s.Latency, 1),
+                        page = s.Page,
+                        layoutPasses = probeBaseMs >= 0
+                            ? RealizationProbe.CountLayoutPasses(s.PostAt + probeBaseMs, s.RunAt + probeBaseMs)
+                            : -1,
+                        // LayoutUpdated 是 pass 结束事件：块内 0 次 + 块后紧跟 1 次 = 这段时间被一个长 pass 括住，
+                        // 那它大概率就是布局。只看块内次数会把这种情形误判成「无布局」。
+                        layoutPassEndedAfterMs = probeBaseMs >= 0
+                            ? RealizationProbe.FirstLayoutPassAfter(s.RunAt + probeBaseMs)
+                            : -1,
+                        layoutPassBeforeMs = probeBaseMs >= 0
+                            ? RealizationProbe.LastLayoutPassBefore(s.PostAt + probeBaseMs)
+                            : -1,
+                        gcPauseMs = Math.Round(s.GcPauseMs, 1),
+                        gen2 = s.Gen2,
+                        markBefore = s.MarkBefore,
+                        markAfter = s.MarkAfter,
+                    }),
+                    layoutTickCount = RealizationProbe.LayoutTickCount,
+                    // 间隔最大的几次布局：atMs 是 StartupProbe 时钟，和 marks 同一把尺。
+                    layoutTopGaps = RealizationProbe.TopLayoutGaps(8),
+                },
+                // 图片归因：A/B（ELLEN_BENCH_NO_IMAGES=1）证明图片占了多少阻塞之后，
+                // 这里再回答「那些图片工作是不是给已经离开可视树的控件做的」。
+                imageStats = new
+                {
+                    imagesDisabled = Environment.GetEnvironmentVariable("ELLEN_BENCH_NO_IMAGES") == "1",
+                    setSourceCalls = Ellen.Launcher.UI.Xaml.Control.Image.CachedImage.SetSourceCalls,
+                    detachedCompletions = Ellen.Launcher.UI.Xaml.Control.Image.CachedImage.DetachedCompletions,
+                },
+                // P0：把 ScopedPage/ViewModel/容器实例化三类埋点合并进报告，一次运行出齐基线。
+                startupProbe = StartupProbe.Enabled
+                    ? new
+                    {
+                        baseMsAtBenchStart = Math.Round(probeBaseMs, 3),
+                        marks = StartupProbe.GetMarksSnapshot().Select(static m => new { m.Name, m.Ms }),
+                        realizationSummaries = RealizationProbe.Summaries(),
+                    }
+                    : null,
+                realizationTimeline = RealizationProbe.TimelineEntries(),
+                // P3 图片归因：逐张附着样本（Ms/名称/解码宽/耗时），与 M9 阻塞块求交。
+                imageSamples = StartupProbe.Enabled
+                    ? StartupProbe.GetImageSamples().Select(static s => new { s.Ms, s.Name, s.DecodeLength, s.DurationMs, s.FromFile })
+                    : null,
                 totalMs = Math.Round(watch.Elapsed.TotalMilliseconds, 1),
             };
 
@@ -312,6 +496,8 @@ public static class WikiUiBench
         }
         finally
         {
+            // Environment.Exit 之前强制落盘：最后一段容器实例化数据可能还没被 mark 触发过重写。
+            StartupProbe.Flush();
             Environment.Exit(0);
         }
     }
@@ -409,24 +595,107 @@ public static class WikiUiBench
             }
 
             CompositionTarget.Rendering += OnRendering;
-            await Task.WhenAny(tick.Task, Task.Delay(500)).ConfigureAwait(false);
+            // 兜底 150ms：合成器空闲时 CompositionTarget.Rendering 不会触发，兜底太长会把
+            // 「渲染 tick 不存在」误报成「主线程被占满」（500ms×2 恰好造出 ~1s 假空档）。
+            await Task.WhenAny(tick.Task, Task.Delay(150)).ConfigureAwait(false);
             await taskContext.SwitchToMainThreadAsync();
         }
     }
 
-    private static WikiMonsterPage? FindPage(DependencyObject? root)
+    private static async Task<int> WaitForRealizationStableAsyncUnused(string keyFragment)
+    {
+        int last = -1;
+        int stable = 0;
+        for (int i = 0; i < 100 && stable < 3; i++)
+        {
+            await Task.Delay(300);
+            int count = RealizationProbe.CountFor(keyFragment);
+            if (count > 0 && count == last)
+            {
+                stable++;
+            }
+            else
+            {
+                stable = 0;
+            }
+
+            last = count;
+        }
+
+        return last < 0 ? 0 : last;
+    }
+
+    private static double Percentile(List<double> values, double p)
+    {
+        if (values.Count == 0)
+        {
+            return 0;
+        }
+
+        List<double> sorted = [.. values];
+        sorted.Sort();
+        int index = Math.Min(sorted.Count - 1, Math.Max(0, (int)Math.Ceiling(sorted.Count * p) - 1));
+        return sorted[index];
+    }
+
+    /// <summary>
+    /// 当前 Frame 承载的页面名（UI 线程）。先找 Frame 读它的 Content 类型——Frame.Content 是逻辑
+    /// 子元素，不保证出现在可视树里；找不到 Frame 再退回可视树里的第一个 Page。
+    /// </summary>
+    private static string PageNameOf(DependencyObject? root)
+    {
+        if (root is null)
+        {
+            return "<none>";
+        }
+
+        if (FindDescendant<Frame>(root) is { Content: { } frameContent })
+        {
+            return frameContent.GetType().Name;
+        }
+
+        return FindDescendant<Page>(root)?.GetType().Name ?? "<none>";
+    }
+
+    private static T? FindDescendant<T>(DependencyObject? root)
+        where T : DependencyObject
     {
         if (root is null)
         {
             return null;
         }
 
-        if (root is WikiMonsterPage page)
+        int count = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < count; i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match)
+            {
+                return match;
+            }
+
+            if (FindDescendant<T>(child) is { } nested)
+            {
+                return nested;
+            }
+        }
+
+        return null;
+    }
+
+    private static T? FindPage<T>(DependencyObject? root)
+        where T : Page
+    {        if (root is null)
+        {
+            return null;
+        }
+
+        if (root is T page)
         {
             return page;
         }
 
-        if (root is Frame { Content: WikiMonsterPage framePage })
+        if (root is Frame { Content: T framePage })
         {
             return framePage;
         }
@@ -434,7 +703,7 @@ public static class WikiUiBench
         int count = VisualTreeHelper.GetChildrenCount(root);
         for (int i = 0; i < count; i++)
         {
-            WikiMonsterPage? found = FindPage(VisualTreeHelper.GetChild(root, i));
+            T? found = FindPage<T>(VisualTreeHelper.GetChild(root, i));
             if (found is not null)
             {
                 return found;
@@ -442,6 +711,58 @@ public static class WikiUiBench
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// M7/M8 助手：等 TPage 的 VM 数据就绪（IsInitialized）→ Rescan 可视树挂接延迟内容里的列表
+    /// → 等容器实例化计数稳定。返回最终计数；计数始终为 0 时按稳定判据短路，不再空等 30s。
+    /// </summary>
+    private static async Task<int> AwaitCachedPageStableAsync<TPage>(ITaskContext taskContext, Window window, string keyFragment)
+        where TPage : Page
+    {
+        bool dataReady = false;
+        int last = -1;
+        int stable = 0;
+        for (int i = 0; i < 200 && stable < (dataReady ? 3 : 8); i++)
+        {
+            await Task.Delay(100);
+            await taskContext.SwitchToMainThreadAsync();
+
+            TPage? page = FindPage<TPage>(window.Content as DependencyObject);
+            if (page is null)
+            {
+                continue;
+            }
+
+            if (!dataReady)
+            {
+                if (page.DataContext is Ellen.Launcher.ViewModel.Abstraction.ViewModel { IsInitialized: true })
+                {
+                    dataReady = true;
+                    RealizationProbe.Rescan(page);
+                }
+
+                continue;
+            }
+
+            int count = RealizationProbe.CountFor(keyFragment);
+            if (count > 0 && count == last)
+            {
+                stable++;
+            }
+            else if (count == 0)
+            {
+                stable++;
+            }
+            else
+            {
+                stable = 0;
+            }
+
+            last = count;
+        }
+
+        return Math.Max(0, last);
     }
 
     private sealed class ScrollStats

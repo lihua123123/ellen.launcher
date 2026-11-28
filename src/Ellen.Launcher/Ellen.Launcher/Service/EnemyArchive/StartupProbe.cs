@@ -20,12 +20,31 @@ public static class StartupProbe
     private static bool frameHooked;
     private static bool written;
     private static string windowTitle = string.Empty;
+    private static string lastMarkName = string.Empty;
     private static double processStartToMainMs;
 
     // 首帧时刻单独固化：后续 mark 触发的重写不得把「首帧」改成「最后一次 mark」的时刻。
     private static double? firstRenderWatchMs;
 
     public static bool Enabled => outputPath is not null;
+
+    /// <summary>
+    /// 最近一条 mark 的名字。M9 尖峰归因用：采样前后各取一次，就能把「这段时间里有没有发生 mark」
+    /// 直接读出来，不必再靠时间戳反推（318ms 尖峰上一次就落在无 mark 的空窗里，归因失败）。
+    /// </summary>
+    public static string LastMarkName
+    {
+        get
+        {
+            lock (WriteGate)
+            {
+                return lastMarkName;
+            }
+        }
+    }
+
+    /// <summary>共享秒表当前毫秒数（RealizationProbe 用它与 marks 时间轴对齐）。未开启时恒为 0。</summary>
+    internal static double ElapsedMs => Enabled ? Watch.Elapsed.TotalMilliseconds : 0D;
 
     public static void Start()
     {
@@ -53,6 +72,7 @@ public static class StartupProbe
         lock (WriteGate)
         {
             Marks.Add(new MarkPoint { Name = name, Ms = Math.Round(Watch.Elapsed.TotalMilliseconds, 3) });
+            lastMarkName = name;
 
             // 首帧写入后仍有 mark（如 WikiUiBench 自动导航后的 enemy-web-loaded / source-read）：
             // 同步重写，保证聚合脚本拿到完整 marks，而不是只有首帧那一份。
@@ -62,6 +82,62 @@ public static class StartupProbe
             }
         }
     }
+
+    /// <summary>强制把当前状态（含 RealizationProbe 汇总）写盘。bench 进程退出前必须调用，
+    /// 否则最后一段实例化数据可能停留在上一次 mark 触发的重写。</summary>
+    public static void Flush()
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        lock (WriteGate)
+        {
+            Write();
+        }
+    }
+
+    /// <summary>marks 快照（bench 报告合并用）。返回的是副本，不随后续 mark 变化。</summary>
+    public static IReadOnlyList<(string Name, double Ms)> GetMarksSnapshot()
+    {
+        lock (WriteGate)
+        {
+            return [.. Marks.Select(static m => (m.Name, m.Ms))];
+        }
+    }
+
+    private static readonly List<ImageSample> ImageSamples = [];
+    private const int MaxImageSamples = 4096;
+
+    /// <summary>图片附着样本（CachedImage 探针）：与 M9 阻塞块求交，钉死阻塞来自哪几张图。
+    /// StartMs = 附着发起时刻；Ms = 完成时刻（DurationMs=0 的 UriSource 分支两者相等）。</summary>
+    public static void RecordImageSample(string name, int decodeLength, double durationMs, bool fromFile, double? startMs = null)
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        lock (WriteGate)
+        {
+            if (ImageSamples.Count < MaxImageSamples)
+            {
+                double doneMs = Math.Round(Watch.Elapsed.TotalMilliseconds, 1);
+                ImageSamples.Add(new ImageSample(doneMs, startMs.HasValue ? Math.Round(startMs.Value, 1) : doneMs, name, decodeLength, Math.Round(durationMs, 2), fromFile));
+            }
+        }
+    }
+
+    public static IReadOnlyList<ImageSample> GetImageSamples()
+    {
+        lock (WriteGate)
+        {
+            return [.. ImageSamples];
+        }
+    }
+
+    public sealed record ImageSample(double Ms, double StartMs, string Name, int DecodeLength, double DurationMs, bool FromFile);
 
     /// <summary>主视图 Loaded 后挂首帧回调；只取第一次 Rendering，写完即摘钩子。</summary>
     public static void AttachFirstFrame(Window window)
@@ -107,6 +183,8 @@ public static class StartupProbe
                 workingSetBytes = process.WorkingSet64,
                 windowTitle,
                 marks = Marks.Select(m => new { m.Name, m.Ms }),
+                // 探针数据汇总失败绝不允许把异常抛回 Mark() 的调用方（常是 UI 事件处理器）。
+                realization = SafeSummaries(),
             };
 
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath))!);
@@ -117,6 +195,18 @@ public static class StartupProbe
         }
         catch (UnauthorizedAccessException)
         {
+        }
+    }
+
+    private static object SafeSummaries()
+    {
+        try
+        {
+            return RealizationProbe.Summaries();
+        }
+        catch
+        {
+            return Array.Empty<object>();
         }
     }
 

@@ -2,8 +2,10 @@
 // Licensed under the MIT license.
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.Diagnostics;
 using Ellen.Launcher.Core.ExceptionService;
 using Ellen.Launcher.Core.Property;
+using Ellen.Launcher.Service.EnemyArchive;
 using Ellen.Launcher.UI.Xaml;
 using Ellen.Launcher.Win32.Foundation;
 
@@ -69,7 +71,23 @@ public abstract partial class ViewModel : ObservableObject, IViewModel, IDisposa
                 return;
             }
 
+            // P0 数据层埋点：7.2.0.8 量化过 ViewModel 层只有 64-114ms，这里用于复核是否仍然成立。
+            bool probe = StartupProbe.Enabled;
+            string vmName = probe ? GetType().Name : string.Empty;
+            long startTimestamp = probe ? Stopwatch.GetTimestamp() : 0;
+            if (probe)
+            {
+                StartupProbe.Mark($"vm:{vmName}:load-start");
+            }
+
             IsInitialized = await LoadOverrideAsync(CancellationToken).ConfigureAwait(true);
+
+            if (probe)
+            {
+                double ms = (Stopwatch.GetTimestamp() - startTimestamp) * 1000.0 / Stopwatch.Frequency;
+                StartupProbe.Mark($"vm:{vmName}:load-done={Math.Round(ms, 1)}ms");
+            }
+
             Initialization.TrySetResult(IsInitialized);
         }
         catch (OperationCanceledException)

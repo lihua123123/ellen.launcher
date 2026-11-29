@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using Ellen.Launcher.Model.Entity;
+using Ellen.Launcher.Model.Intrinsic;
 using Ellen.Launcher.Service.Abstraction;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
@@ -32,7 +33,7 @@ public interface ICultivationRepository : IRepository<CultivateEntryLevelInforma
     /// </summary>
     ImmutableArray<CultivateItem> GetCultivateItemImmutableArrayByProjectId(Guid projectId);
 
-    ObservableCollection<CultivateProject> GetCultivateProjectCollection();
+    ObservableCollection<CultivateProject> GetCultivateProjectCollection(GachaGameType game);
 
     CultivateProject? GetCultivateProjectById(Guid projectId);
 
@@ -45,6 +46,8 @@ public interface ICultivationRepository : IRepository<CultivateEntryLevelInforma
     void RemoveLevelInformationByEntryId(Guid entryId);
 
     void AddLevelInformation(CultivateEntryLevelInformation levelInformation);
+
+    void UpdateLevelInformation(CultivateEntryLevelInformation levelInformation);
 
     ImmutableArray<CultivateEntry> GetCultivateEntryImmutableArrayIncludingLevelInformationByProjectId(Guid projectId);
 

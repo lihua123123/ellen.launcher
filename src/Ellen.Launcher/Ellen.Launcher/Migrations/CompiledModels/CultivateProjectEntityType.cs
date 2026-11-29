@@ -2,6 +2,7 @@
 using System;
 using System.Reflection;
 using Ellen.Launcher.Model.Entity;
+using Ellen.Launcher.Model.Intrinsic;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 
@@ -19,7 +20,7 @@ namespace Ellen.Launcher.DbCompiled
                 "Ellen.Launcher.Model.Entity.CultivateProject",
                 typeof(CultivateProject),
                 baseEntityType,
-                propertyCount: 4,
+                propertyCount: 5,
                 keyCount: 1);
 
             var innerId = runtimeEntityType.AddProperty(
@@ -30,6 +31,13 @@ namespace Ellen.Launcher.DbCompiled
                 valueGenerated: ValueGenerated.OnAdd,
                 afterSaveBehavior: PropertySaveBehavior.Throw,
                 sentinel: new Guid("00000000-0000-0000-0000-000000000000"));
+
+            var game = runtimeEntityType.AddProperty(
+                "Game",
+                typeof(GachaGameType),
+                propertyInfo: typeof(CultivateProject).GetProperty("Game", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateProject).GetField("<Game>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
+            game.SetSentinelFromProviderValue(0);
 
             var isSelected = runtimeEntityType.AddProperty(
                 "IsSelected",

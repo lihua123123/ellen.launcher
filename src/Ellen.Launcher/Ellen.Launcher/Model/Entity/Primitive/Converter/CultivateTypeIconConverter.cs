@@ -1,4 +1,4 @@
-﻿// Copyright (c) DGP Studio. All rights reserved.
+﻿﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Ellen.Launcher.Core;
@@ -33,6 +33,10 @@ public sealed partial class CultivateTypeIconConverter : ValueConverter<Cultivat
             CultivateType.Furniture => "UI_BtnIcon_Homeworld.png",
             CultivateType.CustomAvatarMaterial => "UI_ItemIcon_201.png",
             CultivateType.CustomWeaponMaterial => "UI_ItemIcon_210.png",
+
+            // 绝区零代理人暂用通用素材图标占位
+            CultivateType.ZZZAvatar => "UI_ItemIcon_201.png",
+            CultivateType.ZZZWeapon => "UI_ItemIcon_210.png",
             _ => throw EllenException.NotSupported(),
         };
 

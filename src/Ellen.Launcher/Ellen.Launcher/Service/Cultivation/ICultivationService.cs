@@ -3,6 +3,7 @@
 
 using Ellen.Launcher.Core.Database;
 using Ellen.Launcher.Model.Entity;
+using Ellen.Launcher.Model.Intrinsic;
 using Ellen.Launcher.Service.Cultivation.Consumption;
 using Ellen.Launcher.ViewModel.Cultivation;
 using System.Collections.ObjectModel;
@@ -13,6 +14,8 @@ public interface ICultivationService
 {
     ValueTask<IAdvancedDbCollectionView<CultivateProject>> GetProjectCollectionAsync();
 
+    ValueTask<IAdvancedDbCollectionView<CultivateProject>> GetProjectCollectionAsync(GachaGameType game);
+
     ValueTask<bool> EnsureCurrentProjectAsync(IAdvancedDbCollectionView<CultivateProject> projects);
 
     ValueTask<ObservableCollection<CultivateEntryView>> GetCultivateEntryCollectionAsync(CultivateProject cultivateProject, ICultivationMetadataContext context);
@@ -22,6 +25,9 @@ public interface ICultivationService
     ValueTask<ResinStatistics> GetResinStatisticsAsync(StatisticsCultivateItemCollection statisticsCultivateItems, CancellationToken token);
 
     ValueTask RemoveCultivateEntryAsync(Guid entryId);
+
+    /// <summary>就地更新条目等级信息（绝区零翻面编辑只存数值路径），并按项目失效条目集合缓存。</summary>
+    ValueTask SaveEntryLevelInformationAsync(CultivateEntryLevelInformation levelInformation);
 
     ValueTask RemoveProjectAsync(CultivateProject project);
 

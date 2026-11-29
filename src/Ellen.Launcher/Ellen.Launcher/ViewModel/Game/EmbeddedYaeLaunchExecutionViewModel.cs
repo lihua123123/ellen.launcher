@@ -42,9 +42,18 @@ public sealed partial class EmbeddedYaeLaunchExecutionViewModel : IViewModelSupp
     {
         try
         {
-            LaunchScheme? currentScheme = launchOptions.GamePathEntry.Value is not null
-                ? shared.GetCurrentLaunchSchemeFromConfigurationFile()
-                : default;
+            if (launchOptions.GamePathEntry.Value is null)
+            {
+                messenger.Send(InfoBarMessage.Warning(SH.ViewModelEmbeddedYaeGamePathNotFound));
+                return false;
+            }
+
+            LaunchScheme? currentScheme = shared.GetCurrentLaunchSchemeFromConfigurationFile();
+            if (currentScheme is null)
+            {
+                // GetCurrentLaunchSchemeFromConfigurationFile 已针对具体失败原因发送 InfoBar
+                return false;
+            }
 
             await taskContext.SwitchToMainThreadAsync();
             await CurrentSchemeFilteredGameAccountsView.SetAsync(currentScheme).ConfigureAwait(true);

@@ -3,6 +3,7 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml.Controls;
+using Ellen.Launcher;
 using Ellen.Launcher.Core;
 using Ellen.Launcher.Core.Database;
 using Ellen.Launcher.Core.ExceptionService;
@@ -103,21 +104,19 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel
             // 和下方绝区零便笺「进页面即拉取」的表现保持一致。
             ObservableCollection<DailyNoteEntry> entries = await dailyNoteService.GetDailyNoteEntryCollectionAsync(metadataContext, true, token).ConfigureAwait(false);
 
-            // 绝区零 / 星穹铁道便笺只在内存里，失败不影响原神部分。
-            // 与原神便笺共用「是否添加过便笺」这一开关：没添加便笺的账号不显示这两列。
-            ObservableCollection<ZenlessNoteEntry> zenlessEntries = await CreateZenlessNoteEntriesAsync(users.Source, entries, token).ConfigureAwait(false);
-            ObservableCollection<StarRailNoteEntry> starRailEntries = await CreateStarRailNoteEntriesAsync(users.Source, entries, token).ConfigureAwait(false);
-
+            // 先把原神便笺（本地 DB）推上屏，绝区零 / 星穹铁道列要走网络（绑定接口 + 便笺接口），
+            // 不能阻塞首屏——否则点开页面会先卡到网络往返结束才有内容。
             await taskContext.SwitchToMainThreadAsync();
             Users = users;
             DailyNoteEntries = entries;
-            ZenlessNoteEntries = zenlessEntries;
-            StarRailNoteEntries = starRailEntries;
 
             RebuildCards();
 
             // 添加 / 移除原神便笺后，绝区零 / 星穹铁道便笺的可见账号集合也会变化，一并重建卡片
             entries.CollectionChanged += (_, _) => RefreshDerivedEntriesAsync().SafeForget();
+
+            // 派生列（绝区零 / 星穹铁道）就绪后再补上：RefreshDerivedEntriesAsync 会重建卡片
+            await RefreshDerivedEntriesAsync().ConfigureAwait(false);
             return true;
         }
         catch (EllenException ex)
@@ -173,14 +172,26 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel
             return;
         }
 
-        ObservableCollection<DailyNoteEntry>? genshinEntries = DailyNoteEntries;
-        ObservableCollection<ZenlessNoteEntry> zenlessEntries = await CreateZenlessNoteEntriesAsync(Users.Source, genshinEntries ?? []).ConfigureAwait(false);
-        ObservableCollection<StarRailNoteEntry> starRailEntries = await CreateStarRailNoteEntriesAsync(Users.Source, genshinEntries ?? []).ConfigureAwait(false);
+        try
+        {
+            ObservableCollection<DailyNoteEntry>? genshinEntries = DailyNoteEntries;
 
-        await taskContext.SwitchToMainThreadAsync();
-        ZenlessNoteEntries = zenlessEntries;
-        StarRailNoteEntries = starRailEntries;
-        RebuildCards();
+            // 绝区零 / 星穹铁道两路网络请求并行，缩短派生列就绪时间
+            Task<ObservableCollection<ZenlessNoteEntry>> zenlessTask = CreateZenlessNoteEntriesAsync(Users.Source, genshinEntries ?? [], CancellationToken.None).AsTask();
+            Task<ObservableCollection<StarRailNoteEntry>> starRailTask = CreateStarRailNoteEntriesAsync(Users.Source, genshinEntries ?? [], CancellationToken.None).AsTask();
+            await Task.WhenAll(zenlessTask, starRailTask).ConfigureAwait(false);
+
+            await taskContext.SwitchToMainThreadAsync();
+            ZenlessNoteEntries = zenlessTask.Result;
+            StarRailNoteEntries = starRailTask.Result;
+            RebuildCards();
+        }
+        catch (Exception ex)
+        {
+            // SafeForget 会吞掉这个方法的异常，这里落盘取证：星铁列「没有信息」时先看这里
+            Bootstrap.WriteStartupErrorLog(ex, "RefreshDerivedEntriesFailed");
+            messenger.Send(InfoBarMessage.Warning(SH.ViewPageDailyNoteStarRailLoadFailed));
+        }
     }
 
     /// <summary>
@@ -264,12 +275,16 @@ public sealed partial class DailyNoteViewModel : Abstraction.ViewModel
             }
 
             ImmutableArray<SignInGameRole> roles = await gameRoleCollectionService.GetRolesAsync(user, token).ConfigureAwait(false);
-            foreach (SignInGameRole role in roles)
+            List<SignInGameRole> starRailRoles = [.. roles.Where(static role => role.Game is SignInGame.StarRail)];
+
+            // 取证：星铁列「没有信息」时先看这里——绑定接口有没有拿到星铁角色
+            Bootstrap.WriteStartupErrorLog(
+                new Exception("StarRailRolesFetched"),
+                $"CreateStarRailNoteEntriesAsync: user={user.InnerId} 总角色={roles.Length} 星铁角色={starRailRoles.Count} [{string.Join(",", starRailRoles.Select(static r => $"{r.Uid}@{r.Region}"))}]");
+
+            foreach (SignInGameRole role in starRailRoles)
             {
-                if (role.Game is SignInGame.StarRail)
-                {
-                    entries.Add(new(serviceProvider.GetRequiredService<IStarRailGameRecordClient>(), taskContext, user.Entity, role));
-                }
+                entries.Add(new(serviceProvider.GetRequiredService<IStarRailGameRecordClient>(), taskContext, user.Entity, role));
             }
         }
 

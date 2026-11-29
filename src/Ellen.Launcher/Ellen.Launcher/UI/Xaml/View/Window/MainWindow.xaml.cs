@@ -113,6 +113,11 @@ public sealed partial class MainWindow : Microsoft.UI.Xaml.Window,
 
     public void OnWindowClosed()
     {
+        // 退出取证：排查「应用自动退出」
+        Bootstrap.WriteStartupErrorLog(
+            new Exception("OnWindowClosed"),
+            $"OnWindowClosed exiting={XamlApplicationLifetime.Exiting} forGameLaunch={XamlApplicationLifetime.WindowClosedForGameLaunch}");
+
         backgroundMediaPlayerService.Stop();
 
         if (XamlApplicationLifetime.Exiting)

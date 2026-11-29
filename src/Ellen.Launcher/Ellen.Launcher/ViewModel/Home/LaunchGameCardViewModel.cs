@@ -3,6 +3,7 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Dispatching;
+using Ellen.Launcher.Core.Setting;
 using Ellen.Launcher.Model.Metadata.ZZZ;
 using Ellen.Launcher.Service.Game;
 using Ellen.Launcher.Service.Game.FileSystem;
@@ -52,6 +53,7 @@ public sealed partial class LaunchGameCardViewModel : Abstraction.ViewModelSlim,
     private readonly IGameInstallationLocator installationLocator;
     private readonly IZZZAvatarCacheService zzzAvatarCacheService;
     private readonly IGameRoleCollectionService gameRoleCollectionService;
+    private readonly LaunchOptions launchOptions;
     private readonly ITaskContext taskContext;
     private readonly IMessenger messenger;
 
@@ -357,8 +359,37 @@ public sealed partial class LaunchGameCardViewModel : Abstraction.ViewModelSlim,
         GameInstallation genshin = await installationLocator.LocateAsync(GameLaunchKind.Genshin).ConfigureAwait(false);
         GameInstallation zenlessZoneZero = await installationLocator.LocateAsync(GameLaunchKind.ZenlessZoneZero).ConfigureAwait(false);
 
+        await SyncDetectedInstallationToSettingsAsync(genshin, zenlessZoneZero).ConfigureAwait(false);
+
         await ApplyInstallationAsync(GenshinEntry, genshin, GenshinFallbackIconUri).ConfigureAwait(false);
         await ApplyInstallationAsync(ZenlessZoneZeroEntry, zenlessZoneZero, ZenlessZoneZeroFallbackIconUri).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// 自动检测到的安装路径同步进设置键：成就 / 内嵌通联等读游戏数据的功能都依赖
+    /// <see cref="SettingKeys.LaunchGamePath"/> 与 <see cref="SettingKeys.LaunchZZZGamePath"/>，
+    /// 只写内存磁贴的话设置页与这些功能仍然认为「未设置游戏路径」。
+    /// 仅在对应键为空时写入，不覆盖用户在设置页手动选择的路径。
+    /// </summary>
+    private async Task SyncDetectedInstallationToSettingsAsync(GameInstallation genshin, GameInstallation zenlessZoneZero)
+    {
+        bool genshinUnset = launchOptions.GamePathEntry.Value is null && launchOptions.GamePathEntries.Value.IsEmpty;
+        bool zzzUnset = string.IsNullOrWhiteSpace(launchOptions.ZZZGamePath.Value);
+        if ((genshin.IsInstalled && genshinUnset) || (zenlessZoneZero.IsInstalled && zzzUnset))
+        {
+            await taskContext.SwitchToMainThreadAsync();
+        }
+
+        if (genshin.IsInstalled && !string.IsNullOrWhiteSpace(genshin.ExecutablePath) && genshinUnset)
+        {
+            // 该入口会同时写「路径集合」与「当前选中项」，与设置页手动选择走同一条路。
+            launchOptions.PerformGamePathEntrySynchronization(genshin.ExecutablePath);
+        }
+
+        if (zenlessZoneZero.IsInstalled && !string.IsNullOrWhiteSpace(zenlessZoneZero.ExecutablePath) && zzzUnset)
+        {
+            launchOptions.ZZZGamePath.Value = zenlessZoneZero.ExecutablePath;
+        }
     }
 
     /// <summary>

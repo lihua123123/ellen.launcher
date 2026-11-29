@@ -1,4 +1,4 @@
-﻿// Copyright (c) DGP Studio. All rights reserved.
+﻿﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Ellen.Launcher.Core.ExceptionService;
@@ -38,6 +38,31 @@ public sealed class CultivateEntryLevelInformation
     public uint SkillQLevelFrom { get; set; }
 
     public uint SkillQLevelTo { get; set; }
+
+    // 绝区零代理人六类技能（显示顺序：普攻、闪避、支援技、特殊技、连携技、核心技），与原神 A/E/Q 技能独立记录。
+    public uint ZzzSkillAttackFrom { get; set; }
+
+    public uint ZzzSkillAttackTo { get; set; }
+
+    public uint ZzzSkillDodgeFrom { get; set; }
+
+    public uint ZzzSkillDodgeTo { get; set; }
+
+    public uint ZzzSkillSupportFrom { get; set; }
+
+    public uint ZzzSkillSupportTo { get; set; }
+
+    public uint ZzzSkillSpecialFrom { get; set; }
+
+    public uint ZzzSkillSpecialTo { get; set; }
+
+    public uint ZzzSkillChainFrom { get; set; }
+
+    public uint ZzzSkillChainTo { get; set; }
+
+    public uint ZzzSkillCoreFrom { get; set; }
+
+    public uint ZzzSkillCoreTo { get; set; }
 
     public uint WeaponLevelFrom { get; set; }
 
@@ -90,6 +115,34 @@ public sealed class CultivateEntryLevelInformation
                 WeaponLevelFrom = source.WeaponLevelFrom,
                 WeaponLevelTo = source.WeaponLevelTo,
                 WeaponIsPromoting = source.WeaponIsPromoting,
+            },
+
+            // 绝区零代理人：记录等级行与六类技能等级（普攻/闪避/支援技/特殊技/连携技/核心技），不映射原神 A/E/Q 技能。
+            CultivateType.ZZZAvatar => new()
+            {
+                EntryId = entryId,
+                AvatarLevelFrom = source.AvatarLevelFrom,
+                AvatarLevelTo = source.AvatarLevelTo,
+                ZzzSkillAttackFrom = source.ZzzSkillAttackFrom,
+                ZzzSkillAttackTo = source.ZzzSkillAttackTo,
+                ZzzSkillDodgeFrom = source.ZzzSkillDodgeFrom,
+                ZzzSkillDodgeTo = source.ZzzSkillDodgeTo,
+                ZzzSkillSupportFrom = source.ZzzSkillSupportFrom,
+                ZzzSkillSupportTo = source.ZzzSkillSupportTo,
+                ZzzSkillSpecialFrom = source.ZzzSkillSpecialFrom,
+                ZzzSkillSpecialTo = source.ZzzSkillSpecialTo,
+                ZzzSkillChainFrom = source.ZzzSkillChainFrom,
+                ZzzSkillChainTo = source.ZzzSkillChainTo,
+                ZzzSkillCoreFrom = source.ZzzSkillCoreFrom,
+                ZzzSkillCoreTo = source.ZzzSkillCoreTo,
+            },
+
+            // 绝区零音擎：只记录武器等级行（当前→目标），列复用原神武器字段。
+            CultivateType.ZZZWeapon => new()
+            {
+                EntryId = entryId,
+                WeaponLevelFrom = source.WeaponLevelFrom,
+                WeaponLevelTo = source.WeaponLevelTo,
             },
             _ => throw EllenException.NotSupported($"不支持的养成类型{type}"),
         };

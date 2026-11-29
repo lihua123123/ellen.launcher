@@ -1,4 +1,4 @@
-<shuxc:ScopedPage
+﻿<shuxc:ScopedPage
     x:Class="Ellen.Launcher.UI.Xaml.View.Page.CultivationPage"
     NavigationCacheMode="Required"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -49,6 +49,11 @@
                         TrueValue="{StaticResource CultivationHighlightColorBrush}"/>
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
+            <cwconv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+            <cwconv:BoolToObjectConverter
+                x:Key="BoolNegationToVisibilityConverter"
+                FalseValue="Visible"
+                TrueValue="Collapsed"/>
             <shux:BindingProxy x:Key="BindingProxy" DataContext="{Binding}"/>
 
             <DataTemplate x:Key="FlyoutSkillTemplate">
@@ -95,6 +100,56 @@
                             Minimum="{Binding LevelCurrent, Mode=OneWay}"
                             SpinButtonPlacementMode="Inline"
                             Value="{Binding LevelTarget, Mode=TwoWay}"/>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+
+            <!--  绝区零翻面编辑行：API 无技能图标，图标位固定为占位圆；当前/目标 NumberBox 保存时由 VM 读回。  -->
+            <DataTemplate x:Key="ZzzFlyoutSkillEditTemplate" x:DataType="shvcu:ZzzSkillEdit">
+                <Border Margin="0,2,0,0" Style="{StaticResource BorderCardStyle}">
+                    <Grid Margin="8" ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="auto"/>
+                            <ColumnDefinition Width="160"/>
+                            <ColumnDefinition Width="auto"/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="auto"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <Ellipse
+                            Grid.Column="0"
+                            Width="32"
+                            Height="32"
+                            Fill="{ThemeResource ControlFillColorDefaultBrush}"
+                            StrokeThickness="1"
+                            Stroke="{ThemeResource ControlStrokeColorDefaultBrush}"/>
+                        <TextBlock
+                            Grid.Column="1"
+                            Margin="16,0,0,0"
+                            VerticalAlignment="Center"
+                            Text="{Binding Name}"
+                            TextTrimming="CharacterEllipsis"/>
+                        <NumberBox
+                            Grid.Column="3"
+                            MinWidth="80"
+                            VerticalAlignment="Center"
+                            Maximum="{Binding Max}"
+                            Minimum="1"
+                            SpinButtonPlacementMode="Inline"
+                            Value="{Binding From, Mode=TwoWay}"/>
+                        <FontIcon
+                            Grid.Column="4"
+                            Margin="4,0"
+                            FontSize="12"
+                            Glyph="&#xEBE7;"/>
+                        <NumberBox
+                            Grid.Column="5"
+                            MinWidth="80"
+                            VerticalAlignment="Center"
+                            Maximum="{Binding Max}"
+                            Minimum="1"
+                            SpinButtonPlacementMode="Inline"
+                            Value="{Binding To, Mode=TwoWay}"/>
                     </Grid>
                 </Border>
             </DataTemplate>
@@ -176,6 +231,61 @@
                         </Grid>
 
                         <ItemsControl ItemTemplate="{StaticResource FlyoutSkillTemplate}" ItemsSource="{Binding Avatar.Skills}"/>
+                    </StackPanel>
+
+                    <!--  ZZZ section：绝区零条目（Avatar/Weapon 为 null，与此处互斥显示）  -->
+                    <StackPanel Grid.Row="0" Visibility="{Binding ZzzSkillEdits, Converter={StaticResource EmptyObjectToVisibilityConverter}}">
+                        <Grid
+                            Padding="8"
+                            ColumnSpacing="6"
+                            Style="{ThemeResource GridCardStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto"/>
+                                <ColumnDefinition Width="160"/>
+                                <ColumnDefinition Width="auto"/>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="auto"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0" Width="32" Height="32">
+                                <Ellipse
+                                    Fill="{ThemeResource ControlFillColorDefaultBrush}"
+                                    StrokeThickness="1"
+                                    Stroke="{ThemeResource ControlStrokeColorDefaultBrush}"/>
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="Lv"/>
+                            </Grid>
+                            <TextBlock
+                                Grid.Column="1"
+                                Margin="16,0,0,0"
+                                VerticalAlignment="Center"
+                                Text="等级"/>
+                            <NumberBox
+                                Grid.Column="3"
+                                MinWidth="80"
+                                VerticalAlignment="Center"
+                                Maximum="60"
+                                Minimum="1"
+                                SpinButtonPlacementMode="Inline"
+                                Value="{Binding ZzzLevelFrom, Mode=TwoWay}"/>
+                            <FontIcon
+                                Grid.Column="4"
+                                Margin="4,0"
+                                FontSize="12"
+                                Glyph="&#xEBE7;"/>
+                            <NumberBox
+                                Grid.Column="5"
+                                MinWidth="80"
+                                VerticalAlignment="Center"
+                                Maximum="60"
+                                Minimum="1"
+                                SpinButtonPlacementMode="Inline"
+                                Value="{Binding ZzzLevelTo, Mode=TwoWay}"/>
+                        </Grid>
+                        <ItemsControl ItemTemplate="{StaticResource ZzzFlyoutSkillEditTemplate}" ItemsSource="{Binding ZzzSkillEdits}"/>
                     </StackPanel>
 
                     <!--  Weapon section  -->
@@ -349,20 +459,24 @@
                 </Grid>
             </DataTemplate>
 
+            <!--  背面材料行（只读）：不再提供点击勾选，勾选一律去统计页做；
+                  已完成的材料仍以打勾动画 + 半透明呈现，保留进度感知。
+                  数字列固定宽度右对齐、不换行，避免窄卡下数字换行/挤压。  -->
             <DataTemplate x:Key="CultivateEntryItemTemplate" x:DataType="shvcu:CultivateItemView">
                 <Grid Margin="0,4,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="auto"/>
                         <ColumnDefinition/>
+                        <ColumnDefinition Width="60"/>
                     </Grid.ColumnDefinitions>
-                    <Grid>
+                    <Grid
+                        Grid.Column="0"
+                        Opacity="{Binding IsFinished, Converter={StaticResource BoolToOpacityConverter}}">
                         <shuxc:ItemIcon
                             Width="32"
                             Height="32"
                             Icon="{Binding Inner.Icon, Converter={StaticResource ItemIconConverter}}"
-                            Opacity="{Binding IsFinished, Converter={StaticResource BoolToOpacityConverter}}"
                             Quality="{Binding Inner.RankLevel}"/>
-
                         <AnimatedIcon
                             Width="24"
                             Height="24"
@@ -375,37 +489,87 @@
                             </AnimatedIcon.FallbackIconSource>
                         </AnimatedIcon>
                     </Grid>
-                    <!--  ReSharper disable once Xaml.BindingWithContextNotResolved  -->
-                    <Button
+                    <TextBlock
                         Grid.Column="1"
-                        Height="32"
                         Margin="6,0,0,0"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Stretch"
-                        Background="{Binding IsToday, Converter={ThemeResource BoolToBrushSelector}}"
-                        Command="{Binding Path=DataContext.FinishStateCommand, Source={StaticResource BindingProxy}}"
-                        CommandParameter="{Binding}"
-                        Style="{StaticResource ButtonRevealStyle}">
-                        <Grid Opacity="{Binding IsFinished, Converter={StaticResource BoolToOpacityConverter}}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="auto"/>
-                                <ColumnDefinition/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock
-                                Grid.Column="0"
-                                Margin="0,0,0,0"
-                                VerticalAlignment="Center"
-                                Style="{Binding IsToday, Converter={StaticResource BoolToStyleSelector}}"
-                                Text="{Binding Inner.Name}"
-                                TextTrimming="CharacterEllipsis"/>
-                            <TextBlock
-                                Grid.Column="1"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                Style="{Binding IsToday, Converter={StaticResource BoolToStyleSelector}}"
-                                Text="{Binding Entity.Count}"/>
-                        </Grid>
-                    </Button>
+                        VerticalAlignment="Center"
+                        Opacity="{Binding IsFinished, Converter={StaticResource BoolToOpacityConverter}}"
+                        Style="{Binding IsToday, Converter={StaticResource BoolToStyleSelector}}"
+                        Text="{Binding Inner.Name}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="NoWrap"/>
+                    <TextBlock
+                        Grid.Column="2"
+                        Margin="6,0,0,0"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Right"
+                        Opacity="{Binding IsFinished, Converter={StaticResource BoolToOpacityConverter}}"
+                        Style="{Binding IsToday, Converter={StaticResource BoolToStyleSelector}}"
+                        Text="{Binding Entity.Count}"
+                        TextAlignment="Right"
+                        TextWrapping="NoWrap"/>
+                </Grid>
+            </DataTemplate>
+
+            <!--  正面「天赋图标 + 数值」行：图标列定宽保证各行纵向对齐；
+                  CachedImage 与占位圆互斥显示（绝区零条目 API 无技能图标时用占位圆）；
+                  名称列始终显示（占位圆/图标右侧），Custom 条目保留「名称替代图标位」的旧行为，
+                  此时名称列隐藏避免重复；
+                  等级行与目标值贴右边缘，LevelTo 为空串表示无变化，隐藏箭头与目标值。  -->
+            <DataTemplate x:Key="CultivateSkillDisplayTemplate" x:DataType="shvcu:CultivateSkillDisplay">
+                <Grid
+                    Margin="0,2,0,0"
+                    ToolTipService.ToolTip="{Binding Name}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="32"/>
+                        <ColumnDefinition Width="auto" MaxWidth="120"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="auto"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="auto"/>
+                    </Grid.ColumnDefinitions>
+                    <shuxci:CachedImage
+                        Width="32"
+                        Height="32"
+                        ShowAsMonoChrome="True"
+                        Source="{Binding Icon}"
+                        Visibility="{Binding Icon, Converter={StaticResource EmptyObjectToVisibilityConverter}}"/>
+                    <Ellipse
+                        Width="32"
+                        Height="32"
+                        Fill="{ThemeResource ControlFillColorDefaultBrush}"
+                        StrokeThickness="1"
+                        Stroke="{ThemeResource ControlStrokeColorDefaultBrush}"
+                        Visibility="{Binding PlaceholderIcon, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{Binding Name}"
+                        Visibility="{Binding ShowNameInsteadOfIcon, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    <TextBlock
+                        Grid.Column="1"
+                        Margin="4,0,0,0"
+                        VerticalAlignment="Center"
+                        Text="{Binding Name}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="NoWrap"
+                        Visibility="{Binding ShowNameInsteadOfIcon, Converter={StaticResource BoolNegationToVisibilityConverter}}"/>
+                    <TextBlock
+                        Grid.Column="3"
+                        VerticalAlignment="Center"
+                        Text="{Binding LevelFrom}"/>
+                    <TextBlock
+                        Grid.Column="4"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Text="→"
+                        Visibility="{Binding LevelTo, Converter={StaticResource EmptyStringToVisibilityConverter}}"/>
+                    <TextBlock
+                        Grid.Column="5"
+                        VerticalAlignment="Center"
+                        Text="{Binding LevelTo}"
+                        Visibility="{Binding LevelTo, Converter={StaticResource EmptyStringToVisibilityConverter}}"/>
                 </Grid>
             </DataTemplate>
 
@@ -414,9 +578,10 @@
                       亚克力是合成层的背景滤镜，ThemeShadow 也是独立合成层，两者都在虚拟化列表里
                       逐卡片创建，滚动时每帧都要重新采样背景——这是本页比背包页卡顿的主因。
                       这里改用纯色 GridCardStyle，圆角/边框与原样式一致，只是不再透背景。  -->
-                <Border>
+                <Border IsRightTapEnabled="True">
                     <mxi:Interaction.Behaviors>
-                        <mxi:EventTriggerBehavior EventName="PointerPressed">
+                        <!--  右键 / 长按弹出编辑 Flyout；左键点击由下方内容区负责翻面。  -->
+                        <mxi:EventTriggerBehavior EventName="ContextRequested">
                             <shuxba:ShowAttachedFlyoutAction/>
                         </mxi:EventTriggerBehavior>
                     </mxi:Interaction.Behaviors>
@@ -434,6 +599,7 @@
                             <RowDefinition Height="auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
+                        <!--  头部固定不翻面：头像 + 名称 + 删除按钮，保证任何翻面状态下都能删除条目。  -->
                         <Grid Grid.Row="0" Margin="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="auto"/>
@@ -445,16 +611,12 @@
                                 Height="52"
                                 Icon="{Binding Icon}"
                                 Quality="{Binding Quality}"/>
-                            <StackPanel
+                            <TextBlock
                                 Grid.Column="1"
                                 Margin="8,0,0,0"
-                                VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Name}"/>
-                                <TextBlock
-                                    Opacity="0.7"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{Binding Description}"/>
-                            </StackPanel>
+                                VerticalAlignment="Center"
+                                Text="{Binding Name}"
+                                TextTrimming="CharacterEllipsis"/>
 
                             <StackPanel Grid.Column="2" Orientation="Horizontal">
                                 <!--  ReSharper disable once Xaml.BindingWithContextNotResolved  -->
@@ -472,15 +634,82 @@
                             </StackPanel>
                         </Grid>
                         <MenuFlyoutSeparator Grid.Row="1"/>
-                        <ScrollViewer
-                            Grid.Row="2"
-                            Margin="0,2,0,0"
-                            VerticalScrollBarVisibility="Auto">
-                            <ItemsControl
-                                Margin="8,0,8,8"
-                                ItemTemplate="{ThemeResource CultivateEntryItemTemplate}"
-                                ItemsSource="{Binding Items}"/>
-                        </ScrollViewer>
+                        <!--  翻面内容区：正面 = 等级与天赋变化详情，背面 = 只读材料清单。
+                              点击由 FlipCardAction 做两段式 3D 翻转（在 90° 侧棱处交换两面可见性）。
+                              「点击翻面」提示固定在卡片最底部贴边居中，正反两面都可见。  -->
+                        <Grid Grid.Row="2" Background="Transparent">
+                            <mxi:Interaction.Behaviors>
+                                <mxi:EventTriggerBehavior EventName="Tapped">
+                                    <shuxba:FlipCardAction/>
+                                </mxi:EventTriggerBehavior>
+                            </mxi:Interaction.Behaviors>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="auto"/>
+                            </Grid.RowDefinitions>
+                            <!--  正面：等级：Lv.x → Lv.x + A/E/Q 天赋图标与数值；自定义条目以普攻/战技/爆发文字替代图标。  -->
+                            <ScrollViewer
+                                x:Name="EntryFrontPanel"
+                                Padding="8,6,8,4"
+                                VerticalScrollBarVisibility="Auto">
+                                <StackPanel Spacing="8">
+                                    <!--  等级行：与天赋行同布局——标签 + 当前值靠左，箭头居中，目标值贴右边缘；
+                                          仅突破提示时 ToText 为空，隐藏箭头与目标值；无变化时整行隐藏。  -->
+                                    <Grid Visibility="{Binding LevelFromText, Converter={StaticResource EmptyStringToVisibilityConverter}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="auto"/>
+                                            <ColumnDefinition Width="auto"/>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition Width="auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            Style="{StaticResource BaseTextBlockStyle}"
+                                            Text="等级："/>
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            Style="{StaticResource BaseTextBlockStyle}"
+                                            Text="{Binding LevelFromText}"/>
+                                        <TextBlock
+                                            Grid.Column="2"
+                                            HorizontalAlignment="Center"
+                                            Style="{StaticResource BaseTextBlockStyle}"
+                                            Text="→"
+                                            Visibility="{Binding LevelToText, Converter={StaticResource EmptyStringToVisibilityConverter}}"/>
+                                        <TextBlock
+                                            Grid.Column="3"
+                                            Style="{StaticResource BaseTextBlockStyle}"
+                                            Text="{Binding LevelToText}"
+                                            Visibility="{Binding LevelToText, Converter={StaticResource EmptyStringToVisibilityConverter}}"/>
+                                    </Grid>
+                                    <ItemsControl
+                                        ItemTemplate="{StaticResource CultivateSkillDisplayTemplate}"
+                                        ItemsSource="{Binding SkillsDisplay}"
+                                        Visibility="{Binding SkillsDisplay, Converter={StaticResource EmptyCollectionToVisibilityConverter}}"/>
+                                </StackPanel>
+                            </ScrollViewer>
+                            <!--  背面：只读材料清单（勾选完成去统计页），预置 180° 使 FlipCardAction
+                                  从 90° 侧棱继续转到位后正好正对用户。  -->
+                            <ScrollViewer
+                                x:Name="EntryBackPanel"
+                                Grid.Row="0"
+                                Padding="8,6,8,4"
+                                VerticalScrollBarVisibility="Auto"
+                                Visibility="Collapsed">
+                                <ScrollViewer.Projection>
+                                    <PlaneProjection RotationY="180"/>
+                                </ScrollViewer.Projection>
+                                <ItemsControl
+                                    ItemTemplate="{StaticResource CultivateEntryItemTemplate}"
+                                    ItemsSource="{Binding Items}"/>
+                            </ScrollViewer>
+                            <TextBlock
+                                Grid.Row="1"
+                                Margin="0,2,0,4"
+                                HorizontalAlignment="Center"
+                                Opacity="0.55"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="点击翻面查看养成材料"/>
+                        </Grid>
                     </Grid>
                 </Border>
             </DataTemplate>
@@ -619,6 +848,20 @@
         <!--  SelectedIndex 回传视图模型：Pivot 会 measure 所有 PivotItem，只有让模型知道当前可见的是哪一页，
               才能像背包页那样「只发布可见标签页的数据」，避免隐藏页的列表也去实例化容器、拉图片。  -->
         <Pivot SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}" Style="{ThemeResource CardPivotStyle}">
+            <Pivot.LeftHeader>
+                <StackPanel
+                    Margin="6,6,0,6"
+                    Orientation="Horizontal"
+                    Spacing="6">
+                    <shuxc:SizeRestrictedContentControl>
+                        <ComboBox
+                            DisplayMemberPath="Name"
+                            ItemsSource="{Binding Games}"
+                            SelectedItem="{Binding SelectedGame, Mode=TwoWay}"
+                            Style="{ThemeResource CommandBarComboBoxStyle}"/>
+                    </shuxc:SizeRestrictedContentControl>
+                </StackPanel>
+            </Pivot.LeftHeader>
             <Pivot.RightHeader>
                 <CommandBar DefaultLabelPosition="Right">
                     <AppBarElementContainer>
@@ -641,11 +884,13 @@
                                 <MenuFlyoutItem
                                     Command="{Binding RefreshInventoryByEmbeddedYaeCommand}"
                                     Icon="{shuxm:FontIcon Glyph=&#xE7FC;}"
-                                    Text="{shuxm:ResourceString Name=ViewPageCultivationRefreshInventoryByEmbeddedYae}"/>
+                                    Text="{shuxm:ResourceString Name=ViewPageCultivationRefreshInventoryByEmbeddedYae}"
+                                    Visibility="{Binding IsZZZMode, Converter={StaticResource BoolNegationToVisibilityConverter}}"/>
                                 <MenuFlyoutItem
                                     Command="{Binding RefreshInventoryByBackpackArchiveCommand}"
                                     Icon="{shuxm:FontIcon Glyph=&#xE895;}"
-                                    Text="{shuxm:ResourceString Name=ViewPageCultivationRefreshInventoryByBackpackArchive}"/>
+                                    Text="{shuxm:ResourceString Name=ViewPageCultivationRefreshInventoryByBackpackArchive}"
+                                    Visibility="{Binding IsZZZMode, Converter={StaticResource BoolNegationToVisibilityConverter}}"/>
                                 <MenuFlyoutItem
                                     Command="{Binding RefreshInventoryByCalculatorCommand}"
                                     Icon="{shuxm:FontIcon Glyph=&#xE8EF;}"
@@ -656,15 +901,22 @@
                     <AppBarButton
                         Command="{Binding SyncAvatarInfoByHoyolabGameRecordCommand}"
                         Icon="{shuxm:FontIcon Glyph=&#xE77B;}"
-                        Label="{shuxm:ResourceString Name=ViewPageCultivationSyncAvatarInfo}"/>
+                        Label="{shuxm:ResourceString Name=ViewPageCultivationSyncAvatarInfo}"
+                        Visibility="{Binding IsZZZMode, Converter={StaticResource BoolNegationToVisibilityConverter}}"/>
                     <AppBarButton
                         Command="{Binding AddProjectCommand}"
                         Icon="{shuxm:FontIcon Glyph=&#xE710;}"
                         Label="{shuxm:ResourceString Name=ViewPageCultivationAddProject}"/>
                     <AppBarButton
+                        Command="{Binding AddZZZCustomMaterialCommand}"
+                        Icon="{shuxm:FontIcon Glyph=&#xE8B7;}"
+                        Label="{shuxm:ResourceString Name=ViewPageCultivationAddCustomMaterialLabel}"
+                        Visibility="{Binding IsZZZMode, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    <AppBarButton
                         Command="{Binding AddCustomMaterialCommand}"
                         Icon="{shuxm:FontIcon Glyph=&#xE8B7;}"
-                        Label="{shuxm:ResourceString Name=ViewPageCultivationAddCustomMaterialLabel}"/>
+                        Label="{shuxm:ResourceString Name=ViewPageCultivationAddCustomMaterialLabel}"
+                        Visibility="{Binding IsZZZMode, Converter={StaticResource BoolNegationToVisibilityConverter}}"/>
                     <AppBarButton
                         Command="{Binding RemoveProjectCommand}"
                         CommandParameter="{Binding Projects.CurrentItem, Mode=OneWay}"
@@ -772,7 +1024,11 @@
                                     IsChecked="{Binding IncompleteFirst, Mode=TwoWay}"
                                     Label="{shuxm:ResourceString Name=ViewPageCultivationMaterialListIncompleteFirstLabel}"
                                     Visibility="{Binding ElementName=MaterialListPivot, Path=SelectedItem.Tag, Converter={StaticResource MaterialListSelectedItemIsStatisticsViewConverter}}"/>
-                                <AppBarButton Icon="{shuxm:FontIcon Glyph=&#xE946;}" Label="{shuxm:ResourceString Name=ViewPageCultivationMaterialListResinStatisticsLabel}">
+                                <!--  树脂统计为原神概念，绝区零模式下隐藏（绝区零天然无「今日可刷」）。  -->
+                                <AppBarButton
+                                    Icon="{shuxm:FontIcon Glyph=&#xE946;}"
+                                    Label="{shuxm:ResourceString Name=ViewPageCultivationMaterialListResinStatisticsLabel}"
+                                    Visibility="{Binding IsZZZMode, Converter={StaticResource BoolNegationToVisibilityConverter}}">
                                     <AppBarButton.Flyout>
                                         <Flyout FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding0Style}" Placement="BottomEdgeAlignedRight">
                                             <StackPanel DataContext="{Binding ResinStatistics}">
@@ -842,6 +1098,53 @@
                                                                 </StackPanel>
 
                                                                 <TextBlock VerticalAlignment="Center" Text="{Binding Days, Mode=OneWay}"/>
+                                                            </shuxcpd:DataRow>
+                                                        </DataTemplate>
+                                                    </cwcont:HeaderedItemsControl.ItemTemplate>
+                                                </cwcont:HeaderedItemsControl>
+                                            </StackPanel>
+                                        </Flyout>
+                                    </AppBarButton.Flyout>
+                                </AppBarButton>
+                                <!--  绝区零电量预估：树脂预估的 ZZZ 对应物（行结构照抄树脂 Flyout，仅换图标与绑定）。  -->
+                                <AppBarButton
+                                    Icon="{shuxm:FontIcon Glyph=&#xE946;}"
+                                    Label="{shuxm:ResourceString Name=ViewPageCultivationBatteryEstimate}"
+                                    Visibility="{Binding IsZZZMode, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <AppBarButton.Flyout>
+                                        <Flyout FlyoutPresenterStyle="{ThemeResource FlyoutPresenterPadding0Style}" Placement="BottomEdgeAlignedRight">
+                                            <StackPanel DataContext="{Binding BatteryStatistics}">
+                                                <cwcont:HeaderedItemsControl Margin="0,8,0,4" ItemsSource="{Binding Items}">
+                                                    <cwcont:HeaderedItemsControl.Header>
+                                                        <shuxcpd:DataTable ColumnSpacing="8">
+                                                            <shuxcpd:DataColumn CanResize="False"/>
+                                                            <shuxcpd:DataColumn CanResize="False"/>
+                                                            <shuxcpd:DataColumn CanResize="False"/>
+                                                            <shuxcpd:DataColumn CanResize="False"/>
+                                                        </shuxcpd:DataTable>
+                                                    </cwcont:HeaderedItemsControl.Header>
+                                                    <cwcont:HeaderedItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="shvcu:BatteryStatisticsItem">
+                                                            <shuxcpd:DataRow Margin="16,0,16,8">
+                                                                <TextBlock VerticalAlignment="Center" Text="{Binding Category, Mode=OneWay}"/>
+
+                                                                <StackPanel
+                                                                    VerticalAlignment="Center"
+                                                                    Orientation="Horizontal"
+                                                                    Spacing="2">
+                                                                    <FontIcon FontSize="16" Glyph="&#xE946;"/>
+                                                                    <TextBlock Text="{Binding Battery, Mode=OneWay}"/>
+                                                                </StackPanel>
+
+                                                                <StackPanel
+                                                                    VerticalAlignment="Center"
+                                                                    Orientation="Horizontal"
+                                                                    Spacing="2">
+                                                                    <FontIcon FontSize="16" Glyph="&#xE83F;"/>
+                                                                    <TextBlock Text="{Binding BatteryCount, Mode=OneWay}"/>
+                                                                </StackPanel>
+
+                                                                <TextBlock VerticalAlignment="Center" Text="{Binding DaysText, Mode=OneWay}"/>
                                                             </shuxcpd:DataRow>
                                                         </DataTemplate>
                                                     </cwcont:HeaderedItemsControl.ItemTemplate>

@@ -8,6 +8,7 @@ using Ellen.Launcher.Model.Entity.Primitive;
 using Ellen.Launcher.Model.Entity.Primitive.Converter;
 using Ellen.Launcher.Model.Intrinsic;
 using Ellen.Launcher.Model.Metadata;
+using Ellen.Launcher.Model.Metadata.Item;
 using Ellen.Launcher.Model.Primitive;
 using Ellen.Launcher.Service.Cultivation.Consumption;
 using Ellen.Launcher.Service.Inventory;
@@ -32,19 +33,32 @@ public sealed partial class CultivationService : ICultivationService
     private readonly ICultivationResinStatisticsService cultivationResinStatisticsService;
     private readonly ICultivationRepository cultivationRepository;
     private readonly IInventoryRepository inventoryRepository;
+    private readonly IMessenger messenger;
     private readonly IServiceProvider serviceProvider;
     private readonly ITaskContext taskContext;
 
     [GeneratedConstructor]
     public partial CultivationService(IServiceProvider serviceProvider);
 
-    private AdvancedDbCollectionView<CultivateProject>? projects;
+    private readonly Dictionary<GachaGameType, IAdvancedDbCollectionView<CultivateProject>> projectsByGame = [];
 
-    public async ValueTask<IAdvancedDbCollectionView<CultivateProject>> GetProjectCollectionAsync()
+    /// <summary>原神语境的调用方（日历 / 自动化 / 维基）走无参版本。</summary>
+    public ValueTask<IAdvancedDbCollectionView<CultivateProject>> GetProjectCollectionAsync()
+    {
+        return GetProjectCollectionAsync(GachaGameType.Genshin);
+    }
+
+    public async ValueTask<IAdvancedDbCollectionView<CultivateProject>> GetProjectCollectionAsync(GachaGameType game)
     {
         using (await projectsLock.LockAsync().ConfigureAwait(false))
         {
-            return projects ??= new(cultivationRepository.GetCultivateProjectCollection(), serviceProvider);
+            if (!projectsByGame.TryGetValue(game, out IAdvancedDbCollectionView<CultivateProject>? projects))
+            {
+                projects = cultivationRepository.GetCultivateProjectCollection(game).ToAdvancedDbCollectionView(serviceProvider);
+                projectsByGame[game] = projects;
+            }
+
+            return projects;
         }
     }
 
@@ -81,6 +95,12 @@ public sealed partial class CultivationService : ICultivationService
             }
 
             List<CultivateEntryView> resultEntries = new(entries.Length);
+
+            // 绝区零条目卡技能图标：来自「我的角色」wiki 资产的同款 skill_type → 图标映射。
+            ImmutableDictionary<uint, string> zzzSkillIcons = context is IZZZCultivationMetadataContext zzzContext
+                ? zzzContext.SkillTypeIconMap
+                : ImmutableDictionary<uint, string>.Empty;
+
             foreach (ref readonly CultivateEntry entry in entries.AsSpan())
             {
                 List<CultivateItem> items = itemsByEntry.TryGetValue(entry.InnerId, out List<CultivateItem>? entryItemList) ? entryItemList : [];
@@ -88,7 +108,7 @@ public sealed partial class CultivationService : ICultivationService
 
                 foreach (CultivateItem cultivateItem in items)
                 {
-                    entryItems.Add(CultivateItemView.Create(cultivateItem, context.GetMaterial(cultivateItem.ItemId), cultivateProject.ServerTimeZoneOffset, allMaterialsOpenToday));
+                    entryItems.Add(CultivateItemView.Create(cultivateItem, ResolveMaterial(cultivateItem.ItemId), cultivateProject.ServerTimeZoneOffset, allMaterialsOpenToday));
                 }
 
                 ModelItem item = entry.Type switch
@@ -108,6 +128,44 @@ public sealed partial class CultivationService : ICultivationService
                         Quality = QualityType.QUALITY_PURPLE,
                     },
 
+                    // 绝区零代理人：展示信息来自云端 basic_list；context 类型不符（理论上不会发生）时回退到分类名 + 分类图标
+                    CultivateType.ZZZAvatar => context is IZZZCultivationMetadataContext zzzAvatarContext && zzzAvatarContext.GetZZZAvatar(entry.Id) is { } zzzAvatar
+                        ? new ModelItem
+                        {
+                            Id = entry.Id,
+                            Name = zzzAvatar.FullName,
+                            Icon = Uri.TryCreate(zzzAvatar.Icon, UriKind.Absolute, out Uri? zzzIcon) ? zzzIcon : CultivateTypeIconConverter.CultivateTypeToIconUri(entry.Type),
+                            Badge = Uri.TryCreate(zzzAvatar.Icon, UriKind.Absolute, out Uri? zzzBadge) ? zzzBadge : CultivateTypeIconConverter.CultivateTypeToIconUri(entry.Type),
+                            Quality = ZZZRarityToQuality(zzzAvatar.Rarity),
+                        }
+                        : new ModelItem
+                        {
+                            Id = entry.Id,
+                            Name = SH.ModelEntityPrimitiveCultivateTypeZZZAvatar,
+                            Icon = CultivateTypeIconConverter.CultivateTypeToIconUri(entry.Type),
+                            Badge = CultivateTypeIconConverter.CultivateTypeToIconUri(entry.Type),
+                            Quality = QualityType.QUALITY_PURPLE,
+                        },
+
+                    // 绝区零音擎：展示信息来自游戏记录 avatar detail 的 weapon 对象（收割后落盘缓存）。
+                    CultivateType.ZZZWeapon => context is IZZZCultivationMetadataContext zzzWeaponContext && zzzWeaponContext.GetZzzWeapon(entry.Id) is { } zzzWeapon
+                        ? new ModelItem
+                        {
+                            Id = entry.Id,
+                            Name = zzzWeapon.Name,
+                            Icon = Uri.TryCreate(zzzWeapon.Icon, UriKind.Absolute, out Uri? zzzWeaponIcon) ? zzzWeaponIcon : CultivateTypeIconConverter.CultivateTypeToIconUri(entry.Type),
+                            Badge = Uri.TryCreate(zzzWeapon.Icon, UriKind.Absolute, out Uri? zzzWeaponBadge) ? zzzWeaponBadge : CultivateTypeIconConverter.CultivateTypeToIconUri(entry.Type),
+                            Quality = ZZZRarityToQuality(zzzWeapon.Rarity),
+                        }
+                        : new ModelItem
+                        {
+                            Id = entry.Id,
+                            Name = SH.ModelEntityPrimitiveCultivateTypeZZZWeapon,
+                            Icon = CultivateTypeIconConverter.CultivateTypeToIconUri(entry.Type),
+                            Badge = CultivateTypeIconConverter.CultivateTypeToIconUri(entry.Type),
+                            Quality = QualityType.QUALITY_PURPLE,
+                        },
+
                     // TODO: support furniture calc
                     _ => default!,
                 };
@@ -125,12 +183,18 @@ public sealed partial class CultivationService : ICultivationService
                         break;
                 }
 
-                resultEntries.Add(CultivateEntryView.Create(entry, item, entryItems.ToImmutable(), calculableAvatar, calculableWeapon));
+                resultEntries.Add(CultivateEntryView.Create(entry, item, entryItems.ToImmutable(), calculableAvatar, calculableWeapon, zzzSkillIcons));
             }
 
             ObservableCollection<CultivateEntryView> result = resultEntries.SortByDescending(e => e.IsToday).ToObservableCollection();
             entryCollectionCache.TryAdd(cultivateProject.InnerId, result);
             return result;
+
+            Material ResolveMaterial(uint itemId) => context switch
+            {
+                IZZZCultivationMetadataContext => context.IdMaterialMap.TryGetValue((MaterialId)itemId, out Material? material) ? material : Material.Default,
+                _ => context.GetMaterial(itemId),
+            };
         }
     }
 
@@ -173,7 +237,7 @@ public sealed partial class CultivationService : ICultivationService
                     ref StatisticsCultivateItem? existedItem = ref CollectionsMarshal.GetValueRefOrAddDefault(resultItems, item.ItemId, out _);
                     if (existedItem is null || existedItem.ExcludedFromPresentation)
                     {
-                        existedItem = StatisticsCultivateItem.Create(context.GetMaterial(item.ItemId), item, cultivateProject.ServerTimeZoneOffset, allMaterialsOpenToday);
+                        existedItem = StatisticsCultivateItem.Create(ResolveMaterial(item.ItemId), item, cultivateProject.ServerTimeZoneOffset, allMaterialsOpenToday);
                     }
                     else
                     {
@@ -190,10 +254,31 @@ public sealed partial class CultivationService : ICultivationService
                 if (!Unsafe.IsNullRef(in existedItem))
                 {
                     existedItem.Current = inventoryItem.Count;
+                    continue;
                 }
+
+                // 背包有、材料清单没有的材料（如合成原料富余）也要进统计集合：
+                // 自动合成规划器以集合为原料池，缺了它们，3合1/1分3 都无从谈起。
+                // ExcludedFromPresentation 保证不改变清单展示，只作为合成库存参与计算。
+                Material inventoryOnlyMaterial = ResolveMaterial(inventoryItem.ItemId);
+                if (inventoryOnlyMaterial is null || ReferenceEquals(inventoryOnlyMaterial, Material.Default))
+                {
+                    continue;
+                }
+
+                StatisticsCultivateItem inventoryOnlyItem = StatisticsCultivateItem.Create(inventoryOnlyMaterial, cultivateProject.ServerTimeZoneOffset, allMaterialsOpenToday);
+                inventoryOnlyItem.Current = inventoryItem.Count;
+                inventoryOnlyItem.ExcludedFromPresentation = true;
+                resultItems.Add(inventoryItem.ItemId, inventoryOnlyItem);
             }
 
             return new(resultItems);
+
+            Material ResolveMaterial(uint itemId) => context switch
+            {
+                IZZZCultivationMetadataContext => context.IdMaterialMap.TryGetValue((MaterialId)itemId, out Material? material) ? material : Material.Default,
+                _ => context.GetMaterial(itemId),
+            };
         }
     }
 
@@ -208,6 +293,14 @@ public sealed partial class CultivationService : ICultivationService
         cultivationRepository.RemoveCultivateEntryById(entryId);
     }
 
+    /// <summary>就地更新条目等级信息（绝区零翻面编辑只存数值路径），并按项目失效条目集合缓存。</summary>
+    public async ValueTask SaveEntryLevelInformationAsync(CultivateEntryLevelInformation levelInformation)
+    {
+        await taskContext.SwitchToBackgroundAsync();
+        cultivationRepository.UpdateLevelInformation(levelInformation);
+        entryCollectionCache.TryRemove(cultivationRepository.GetCultivateProjectIdByEntryId(levelInformation.EntryId), out _);
+    }
+
     public void SaveCultivateItem(CultivateItemView item)
     {
         cultivationRepository.UpdateCultivateItem(item.Entity);
@@ -215,8 +308,11 @@ public sealed partial class CultivationService : ICultivationService
 
     public async ValueTask<ConsumptionSaveResultKind> SaveConsumptionAsync(InputConsumption inputConsumption)
     {
-        // No selected project
-        IAdvancedDbCollectionView<CultivateProject> projects = await GetProjectCollectionAsync().ConfigureAwait(false);
+        // No selected project.
+        // 维基/角色属性页的 AvatarAndSkill/Weapon 输入永远落原神项目；ZZZAvatar/ZZZWeapon 输入永远落绝区零项目。
+        IAdvancedDbCollectionView<CultivateProject> projects = await GetProjectCollectionAsync(
+                inputConsumption.Type is CultivateType.ZZZAvatar or CultivateType.ZZZWeapon ? GachaGameType.ZZZ : GachaGameType.Genshin)
+            .ConfigureAwait(false);
         if (!await EnsureCurrentProjectAsync(projects).ConfigureAwait(false))
         {
             return ConsumptionSaveResultKind.NoProject;
@@ -282,6 +378,10 @@ public sealed partial class CultivationService : ICultivationService
             // The consumption save operation is always performed outside cultivation page
             // and without touching the cache. So we have to invalidate the cache manually.
             entryCollectionCache.TryRemove(projects.CurrentItem.InnerId, out _);
+
+            // 养成页 ViewModel 是缓存页（返回时跳过 Load），不会重查数据库；
+            // 广播条目集合变化，让它主动重建条目集合，否则「我的角色」/维基新增条目后页面不刷新。
+            messenger.Send(new CultivationEntriesChangedMessage(projects.CurrentItem.InnerId));
         }
 
         return ConsumptionSaveResultKind.Added;
@@ -294,7 +394,7 @@ public sealed partial class CultivationService : ICultivationService
             return ProjectAddResultKind.InvalidName;
         }
 
-        ArgumentNullException.ThrowIfNull(projects);
+        IAdvancedDbCollectionView<CultivateProject> projects = await GetProjectCollectionAsync(project.Game).ConfigureAwait(false);
 
         if (projects.Source.Any(a => a.Name == project.Name))
         {
@@ -310,7 +410,7 @@ public sealed partial class CultivationService : ICultivationService
 
     public async ValueTask RemoveProjectAsync(CultivateProject project)
     {
-        ArgumentNullException.ThrowIfNull(projects);
+        IAdvancedDbCollectionView<CultivateProject> projects = await GetProjectCollectionAsync(project.Game).ConfigureAwait(false);
 
         // Keep this on main thread.
         await taskContext.SwitchToMainThreadAsync();
@@ -372,5 +472,18 @@ public sealed partial class CultivationService : ICultivationService
     {
         DateOnly today = DateOnly.FromDateTime(DateTimeOffset.Now.ToOffset(serverTimeZoneOffset).DateTime);
         return context.GachaEvents.IsDateInAllMaterialsOpenWindow(today, serverTimeZoneOffset);
+    }
+
+    // 绝区零代理人稀有度映射：仅用于 UI 展示，与服务端 HarvestMaterial 的映射各自独立，避免新增公共类型。
+    private static QualityType ZZZRarityToQuality(string rarity)
+    {
+        return rarity switch
+        {
+            "S" => QualityType.QUALITY_ORANGE,
+            "A" => QualityType.QUALITY_PURPLE,
+            "B" => QualityType.QUALITY_BLUE,
+            "C" => QualityType.QUALITY_GREEN,
+            _ => QualityType.QUALITY_PURPLE,
+        };
     }
 }

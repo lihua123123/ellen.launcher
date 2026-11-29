@@ -130,6 +130,8 @@ public static partial class Bootstrap
         // 只在标记文件新鲜时才探测：无条件探测要白等 100ms 管道连接超时（实测 137ms/次）。
         if (ToastHelperMarker.IsPending() && TryHandleToastNotificationHelper())
         {
+            // 退出取证：本进程是 toast helper（无窗口、快速退出），记录以区分退出来源
+            WriteStartupErrorLog(new Exception("ToastHelperMode"), "MainCore: 以 toast helper 模式运行完毕退出");
             return;
         }
 
@@ -158,6 +160,8 @@ public static partial class Bootstrap
                 // (the pipe server may not be ready yet during first instance init).
                 if (PrivateNamedPipeClient.TryLightweightRedirect(args))
                 {
+                    // 退出取证：本进程是第二实例，重定向到已运行实例后退出
+                    WriteStartupErrorLog(new Exception("LightweightRedirectExit"), "MainCore: 单实例重定向成功，本实例退出");
                     return;
                 }
             }

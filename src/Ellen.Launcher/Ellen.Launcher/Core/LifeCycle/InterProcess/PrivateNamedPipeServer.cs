@@ -113,6 +113,8 @@ public sealed partial class PrivateNamedPipeServer : IDisposable
                     serverStream.Disconnect();
                     if (header.Command is PipePacketCommand.Exit)
                     {
+                        // 退出取证：排查「应用自动退出」——记录是谁发来的 Exit 指令
+                        Bootstrap.WriteStartupErrorLog(new Exception("PipeExit"), "PipeExitPacket: 收到单实例管道 Exit 指令");
                         messageDispatcher.ExitApplication();
                     }
 

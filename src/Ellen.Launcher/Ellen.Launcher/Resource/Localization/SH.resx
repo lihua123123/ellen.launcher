@@ -273,6 +273,12 @@
   <data name="ModelEntityPrimitiveCultivateTypeCustomWeaponMaterial" xml:space="preserve">
     <value>自定义武器材料</value>
   </data>
+  <data name="ModelEntityPrimitiveCultivateTypeZZZAvatar" xml:space="preserve">
+    <value>绝区零代理人</value>
+  </data>
+  <data name="ModelEntityPrimitiveCultivateTypeZZZWeapon" xml:space="preserve">
+    <value>绝区零音擎</value>
+  </data>
   <data name="ModelEntityScheduleTimeUnknown" xml:space="preserve">
     <value>时间未知</value>
     <comment>接口未给期次起止时间时的兜底文案，不编造时间</comment>
@@ -1677,6 +1683,9 @@
   <data name="ViewModelAchievementExportFileType" xml:space="preserve">
     <value>UIAF 文件</value>
   </data>
+  <data name="ViewModelAchievementImportListEmpty" xml:space="preserve">
+    <value>未读取到任何成就数据</value>
+  </data>
   <data name="ViewModelAchievementImportProgress" xml:space="preserve">
     <value>导入成就中</value>
   </data>
@@ -2124,11 +2133,20 @@
   <data name="ViewModelWelcomeDownloadSummaryStalled" xml:space="preserve">
     <value>下载超时</value>
   </data>
+  <data name="ViewModelEmbeddedYaeGamePathNotFound" xml:space="preserve">
+    <value>未找到原神游戏路径，请先在设置或主页完成路径检测</value>
+  </data>
   <data name="ViewModelEmbeddedYaeRiskConfirmContent" xml:space="preserve">
     <value>Embedded Yae 需要向游戏进程注入模块才能读取数据。该行为可能被反作弊系统识别为异常，存在账号风险，请自行评估后再决定是否开启。确认后本机将保持开启，之后可直接使用「从游戏同步」类功能。</value>
   </data>
   <data name="ViewModelEmbeddedYaeRiskConfirmTitle" xml:space="preserve">
     <value>开启注入功能</value>
+  </data>
+  <data name="ViewModelEmbeddedYaeRiskNotConfirmed" xml:space="preserve">
+    <value>未开启注入功能，Embedded Yae 操作已取消</value>
+  </data>
+  <data name="ViewModelYaeProcessNotElevatedCancelled" xml:space="preserve">
+    <value>需要管理员权限才能扫描游戏成就，本次操作已取消</value>
   </data>
     <data name="ViewModelYaeProcessNotElevatedDescription" xml:space="preserve">
     <value>Embedded Yae 需要管理员权限以启动并注入到游戏</value>
@@ -3461,6 +3479,96 @@
   </data>
   <data name="ViewPageGachaLogGameZZZ" xml:space="preserve">
     <value>绝区零</value>
+  </data>
+  <data name="ViewModelCultivationAddZZZEntry" xml:space="preserve">
+    <value>添加绝区零角色</value>
+  </data>
+  <data name="ViewModelCultivationZZZAvatarPickerTitle" xml:space="preserve">
+    <value>选择代理人</value>
+  </data>
+  <data name="ViewModelCultivationZZZInventorySyncProgress" xml:space="preserve">
+    <value>正在同步绝区零背包…</value>
+  </data>
+  <data name="ViewModelCultivationZZZNoGameRoleWarning" xml:space="preserve">
+    <value>未找到绝区零游戏角色，请先绑定账号</value>
+  </data>
+  <data name="ViewModelCultivationZZZEntryAdded" xml:space="preserve">
+    <value>已添加绝区零养成条目</value>
+  </data>
+  <data name="ViewModelCultivationZZZSyncInventoryCompleted" xml:space="preserve">
+    <value>绝区零背包同步完成，共 {0} 种材料</value>
+  </data>
+  <data name="ViewPageCultivationBatteryEstimate" xml:space="preserve">
+    <value>电量预估</value>
+  </data>
+  <data name="ViewModelCultivationZZZBatteryPlaceholder" xml:space="preserve">
+    <value>电量统计待后续版本支持</value>
+  </data>
+  <data name="ViewModelCultivationZZZCustomMaterialPlaceholder" xml:space="preserve">
+    <value>设置内容待补充</value>
+  </data>
+  <data name="ViewModelCultivationZZZCultivateDialogTitle" xml:space="preserve">
+    <value>养成计算</value>
+  </data>
+  <data name="ViewModelCultivationZZZCultivateCurrentHeader" xml:space="preserve">
+    <value>当前</value>
+  </data>
+  <data name="ViewModelCultivationZZZCultivateTargetHeader" xml:space="preserve">
+    <value>目标</value>
+  </data>
+  <data name="ViewModelCultivationZZZCultivateBatchConfirm" xml:space="preserve">
+    <value>将按「当前等级 → 满级」为选中代理人执行养成计算并覆盖已有条目，是否继续？</value>
+  </data>
+  <data name="ViewModelCultivationZZZCultivateBatchTitle" xml:space="preserve">
+    <value>批量养成计算</value>
+  </data>
+  <data name="ViewPageCultivationBatteryTotal" xml:space="preserve">
+    <value>电量</value>
+  </data>
+  <data name="ViewPageCultivationBatteryCount" xml:space="preserve">
+    <value>电池个数</value>
+  </data>
+  <data name="ViewPageCultivationBatteryRecoveryDays" xml:space="preserve">
+    <value>恢复天数</value>
+  </data>
+  <data name="ViewModelBatteryCategoryDenny" xml:space="preserve">
+    <value>丁尼</value>
+  </data>
+  <data name="ViewModelBatteryCategoryAgentExp" xml:space="preserve">
+    <value>代理人经验</value>
+  </data>
+  <data name="ViewModelBatteryCategoryWEngineExp" xml:space="preserve">
+    <value>音擎强化</value>
+  </data>
+  <data name="ViewModelBatteryCategoryBadge" xml:space="preserve">
+    <value>认证章</value>
+  </data>
+  <data name="ViewModelBatteryCategoryComponent" xml:space="preserve">
+    <value>组件</value>
+  </data>
+  <data name="ViewModelBatteryCategoryChip" xml:space="preserve">
+    <value>芯片</value>
+  </data>
+  <data name="ViewModelBatteryCategoryCore" xml:space="preserve">
+    <value>核心技材料</value>
+  </data>
+  <data name="ViewModelBatteryCategoryBasicMaterial" xml:space="preserve">
+    <value>基础材料</value>
+  </data>
+  <data name="ViewModelBatteryCategoryAgentPromotion" xml:space="preserve">
+    <value>代理人晋升</value>
+  </data>
+  <data name="ViewModelBatteryCategoryWEngineTuning" xml:space="preserve">
+    <value>音擎改装</value>
+  </data>
+  <data name="ViewModelBatteryCategoryAgentSkill" xml:space="preserve">
+    <value>代理人技能</value>
+  </data>
+  <data name="ViewModelBatteryCategoryProfessionalChallenge" xml:space="preserve">
+    <value>专业挑战室</value>
+  </data>
+  <data name="ViewModelBatteryCategoryNotoriousHunt" xml:space="preserve">
+    <value>恶名狩猎</value>
   </data>
   <data name="ViewPageGachaLogZZZEmptyHint" xml:space="preserve">
     <value>暂无调频记录，请点击右上角刷新获取</value>

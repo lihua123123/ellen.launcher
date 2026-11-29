@@ -20,83 +20,81 @@
         <shuxb:InvokeCommandOnLoadedBehavior Command="{Binding LoadCommand}"/>
     </mxi:Interaction.Behaviors>
 
-    <Page.Resources>
+    <shuxc:ScopedPage.Resources>
+        <!--  卡片本体用纯色 GridCardStyle：不做逐卡片亚克力与 ThemeShadow，
+              与养成计划页同一口径，避免静态列表逐卡采样背景的开销。
+              持有多张时右上角 InfoBadge 标出数量；未解锁的牌整卡半透明。  -->
         <DataTemplate x:Key="TarotCardTemplate" x:DataType="shvr:TarotCardView">
-            <Border Margin="4" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
-                <Border Padding="12" Style="{ThemeResource AcrylicBorderCardStyle}">
-                    <StackPanel
-                        Width="112"
-                        Opacity="{Binding CardOpacity}"
-                        Spacing="8">
-                        <shuxci:CachedImage
-                            Height="144"
-                            DecodeWidth="112"
-                            Source="{Binding Icon}"
-                            Stretch="Uniform"/>
-                        <TextBlock
-                            HorizontalAlignment="Center"
-                            Style="{ThemeResource BodyStrongTextBlockStyle}"
-                            Text="{Binding Name}"
-                            TextTrimming="CharacterEllipsis"/>
-                        <TextBlock
-                            HorizontalAlignment="Center"
-                            Opacity="0.7"
-                            Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="{Binding StatusText}"/>
-                    </StackPanel>
+            <Grid Width="112" Style="{ThemeResource GridCardStyle}" Margin="0">
+                <StackPanel Margin="12" Spacing="8" Opacity="{Binding CardOpacity}">
+                    <shuxci:CachedImage
+                        Height="144"
+                        DecodeWidth="112"
+                        Source="{Binding Icon}"
+                        Stretch="Uniform"/>
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{ThemeResource BodyStrongTextBlockStyle}"
+                        Text="{Binding Name}"
+                        TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <!--  持有多张时右上角的深色数量角标，贴卡片角、白字加粗，观感明显。  -->
+                <Border
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Background="#B3101010"
+                    CornerRadius="{ThemeResource ControlCornerRadiusTopRightAndBottomLeft}"
+                    Visibility="{Binding ShowCountBadge, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <TextBlock
+                        Margin="7,2"
+                        Foreground="#FFFFFFFF"
+                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                        Text="{Binding UnlockNumber}"/>
                 </Border>
-            </Border>
+            </Grid>
         </DataTemplate>
-    </Page.Resources>
+    </shuxc:ScopedPage.Resources>
 
-    <Grid
-        Padding="16,8,16,16"
-        RowSpacing="12">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition/>
-        </Grid.RowDefinitions>
+    <!--  与战绩系页面（深境螺旋/幻想真境剧诗/幽境危战）同一套排版架构：
+          CardPivotStyle + RightHeader CommandBar + 阴影边框 + 亚克力卡片容器。  -->
+    <Grid>
+        <Pivot Style="{ThemeResource CardPivotStyle}">
+            <Pivot.RightHeader>
+                <CommandBar Grid.Row="0" DefaultLabelPosition="Right">
+                    <AppBarButton
+                        Command="{Binding RefreshCommand}"
+                        Icon="{shuxm:FontIcon Glyph=&#xE72C;}"
+                        Label="{shuxm:ResourceString Name=ViewTarotCardRefresh}"/>
+                </CommandBar>
+            </Pivot.RightHeader>
 
-        <Grid Grid.Row="0" ColumnSpacing="12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="0" Spacing="4">
-                <TextBlock Style="{ThemeResource SettingsCardHeaderTextBlockStyle}" Text="{shuxm:ResourceString Name=ViewTarotCardHeader}"/>
-                <TextBlock Opacity="0.7" Text="{shuxm:ResourceString Name=ViewTarotCardHint}"/>
-            </StackPanel>
-
-            <CommandBar
-                Grid.Column="1"
-                VerticalAlignment="Center"
-                DefaultLabelPosition="Right">
-                <AppBarButton
-                    Command="{Binding RefreshCommand}"
-                    Icon="{shuxm:FontIcon Glyph=&#xE72C;}"
-                    Label="{shuxm:ResourceString Name=ViewTarotCardRefresh}"/>
-            </CommandBar>
-        </Grid>
-
-        <StackPanel Grid.Row="1" Spacing="6">
-            <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding ProgressText}"/>
-            <ProgressBar Maximum="{Binding TotalCount}" Value="{Binding UnlockedCount}"/>
-        </StackPanel>
-
-        <ScrollViewer
-            Grid.Row="2"
-            HorizontalScrollMode="Disabled"
-            HorizontalScrollBarVisibility="Disabled"
-            VerticalScrollBarVisibility="Auto">
-            <ItemsControl ItemTemplate="{StaticResource TarotCardTemplate}" ItemsSource="{Binding Cards}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <shuxcp:WrapPanel HorizontalSpacing="8" VerticalSpacing="8"/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-            </ItemsControl>
-        </ScrollViewer>
+            <PivotItem Header="{shuxm:ResourceString Name=ViewTarotCardHeader}">
+                <Border Margin="16" cw:Effects.Shadow="{ThemeResource CompatCardShadow}">
+                    <Border Style="{ThemeResource AcrylicBorderCardStyle}">
+                        <ScrollViewer
+                            Padding="16"
+                            HorizontalScrollBarVisibility="Disabled"
+                            HorizontalScrollMode="Disabled"
+                            VerticalScrollBarVisibility="Auto">
+                            <StackPanel Spacing="12">
+                                <!--  收集进度  -->
+                                <StackPanel Spacing="6">
+                                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{Binding ProgressText}"/>
+                                    <ProgressBar Maximum="{Binding TotalCount}" Value="{Binding UnlockedCount}"/>
+                                </StackPanel>
+                                <!--  已解锁的圣牌  -->
+                                <ItemsControl ItemTemplate="{StaticResource TarotCardTemplate}" ItemsSource="{Binding Cards}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <shuxcp:WrapPanel HorizontalSpacing="8" VerticalSpacing="8"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Border>
+            </PivotItem>
+        </Pivot>
     </Grid>
 </shuxc:ScopedPage>

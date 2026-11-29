@@ -25,9 +25,11 @@ using Ellen.Launcher.Service.User;
 using Ellen.Launcher.UI.Xaml.Control.AutoSuggestBox;
 using Ellen.Launcher.UI.Xaml.Data;
 using Ellen.Launcher.UI.Xaml.View.Dialog;
+using Ellen.Launcher.ViewModel.Cultivation;
 using Ellen.Launcher.ViewModel.User;
 using Ellen.Launcher.Web.Hoyolab.Takumi.Binding;
 using Ellen.Launcher.Web.Hoyolab.Takumi.Event.Calculate;
+using Ellen.Launcher.Web.Hoyolab.Takumi.Event.ZZZCalculate;
 using Ellen.Launcher.Web.Hoyolab.Takumi.GameRecord.ZZZ;
 using Ellen.Launcher.Web.Response;
 using System.Collections.Concurrent;
@@ -40,6 +42,7 @@ using CalculatorAvatarPromotionDelta = Ellen.Launcher.Web.Hoyolab.Takumi.Event.C
 using CalculatorBatchConsumption = Ellen.Launcher.Web.Hoyolab.Takumi.Event.Calculate.BatchConsumption;
 using CalculatorConsumption = Ellen.Launcher.Web.Hoyolab.Takumi.Event.Calculate.Consumption;
 using CalculatorItemHelper = Ellen.Launcher.Web.Hoyolab.Takumi.Event.Calculate.ItemHelper;
+using CalculateItem = Ellen.Launcher.Web.Hoyolab.Takumi.Event.Calculate.Item;
 
 namespace Ellen.Launcher.ViewModel.AvatarProperty;
 
@@ -61,6 +64,12 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
     private ImmutableArray<NameValue<AvatarPropertySortDescriptionKind>>? genshinSortDescriptionKinds;
     private ImmutableArray<NameValue<AvatarPropertySortDescriptionKind>>? zzzSortDescriptionKinds;
     private NameValue<AvatarPropertySortDescriptionKind>? sortDescriptionKind;
+
+    /// <summary>
+    /// 养成计算用：当前 ZZZ 角色列表对应的代理人详情（等级/技能来自游戏记录），
+    /// 随代理人加载（缓存/联网）整体替换，key 为代理人 id。
+    /// </summary>
+    private readonly Dictionary<uint, ZZZFullAgent> zzzAgentDetails = [];
 
     [GeneratedConstructor]
     public partial AvatarPropertyViewModel(IServiceProvider serviceProvider);
@@ -621,6 +630,7 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
             }
 
             ConcurrentDictionary<int, string> detailsJson = [];
+            ConcurrentDictionary<uint, ZZZFullAgent> agentDetails = [];
             ConcurrentDictionary<string, ZZZWikiAssetCache> wikiAssets = new(StringComparer.Ordinal);
             AvatarView[] views = new AvatarView[basics.Length];
             using SemaphoreSlim gate = new(4);
@@ -645,6 +655,7 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
                                     .ConfigureAwait(false);
                                 SaveWikiAssets(wikiAssets, basic.Name, assets);
                                 detailsJson[basic.Id] = detailResponse.Data.GetRawText();
+                                agentDetails[(uint)fullAgent.Id] = fullAgent;
                                 AvatarView fullView = ZZZAvatarViewFactory.Create(fullAgent, assets.SkillIcons);
                                 if (SelectCinemaImage(assets.CinemaImages, fullAgent.Rank) is { } cinema)
                                 {
@@ -688,7 +699,7 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
                 return;
             }
 
-            if (!await ApplyZZZViewsAsync(views, loadGeneration).ConfigureAwait(false))
+            if (!await ApplyZZZViewsAsync(views, agentDetails, loadGeneration).ConfigureAwait(false))
             {
                 return;
             }
@@ -733,16 +744,34 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
 
     private async Task<bool> ApplyZZZCacheAsync(ZZZAvatarCache cache, int generation)
     {
-        AvatarView[] views = [.. cache.Agents.Select(basic => CreateViewFromCache(basic, cache))];
-        return await ApplyZZZViewsAsync(views, generation).ConfigureAwait(false);
+        Dictionary<uint, ZZZFullAgent> agentDetails = [];
+        AvatarView[] views = new AvatarView[cache.Agents.Count];
+        for (int index = 0; index < cache.Agents.Count; index++)
+        {
+            ZZZAvatarBasic basic = cache.Agents[index];
+            (views[index], ZZZFullAgent? agent) = CreateViewFromCache(basic, cache);
+            if (agent is not null)
+            {
+                agentDetails[(uint)agent.Id] = agent;
+            }
+        }
+
+        return await ApplyZZZViewsAsync(views, agentDetails, generation).ConfigureAwait(false);
     }
 
-    private async Task<bool> ApplyZZZViewsAsync(AvatarView[] views, int generation)
+    private async Task<bool> ApplyZZZViewsAsync(AvatarView[] views, IReadOnlyDictionary<uint, ZZZFullAgent> agentDetails, int generation)
     {
         await scopeContext.TaskContext.SwitchToMainThreadAsync();
         if (!IsCurrentZZZLoad(generation))
         {
             return false;
+        }
+
+        // 列表提交成功后才替换养成计算用的详情缓存，保证与当前展示的角色一致。
+        zzzAgentDetails.Clear();
+        foreach ((uint id, ZZZFullAgent agent) in agentDetails)
+        {
+            zzzAgentDetails[id] = agent;
         }
 
         Summary summary = Summary.Create(views.Where(static view => view is not null).ToImmutableArray().AsAdvancedCollectionView());
@@ -915,7 +944,7 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
         return IsZZZMode && generation == Volatile.Read(ref zzzLoadGeneration);
     }
 
-    private static AvatarView CreateViewFromCache(ZZZAvatarBasic basic, ZZZAvatarCache cache)
+    private static (AvatarView View, ZZZFullAgent? Agent) CreateViewFromCache(ZZZAvatarBasic basic, ZZZAvatarCache cache)
     {
         cache.WikiAssets.TryGetValue(basic.Name, out ZZZWikiAssetCache? assets);
         ImmutableArray<Uri> skillIcons = ToUris(assets?.SkillIcons);
@@ -934,7 +963,7 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
                         fullView.NameCard = cinema;
                     }
 
-                    return fullView;
+                    return (fullView, fullAgent);
                 }
             }
             catch
@@ -949,7 +978,7 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
             basicView.NameCard = basicCinema;
         }
 
-        return basicView;
+        return (basicView, null);
     }
 
     private static ImmutableArray<Uri> ToUris(string[]? values)
@@ -1083,6 +1112,13 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
             return;
         }
 
+        if (IsZZZMode)
+        {
+            // 绝区零没有原神式的武器/培养元数据：当前值来自游戏记录，目标由弹窗选择，材料走云端养成计算器。
+            await CultivateZzzAsync(avatar).ConfigureAwait(false);
+            return;
+        }
+
         if (avatar.IsMetadataSynthesized)
         {
             scopeContext.Messenger.Send(InfoBarMessage.Warning(SH.ViewModelAvatarPropertyPlayerCultivateUnsupported));
@@ -1205,6 +1241,13 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
             return;
         }
 
+        if (IsZZZMode)
+        {
+            // 绝区零批量固定「当前 → 满级」，策略固定覆盖已有，材料走云端养成计算器。
+            await BatchCultivateZzzAsync(full, avatars).ConfigureAwait(false);
+            return;
+        }
+
         ImmutableArray<AvatarView> targetAvatars;
 
         if (!full)
@@ -1290,6 +1333,510 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
             : InfoBarMessage.Success(SH.FormatViewModelCultivationBatchAddCompleted(result.SucceedCount, result.SkippedCount));
 
         scopeContext.Messenger.Send(message);
+    }
+
+    /// <summary>未获取到代理人详情（等级/技能）时的提示；暂无对应资源键，沿用代码内硬编码中文的先例。</summary>
+    private const string ZzzCultivateNoDetailWarning = "未获取到该代理人的详细数据，请先同步角色信息";
+
+    // skill_type 映射：0=普攻、1=特殊技、2=闪避、3=连携技、5=核心技、6=支援技；核心技上限 7，其余 12。
+    private const uint ZzzSkillTypeAttack = 0;
+    private const uint ZzzSkillTypeDodge = 2;
+    private const uint ZzzSkillTypeSupport = 6;
+    private const uint ZzzSkillTypeSpecial = 1;
+    private const uint ZzzSkillTypeChain = 3;
+    private const uint ZzzSkillTypeCore = 5;
+
+    private const uint ZzzAvatarMaxLevel = 60;
+
+    private const uint ZzzWeaponMaxLevel = 60;
+
+    /// <summary>六技能目标等级（普攻/闪避/支援/特殊/连携/核心），单人来自弹窗选择，批量固定满级。</summary>
+    private sealed record ZzzSkillTargets(uint Attack, uint Dodge, uint Support, uint Special, uint Chain, uint Core);
+
+    private static readonly ZzzSkillTargets ZzzFullLevelSkillTargets = new(12, 12, 12, 12, 12, 7);
+
+    private async Task CultivateZzzAsync(AvatarView avatar)
+    {
+        if (!zzzAgentDetails.TryGetValue(avatar.Id, out ZZZFullAgent? agent))
+        {
+            scopeContext.Messenger.Send(InfoBarMessage.Warning(ZzzCultivateNoDetailWarning));
+            return;
+        }
+
+        ZZZCultivateDeltaDialog dialog = await scopeContext.ContentDialogFactory
+            .CreateInstanceAsync<ZZZCultivateDeltaDialog>(scopeContext.ServiceProvider, CreateZzzCultivateDeltaOptions(avatar, agent))
+            .ConfigureAwait(false);
+
+        if (await dialog.GetZzzCultivateDeltaAsync().ConfigureAwait(false) is not (true, { } result))
+        {
+            return;
+        }
+
+        (bool isOk, UserAndUid? userAndUid, ZZZUserGameRole? role) = await ResolveFirstZzzGameRoleAsync().ConfigureAwait(false);
+        if (!isOk || userAndUid is null || role is null)
+        {
+            return;
+        }
+
+        ZzzSkillTargets targets = new(result.AttackTarget, result.DodgeTarget, result.SupportTarget, result.SpecialTarget, result.ChainTarget, result.CoreTarget);
+
+        ZZZAvatarCalcPlan plan = CreateZzzAvatarCalcPlan(agent, result.AvatarLevelTarget, targets, result.WeaponLevelTarget);
+
+        ImmutableArray<CalculateItem> items;
+        ImmutableArray<CalculateItem> weaponItems;
+        ZZZAvatarCalcConsumption? consumption;
+        using (IServiceScope scope = scopeContext.ServiceScopeFactory.CreateScope())
+        {
+            IServiceProvider scopedProvider = scope.ServiceProvider;
+            ZZZCalculateClient calculateClient = scopedProvider.GetRequiredService<ZZZCalculateClient>();
+
+            Response<ZZZAvatarCalcConsumption> calcResponse = await calculateClient
+                .AvatarCalcAsync(userAndUid.User, role.GameUid, role.Region, avatar.Id, plan, CancellationToken)
+                .ConfigureAwait(false);
+
+            if (!ResponseValidator.TryValidate(calcResponse, scopedProvider, out consumption))
+            {
+                return;
+            }
+
+            items = MergeZzzConsumeItems(consumption);
+            weaponItems = MergeZzzWeaponConsumeItems(consumption);
+        }
+
+        // 直连计算器的链路必须显式收割材料与音擎元数据（不经过养成元数据服务的 CalcAvatarAsync），
+        // 否则音擎材料不在上下文里，条目卡显示「？？？」。
+        await HarvestZzzMaterialsAsync(consumption, plan, agent).ConfigureAwait(false);
+
+        ZzzWeaponPlanSave? weaponPlan = plan.Weapon is not null && agent.Weapon is { } equipped
+            ? new ZzzWeaponPlanSave((uint)equipped.Id, (uint)equipped.Level, plan.Weapon.Level, weaponItems)
+            : null;
+
+        await SaveZzzCultivationAsync(
+            avatar.Id,
+            (uint)agent.Level,
+            result.AvatarLevelTarget,
+            CreateZzzSkillLevelValues(agent, targets),
+            result.Strategy,
+            items,
+            weaponPlan,
+            isBatch: false).ConfigureAwait(false);
+    }
+
+    private async Task BatchCultivateZzzAsync(bool full, IAdvancedCollectionView<AvatarView> avatars)
+    {
+        ImmutableArray<AvatarView> targetAvatars;
+        if (!full)
+        {
+            AvatarPropertyMultiAvatarCultivateSelectDialog selectDialog = await scopeContext.ContentDialogFactory
+                .CreateInstanceAsync<AvatarPropertyMultiAvatarCultivateSelectDialog>(scopeContext.ServiceProvider)
+                .ConfigureAwait(false);
+
+            await scopeContext.TaskContext.SwitchToMainThreadAsync();
+            selectDialog.Avatars = avatars;
+            if (!await selectDialog.SelectAvatarsAsync().ConfigureAwait(false))
+            {
+                return;
+            }
+
+            if (!selectDialog.SelectedAvatars.Any())
+            {
+                scopeContext.Messenger.Send(InfoBarMessage.Warning(SH.ViewModelAvatarPropertyBatchCultivateNoSelectedAvatar));
+                return;
+            }
+
+            targetAvatars = selectDialog.SelectedAvatars;
+        }
+        else
+        {
+            targetAvatars = [.. avatars.Source];
+        }
+
+        ContentDialogResult confirm = await scopeContext.ContentDialogFactory
+            .CreateForConfirmCancelAsync(SH.ViewModelCultivationZZZCultivateBatchTitle, SH.ViewModelCultivationZZZCultivateBatchConfirm)
+            .ConfigureAwait(false);
+
+        if (confirm is not ContentDialogResult.Primary)
+        {
+            return;
+        }
+
+        (bool isOk, UserAndUid? userAndUid, ZZZUserGameRole? role) = await ResolveFirstZzzGameRoleAsync().ConfigureAwait(false);
+        if (!isOk || userAndUid is null || role is null)
+        {
+            return;
+        }
+
+        ContentDialog progressDialog = await scopeContext.ContentDialogFactory
+            .CreateForIndeterminateProgressAsync(SH.ViewModelAvatarPropertyBatchCultivateProgressTitle)
+            .ConfigureAwait(false);
+
+        BatchCultivateResult result = default;
+        using (await scopeContext.ContentDialogFactory.BlockAsync(progressDialog).ConfigureAwait(false))
+        {
+            using IServiceScope scope = scopeContext.ServiceScopeFactory.CreateScope();
+            IServiceProvider scopedProvider = scope.ServiceProvider;
+            ZZZCalculateClient calculateClient = scopedProvider.GetRequiredService<ZZZCalculateClient>();
+
+            foreach (AvatarView avatar in targetAvatars)
+            {
+                if (!zzzAgentDetails.TryGetValue(avatar.Id, out ZZZFullAgent? agent))
+                {
+                    ++result.SkippedCount;
+                    continue;
+                }
+
+                ZZZAvatarCalcPlan plan = CreateZzzAvatarCalcPlan(agent, ZzzAvatarMaxLevel, ZzzFullLevelSkillTargets, ZzzWeaponMaxLevel);
+
+                Response<ZZZAvatarCalcConsumption> calcResponse = await calculateClient
+                    .AvatarCalcAsync(userAndUid.User, role.GameUid, role.Region, avatar.Id, plan, CancellationToken)
+                    .ConfigureAwait(false);
+
+                if (!ResponseValidator.TryValidate(calcResponse, scopedProvider, out ZZZAvatarCalcConsumption? consumption))
+                {
+                    break;
+                }
+
+                // 直连计算器的链路必须显式收割材料与音擎元数据，否则条目卡材料显示「？？？」。
+                await HarvestZzzMaterialsAsync(consumption, plan, agent).ConfigureAwait(false);
+
+                ZzzWeaponPlanSave? weaponPlan = plan.Weapon is not null && agent.Weapon is { } equipped
+                    ? new ZzzWeaponPlanSave((uint)equipped.Id, (uint)equipped.Level, plan.Weapon.Level, MergeZzzWeaponConsumeItems(consumption))
+                    : null;
+
+                if (!await SaveZzzCultivationAsync(
+                    avatar.Id,
+                    (uint)agent.Level,
+                    ZzzAvatarMaxLevel,
+                    CreateZzzSkillLevelValues(agent, ZzzFullLevelSkillTargets),
+                    ConsumptionSaveStrategyKind.OverwriteExisting,
+                    MergeZzzConsumeItems(consumption),
+                    weaponPlan,
+                    isBatch: true).ConfigureAwait(false))
+                {
+                    break;
+                }
+
+                ++result.SucceedCount;
+
+                // 云端养成计算器有风控，批量请求之间留出间隔。
+                await Task.Delay(200, CancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        InfoBarMessage message = result.SkippedCount > 0
+            ? InfoBarMessage.Warning(SH.FormatViewModelCultivationBatchAddIncompleted(result.SucceedCount, result.SkippedCount))
+            : InfoBarMessage.Success(SH.FormatViewModelCultivationBatchAddCompleted(result.SucceedCount, result.SkippedCount));
+
+        scopeContext.Messenger.Send(message);
+    }
+
+    /// <summary>解析当前用户绑定的第一个绝区零游戏角色；失败时发送警告。</summary>
+    private async ValueTask<(bool IsOk, UserAndUid? UserAndUid, ZZZUserGameRole? Role)> ResolveFirstZzzGameRoleAsync()
+    {
+        if (await scopeContext.UserService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
+        {
+            scopeContext.Messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationZZZNoGameRoleWarning));
+            return (false, null, null);
+        }
+
+        Response<ListWrapper<ZZZUserGameRole>> roleResponse = await scopeContext.BindingClient
+            .GetZZZUserGameRolesAsync(userAndUid.User, CancellationToken)
+            .ConfigureAwait(false);
+
+        if (!ResponseValidator.TryValidateWithoutUINotification(roleResponse, scopeContext.ServiceProvider, out ListWrapper<ZZZUserGameRole>? roleWrapper)
+            || roleWrapper.List.FirstOrDefault() is not { } role)
+        {
+            scopeContext.Messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationZZZNoGameRoleWarning));
+            return (false, null, null);
+        }
+
+        return (true, userAndUid, role);
+    }
+
+    /// <summary>音擎子计划（武器目标>当前时与代理人条目分开成卡保存）。</summary>
+    private sealed record ZzzWeaponPlanSave(uint WeaponId, uint LevelFrom, uint LevelTo, ImmutableArray<CalculateItem> Items);
+
+    private async ValueTask<bool> SaveZzzCultivationAsync(
+        uint avatarId,
+        uint avatarLevelFrom,
+        uint avatarLevelTo,
+        ZzzSkillLevelValues skills,
+        ConsumptionSaveStrategyKind strategy,
+        ImmutableArray<CalculateItem> items,
+        ZzzWeaponPlanSave? weaponPlan,
+        bool isBatch)
+    {
+        ConsumptionSaveResultKind saveKind = await scopeContext.CultivationService.SaveConsumptionAsync(new InputConsumption
+        {
+            Type = CultivateType.ZZZAvatar,
+            ItemId = avatarId,
+            Items = items,
+            LevelInformation = LevelInformation.FromZZZ(avatarLevelFrom, avatarLevelTo, skills),
+            Strategy = strategy,
+        }).ConfigureAwait(false);
+
+        InfoBarMessage? message = saveKind switch
+        {
+            ConsumptionSaveResultKind.NoProject => InfoBarMessage.Warning(SH.ViewModelCultivationEntryAddWarning),
+            ConsumptionSaveResultKind.Skipped => isBatch ? default : InfoBarMessage.Information(SH.ViewModelCultivationConsumptionSaveSkippedHint),
+            ConsumptionSaveResultKind.NoItem => isBatch ? default : InfoBarMessage.Information(SH.ViewModelCultivationConsumptionSaveNoItemHint),
+            ConsumptionSaveResultKind.Added => isBatch ? default : InfoBarMessage.Success(SH.ViewModelCultivationEntryAddSuccess),
+            _ => default,
+        };
+
+        if (message is not null)
+        {
+            scopeContext.Messenger.Send(message);
+        }
+
+        bool succeed = saveKind is not ConsumptionSaveResultKind.NoProject;
+
+        // 音擎目标>当前：音擎单独成卡（与原神武器条目同逻辑），材料只含 weapon_consume。
+        if (weaponPlan is not { } plan || !succeed)
+        {
+            return succeed;
+        }
+
+        ConsumptionSaveResultKind weaponSaveKind = await scopeContext.CultivationService.SaveConsumptionAsync(new InputConsumption
+        {
+            Type = CultivateType.ZZZWeapon,
+            ItemId = plan.WeaponId,
+            Items = plan.Items,
+            LevelInformation = LevelInformation.FromZZZWeapon(plan.LevelFrom, plan.LevelTo),
+            Strategy = strategy,
+        }).ConfigureAwait(false);
+
+        InfoBarMessage? weaponMessage = weaponSaveKind switch
+        {
+            ConsumptionSaveResultKind.NoProject => InfoBarMessage.Warning(SH.ViewModelCultivationEntryAddWarning),
+            ConsumptionSaveResultKind.Skipped => isBatch ? default : InfoBarMessage.Information(SH.ViewModelCultivationConsumptionSaveSkippedHint),
+            ConsumptionSaveResultKind.NoItem => isBatch ? default : InfoBarMessage.Information(SH.ViewModelCultivationConsumptionSaveNoItemHint),
+            ConsumptionSaveResultKind.Added => isBatch ? default : InfoBarMessage.Success(SH.ViewModelCultivationEntryAddSuccess),
+            _ => default,
+        };
+
+        if (weaponMessage is not null)
+        {
+            scopeContext.Messenger.Send(weaponMessage);
+        }
+
+        return succeed && weaponSaveKind is not ConsumptionSaveResultKind.NoProject;
+    }
+
+    /// <summary>收割「我的角色」直连计算器链路的材料与音擎元数据，落盘到养成材料缓存。</summary>
+    private async ValueTask HarvestZzzMaterialsAsync(ZZZAvatarCalcConsumption consumption, ZZZAvatarCalcPlan plan, ZZZFullAgent agent)
+    {
+        using (IServiceScope scope = scopeContext.ServiceScopeFactory.CreateScope())
+        {
+            IZZZCultivationMetadataService metadataService = scope.ServiceProvider.GetRequiredService<IZZZCultivationMetadataService>();
+
+            // plan.Weapon 为 null 表示音擎目标≤当前未下发 weapon_info，此时不收割音擎元数据。
+            await metadataService.HarvestMaterialsAsync(consumption, plan.Weapon is not null ? agent.Weapon : null, CancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static ZZZCultivateDeltaOptions CreateZzzCultivateDeltaOptions(AvatarView avatar, ZZZFullAgent agent)
+    {
+        return new ZZZCultivateDeltaOptions
+        {
+            AvatarName = avatar.Name,
+            AvatarIcon = avatar.Icon,
+            AvatarQuality = avatar.Quality,
+            AvatarLevelCurrent = (uint)agent.Level,
+            Weapon = agent.Weapon is { } weapon && weapon.Id > 0
+                ? new ZZZCultivateDeltaWeapon
+                {
+                    Name = weapon.Name,
+                    Icon = Uri.TryCreate(weapon.Icon, UriKind.Absolute, out Uri? weaponIcon) ? weaponIcon : default!,
+                    CurrentLevel = Math.Clamp((uint)weapon.Level, 1U, ZzzWeaponMaxLevel),
+                }
+                : null,
+            Skills =
+            [
+                CreateZzzCultivateDeltaSkill(avatar, agent, ZzzSkillTypeAttack, CultivateEntryView.ZzzSkillNameAttack),
+                CreateZzzCultivateDeltaSkill(avatar, agent, ZzzSkillTypeDodge, CultivateEntryView.ZzzSkillNameDodge),
+                CreateZzzCultivateDeltaSkill(avatar, agent, ZzzSkillTypeSupport, CultivateEntryView.ZzzSkillNameSupport),
+                CreateZzzCultivateDeltaSkill(avatar, agent, ZzzSkillTypeSpecial, CultivateEntryView.ZzzSkillNameSpecial),
+                CreateZzzCultivateDeltaSkill(avatar, agent, ZzzSkillTypeChain, CultivateEntryView.ZzzSkillNameChain),
+                CreateZzzCultivateDeltaSkill(avatar, agent, ZzzSkillTypeCore, CultivateEntryView.ZzzSkillNameCore),
+            ],
+        };
+    }
+
+    private static ZZZCultivateDeltaSkill CreateZzzCultivateDeltaSkill(AvatarView avatar, ZZZFullAgent agent, uint skillType, string fallbackName)
+    {
+        ZZZSkill? skill = agent.Skills.FirstOrDefault(candidate => candidate.SkillType == (int)skillType);
+        string? title = skill?.Items.FirstOrDefault()?.Title;
+        string name = string.IsNullOrEmpty(title) ? fallbackName : title;
+
+        return new ZZZCultivateDeltaSkill
+        {
+            SkillType = skillType,
+            Name = name,
+            Icon = GetZzzSkillIcon(avatar, title),
+            CurrentLevel = GetZzzSkillCurrentLevel(agent, skillType),
+            MaxLevel = GetZzzSkillMaxLevel(skillType),
+        };
+    }
+
+    private static Uri? GetZzzSkillIcon(AvatarView avatar, string? skillTitle)
+    {
+        if (string.IsNullOrEmpty(skillTitle))
+        {
+            return null;
+        }
+
+        // avatar.Skills 由 ZZZAvatarViewFactory 按同一份代理人详情生成，技能名称一致。
+        return avatar.Skills.FirstOrDefault(view => string.Equals(view.Name, skillTitle, StringComparison.Ordinal))?.Icon;
+    }
+
+    private static uint GetZzzSkillCurrentLevel(ZZZFullAgent agent, uint skillType)
+    {
+        if (agent.Skills.FirstOrDefault(candidate => candidate.SkillType == (int)skillType) is not { } skill || skill.Level <= 0)
+        {
+            return 1U;
+        }
+
+        // 游戏记录的技能等级是含影画加成的显示值，而 avatar_calc 的 init_level 必须传基础值，
+        // 直接传显示值（如 +4 后的 13）会被服务端按越界拒绝（-400005）。
+        // 折算规则取自官方 character-builder 前端：非核心技 bonus = rank>=5 ? 4 : rank>=3 ? 2 : 0，
+        // 核心技不受影画影响，原样使用并限幅。
+        uint display = (uint)skill.Level;
+        if (skillType is ZzzSkillTypeCore)
+        {
+            return Math.Clamp(display, 1U, GetZzzSkillMaxLevel(skillType));
+        }
+
+        uint cinemaBonus = agent.Rank >= 5 ? 4U : agent.Rank >= 3 ? 2U : 0U;
+        return Math.Clamp(display - cinemaBonus, 1U, GetZzzSkillMaxLevel(skillType));
+    }
+
+    private static uint GetZzzSkillMaxLevel(uint skillType)
+    {
+        return skillType is ZzzSkillTypeCore ? 7U : 12U;
+    }
+
+    private static ZZZAvatarCalcPlan CreateZzzAvatarCalcPlan(ZZZFullAgent agent, uint avatarLevelTarget, ZzzSkillTargets targets, uint? weaponLevelTarget)
+    {
+        ImmutableArray<(uint SkillType, uint Level, uint InitLevel)> skills =
+        [
+            (ZzzSkillTypeAttack, targets.Attack, GetZzzSkillCurrentLevel(agent, ZzzSkillTypeAttack)),
+            (ZzzSkillTypeDodge, targets.Dodge, GetZzzSkillCurrentLevel(agent, ZzzSkillTypeDodge)),
+            (ZzzSkillTypeSupport, targets.Support, GetZzzSkillCurrentLevel(agent, ZzzSkillTypeSupport)),
+            (ZzzSkillTypeSpecial, targets.Special, GetZzzSkillCurrentLevel(agent, ZzzSkillTypeSpecial)),
+            (ZzzSkillTypeChain, targets.Chain, GetZzzSkillCurrentLevel(agent, ZzzSkillTypeChain)),
+            (ZzzSkillTypeCore, targets.Core, GetZzzSkillCurrentLevel(agent, ZzzSkillTypeCore)),
+        ];
+
+        // 音擎：游戏记录的等级就是基础值（无影画加成）。目标不高于当前时不下发 weapon_info，
+        // 服务端对等值升级同样返回 0 条 weapon_consume，这里直接省略。
+        ZZZAvatarCalcWeaponPlan? weapon = null;
+        if (weaponLevelTarget is { } target && agent.Weapon is { } equipped && target > (uint)equipped.Level)
+        {
+            weapon = new ZZZAvatarCalcWeaponPlan
+            {
+                WeaponId = (uint)equipped.Id,
+                Level = Math.Clamp(target, (uint)equipped.Level + 1, ZzzWeaponMaxLevel),
+                InitLevel = Math.Clamp((uint)equipped.Level, 1U, ZzzWeaponMaxLevel),
+            };
+        }
+
+        return new ZZZAvatarCalcPlan
+        {
+            AvatarCurrentLevel = (uint)agent.Level,
+            AvatarLevel = avatarLevelTarget,
+            Skills = skills,
+            Weapon = weapon,
+        };
+    }
+
+    private static ZzzSkillLevelValues CreateZzzSkillLevelValues(ZZZFullAgent agent, ZzzSkillTargets targets)
+    {
+        return new ZzzSkillLevelValues
+        {
+            AttackFrom = GetZzzSkillCurrentLevel(agent, ZzzSkillTypeAttack),
+            AttackTo = targets.Attack,
+            DodgeFrom = GetZzzSkillCurrentLevel(agent, ZzzSkillTypeDodge),
+            DodgeTo = targets.Dodge,
+            SupportFrom = GetZzzSkillCurrentLevel(agent, ZzzSkillTypeSupport),
+            SupportTo = targets.Support,
+            SpecialFrom = GetZzzSkillCurrentLevel(agent, ZzzSkillTypeSpecial),
+            SpecialTo = targets.Special,
+            ChainFrom = GetZzzSkillCurrentLevel(agent, ZzzSkillTypeChain),
+            ChainTo = targets.Chain,
+            CoreFrom = GetZzzSkillCurrentLevel(agent, ZzzSkillTypeCore),
+            CoreTo = targets.Core,
+        };
+    }
+
+    private static ImmutableArray<CalculateItem> MergeZzzConsumeItems(ZZZAvatarCalcConsumption consumption)
+    {
+        // 代理人条目只含代理人等级与技能消耗（音擎消耗单独成卡，见 MergeZzzWeaponConsumeItems）；
+        // 两者可能重叠同一材料（丁尼/突破材料），同 id 取较大数量。
+        Dictionary<uint, ZZZCalculateConsumeItem> merged = [];
+        foreach (ref readonly ZZZCalculateConsumeItem item in consumption.AvatarConsume.AsSpan())
+        {
+            MergeZzzConsumeItem(merged, item);
+        }
+
+        foreach (ref readonly ZZZCalculateConsumeItem item in consumption.SkillConsume.AsSpan())
+        {
+            MergeZzzConsumeItem(merged, item);
+        }
+
+        ImmutableArray<CalculateItem>.Builder items = ImmutableArray.CreateBuilder<CalculateItem>(merged.Count);
+        foreach (ZZZCalculateConsumeItem item in merged.Values)
+        {
+            items.Add(CreateZzzCalculateItem(item));
+        }
+
+        return items.MoveToImmutable();
+    }
+
+    private static ImmutableArray<CalculateItem> MergeZzzWeaponConsumeItems(ZZZAvatarCalcConsumption consumption)
+    {
+        // 音擎条目只含 weapon_consume（音擎改装材料），与代理人条目分开保存。
+        ImmutableArray<CalculateItem>.Builder items = ImmutableArray.CreateBuilder<CalculateItem>(consumption.WeaponConsume.Length);
+        foreach (ref readonly ZZZCalculateConsumeItem item in consumption.WeaponConsume.AsSpan())
+        {
+            items.Add(CreateZzzCalculateItem(item));
+        }
+
+        return items.MoveToImmutable();
+    }
+
+    private static CalculateItem CreateZzzCalculateItem(ZZZCalculateConsumeItem item)
+    {
+        return new CalculateItem
+        {
+            Id = item.Id,
+            Name = item.Name,
+            Icon = Uri.TryCreate(item.Icon, UriKind.Absolute, out Uri? icon) ? icon : default!,
+            Num = item.Cnt,
+            Level = item.Rarity switch
+            {
+                "S" => QualityType.QUALITY_ORANGE,
+                "A" => QualityType.QUALITY_PURPLE,
+                "B" => QualityType.QUALITY_BLUE,
+                "C" => QualityType.QUALITY_GREEN,
+                _ => QualityType.QUALITY_PURPLE,
+            },
+        };
+    }
+
+    private static void MergeZzzConsumeItem(Dictionary<uint, ZZZCalculateConsumeItem> merged, ZZZCalculateConsumeItem item)
+    {
+        if (merged.TryGetValue(item.Id, out ZZZCalculateConsumeItem? existed))
+        {
+            if (item.Cnt > existed.Cnt)
+            {
+                merged[item.Id] = item;
+            }
+        }
+        else
+        {
+            merged.Add(item.Id, item);
+        }
     }
 
     private async ValueTask<bool> SaveAvatarOnlyCultivationAsync(CalculatorConsumption consumption, CultivatePromotionDeltaOptions options, bool isBatch = false)

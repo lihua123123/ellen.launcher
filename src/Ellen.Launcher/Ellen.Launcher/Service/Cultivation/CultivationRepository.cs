@@ -4,6 +4,7 @@
 using Microsoft.EntityFrameworkCore;
 using Ellen.Launcher.Model.Entity;
 using Ellen.Launcher.Model.Entity.Database;
+using Ellen.Launcher.Model.Intrinsic;
 using Ellen.Launcher.Service.Abstraction;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
@@ -88,9 +89,9 @@ public sealed partial class CultivationRepository : ICultivationRepository
         this.DeleteByInnerId<CultivateProject>(projectId);
     }
 
-    public ObservableCollection<CultivateProject> GetCultivateProjectCollection()
+    public ObservableCollection<CultivateProject> GetCultivateProjectCollection(GachaGameType game)
     {
-        return this.ObservableCollection<CultivateProject>();
+        return this.ObservableCollection<CultivateProject>(p => p.Game == game);
     }
 
     public void RemoveLevelInformationByEntryId(Guid entryId)
@@ -103,6 +104,11 @@ public sealed partial class CultivationRepository : ICultivationRepository
         this.Add(levelInformation);
     }
 
+    public void UpdateLevelInformation(CultivateEntryLevelInformation levelInformation)
+    {
+        this.Update(levelInformation);
+    }
+
     public CultivateProject? GetCultivateProjectById(Guid projectId)
     {
         return this.SingleOrDefault<CultivateProject>(p => p.InnerId == projectId);
@@ -110,6 +116,6 @@ public sealed partial class CultivationRepository : ICultivationRepository
 
     public Guid GetCultivateProjectIdByEntryId(Guid entryId)
     {
-        return this.Single<CultivateEntry, Guid>(query => query.Where(entry => entry.InnerId == entryId).Select(entry => entry.InnerId));
+        return this.Single<CultivateEntry, Guid>(query => query.Where(entry => entry.InnerId == entryId).Select(entry => entry.ProjectId));
     }
 }

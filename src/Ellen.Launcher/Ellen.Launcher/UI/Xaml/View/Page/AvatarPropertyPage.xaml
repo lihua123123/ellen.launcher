@@ -826,8 +826,7 @@
                         </AppBarButton>
                         <AppBarButton
                             Icon="{shuxm:FontIcon Glyph=&#xE8EF;}"
-                            Label="{shuxm:ResourceString Name=ViewPageCultivateCalculate}"
-                            Visibility="{Binding IsZZZMode, Converter={StaticResource BoolNegationToVisibilityConverter}}">
+                            Label="{shuxm:ResourceString Name=ViewPageCultivateCalculate}">
                             <AppBarButton.Flyout>
                                 <MenuFlyout>
                                     <MenuFlyoutItem

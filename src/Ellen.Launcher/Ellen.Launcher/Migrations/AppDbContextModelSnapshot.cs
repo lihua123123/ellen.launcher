@@ -269,6 +269,42 @@ namespace Ellen.Launcher.Migrations
                     b.Property<uint>("WeaponLevelTo")
                         .HasColumnType("INTEGER");
 
+                    b.Property<uint>("ZzzSkillAttackFrom")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzSkillAttackTo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzSkillChainFrom")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzSkillChainTo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzSkillCoreFrom")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzSkillCoreTo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzSkillDodgeFrom")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzSkillDodgeTo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzSkillSpecialFrom")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzSkillSpecialTo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzSkillSupportFrom")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzSkillSupportTo")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("InnerId");
 
                     b.HasIndex("EntryId")
@@ -307,6 +343,9 @@ namespace Ellen.Launcher.Migrations
                     b.Property<Guid>("InnerId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("Game")
+                        .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsSelected")
                         .HasColumnType("INTEGER");

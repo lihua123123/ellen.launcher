@@ -98,6 +98,12 @@ public sealed partial class AchievementImporter
             return false;
         }
 
+        if (uiaf.List.IsEmpty)
+        {
+            scopeContext.Messenger.Send(InfoBarMessage.Warning(SH.ViewModelImportWarningTitle, SH.ViewModelAchievementImportListEmpty));
+            return false;
+        }
+
         AchievementImportDialog importDialog = await scopeContext.ContentDialogFactory.CreateInstanceAsync<AchievementImportDialog>(scopeContext.ServiceProvider, uiaf).ConfigureAwait(false);
         if (await importDialog.GetImportStrategyAsync().ConfigureAwait(false) is not (true, var strategy))
         {

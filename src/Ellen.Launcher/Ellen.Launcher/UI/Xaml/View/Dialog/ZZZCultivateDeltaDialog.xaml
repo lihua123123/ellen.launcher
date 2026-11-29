@@ -1,0 +1,175 @@
+<ContentDialog
+    x:Class="Ellen.Launcher.UI.Xaml.View.Dialog.ZZZCultivateDeltaDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:shuxc="using:Ellen.Launcher.UI.Xaml.Control"
+    xmlns:shuxci="using:Ellen.Launcher.UI.Xaml.Control.Image"
+    xmlns:shuxm="using:Ellen.Launcher.UI.Xaml.Markup"
+    Title="{shuxm:ResourceString Name=ViewModelCultivationZZZCultivateDialogTitle}"
+    CloseButtonText="{shuxm:ResourceString Name=ContentDialogCancelCloseButtonText}"
+    DefaultButton="Primary"
+    PrimaryButtonText="{shuxm:ResourceString Name=ContentDialogConfirmPrimaryButtonText}"
+    Style="{StaticResource DefaultContentDialogStyle}"
+    mc:Ignorable="d">
+    <ContentDialog.Resources>
+        <!--  与 CultivatePromotionDeltaDialog 同款：NumberBox 最小宽度 180、弹窗最大宽度 1200。  -->
+        <x:Double x:Key="NumberBoxMinWidth">180</x:Double>
+        <x:Double x:Key="ContentDialogMaxWidth">1200</x:Double>
+
+        <!--  绝区零技能行：图标缺失时显示占位圆；当前等级来自游戏记录，只读展示。
+              行结构与原神弹窗一致（36px 图标 / 160px 名称 / NumberBox 180），保证行高紧凑。  -->
+        <DataTemplate x:Key="ZzzCultivateSkillTemplate">
+            <Border Margin="0,2,0,0" Style="{StaticResource BorderCardStyle}">
+                <Grid Margin="8" ColumnSpacing="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="auto"/>
+                        <ColumnDefinition Width="160"/>
+                        <ColumnDefinition Width="1*"/>
+                        <ColumnDefinition Width="auto"/>
+                        <ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Width="36" Height="36">
+                        <Ellipse
+                            Fill="{ThemeResource ControlFillColorDefaultBrush}"
+                            StrokeThickness="1"
+                            Stroke="{ThemeResource ControlStrokeColorDefaultBrush}"/>
+                        <shuxci:CachedImage
+                            Width="36"
+                            Height="36"
+                            Source="{Binding Icon}"/>
+                    </Grid>
+                    <TextBlock
+                        Grid.Column="1"
+                        Margin="16,0,0,0"
+                        VerticalAlignment="Center"
+                        Text="{Binding Name}"
+                        TextTrimming="CharacterEllipsis"/>
+                    <TextBlock
+                        Grid.Column="2"
+                        Margin="0,0,12,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Opacity="0.7"
+                        Text="{Binding CurrentLevel}"/>
+                    <FontIcon
+                        Grid.Column="3"
+                        Margin="8"
+                        FontSize="12"
+                        Glyph="&#xEBE7;"/>
+                    <NumberBox
+                        Grid.Column="4"
+                        MinWidth="{StaticResource NumberBoxMinWidth}"
+                        VerticalAlignment="Center"
+                        Maximum="{Binding MaxLevel}"
+                        Minimum="{Binding CurrentLevel}"
+                        SpinButtonPlacementMode="Inline"
+                        Value="{Binding TargetLevel, Mode=TwoWay}"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </ContentDialog.Resources>
+    <Grid Margin="0,8,0,0" RowSpacing="6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="auto"/>
+        </Grid.RowDefinitions>
+
+        <!--  当前/目标表头：占位元素仅用于列宽对齐，与下方行内的图标列/箭头列等宽。  -->
+        <Grid Margin="8,0,8,0" ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto"/>
+                <ColumnDefinition Width="160"/>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="auto"/>
+                <ColumnDefinition Width="1*"/>
+            </Grid.ColumnDefinitions>
+            <Border
+                Grid.Column="0"
+                Width="36"
+                Height="36"
+                Opacity="0"/>
+            <TextBlock
+                Grid.Column="2"
+                Margin="0,0,12,0"
+                HorizontalAlignment="Right"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{shuxm:ResourceString Name=ViewModelCultivationZZZCultivateCurrentHeader}"/>
+            <FontIcon
+                Grid.Column="3"
+                Margin="8"
+                FontSize="12"
+                Glyph="&#xEBE7;"
+                Opacity="0"/>
+            <TextBlock
+                Grid.Column="4"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{shuxm:ResourceString Name=ViewModelCultivationZZZCultivateTargetHeader}"/>
+        </Grid>
+
+        <StackPanel Grid.Row="1">
+            <Grid
+                Margin="0,2,0,0"
+                Padding="8"
+                ColumnSpacing="6"
+                DataContext="{x:Bind LevelRow}"
+                Style="{ThemeResource GridCardStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition Width="160"/>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+                <shuxc:ItemIcon
+                    Grid.Column="0"
+                    Width="36"
+                    Height="36"
+                    Icon="{Binding Icon}"
+                    Quality="{Binding Quality}"/>
+                <TextBlock
+                    Grid.Column="1"
+                    Margin="16,0,0,0"
+                    VerticalAlignment="Center"
+                    Text="{Binding Name}"
+                    TextTrimming="CharacterEllipsis"/>
+                <TextBlock
+                    Grid.Column="2"
+                    Margin="0,0,12,0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Opacity="0.7"
+                    Text="{Binding CurrentLevel}"/>
+                <FontIcon
+                    Grid.Column="3"
+                    Margin="8"
+                    FontSize="12"
+                    Glyph="&#xEBE7;"/>
+                <NumberBox
+                    Grid.Column="4"
+                    MinWidth="{StaticResource NumberBoxMinWidth}"
+                    VerticalAlignment="Center"
+                    Maximum="{Binding MaxLevel}"
+                    Minimum="{Binding CurrentLevel}"
+                    SpinButtonPlacementMode="Inline"
+                    Value="{Binding TargetLevel, Mode=TwoWay}"/>
+            </Grid>
+
+            <ItemsControl ItemTemplate="{StaticResource ZzzCultivateSkillTemplate}" ItemsSource="{x:Bind WeaponRows}"/>
+
+            <ItemsControl ItemTemplate="{StaticResource ZzzCultivateSkillTemplate}" ItemsSource="{x:Bind SkillRows}"/>
+        </StackPanel>
+
+        <RadioButtons
+            x:Name="SaveModeSelector"
+            Grid.Row="2"
+            Margin="0,10,0,0"
+            Header="{shuxm:ResourceString Name=ViewDialogCultivationConsumptionSaveStrategyHeader}"
+            SelectedIndex="0">
+            <RadioButton Content="{shuxm:ResourceString Name=ViewDialogCultivationConsumptionSaveStrategyPreserveExisting}"/>
+            <RadioButton Content="{shuxm:ResourceString Name=ViewDialogCultivationConsumptionSaveStrategyOverwriteExisting}"/>
+        </RadioButtons>
+    </Grid>
+</ContentDialog>

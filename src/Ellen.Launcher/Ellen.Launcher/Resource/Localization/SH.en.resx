@@ -272,6 +272,102 @@
   <data name="ModelEntityPrimitiveCultivateTypeCustomWeaponMaterial" xml:space="preserve">
     <value>Custom weapon materials</value>
   </data>
+  <data name="ModelEntityPrimitiveCultivateTypeZZZAvatar" xml:space="preserve">
+    <value>ZZZ Agent</value>
+  </data>
+  <data name="ModelEntityPrimitiveCultivateTypeZZZWeapon" xml:space="preserve">
+    <value>ZZZ W-Engine</value>
+  </data>
+  <data name="ViewModelCultivationAddZZZEntry" xml:space="preserve">
+    <value>Add ZZZ agent</value>
+  </data>
+  <data name="ViewModelCultivationZZZAvatarPickerTitle" xml:space="preserve">
+    <value>Select agent</value>
+  </data>
+  <data name="ViewModelCultivationZZZInventorySyncProgress" xml:space="preserve">
+    <value>Syncing ZZZ inventory…</value>
+  </data>
+  <data name="ViewModelCultivationZZZNoGameRoleWarning" xml:space="preserve">
+    <value>No ZZZ game role found. Please bind your account first.</value>
+  </data>
+  <data name="ViewModelCultivationZZZEntryAdded" xml:space="preserve">
+    <value>ZZZ cultivation entry added</value>
+  </data>
+  <data name="ViewModelCultivationZZZSyncInventoryCompleted" xml:space="preserve">
+    <value>ZZZ inventory synced, {0} materials in total</value>
+  </data>
+  <data name="ViewPageCultivationBatteryEstimate" xml:space="preserve">
+    <value>Battery Estimate</value>
+  </data>
+  <data name="ViewModelCultivationZZZBatteryPlaceholder" xml:space="preserve">
+    <value>Battery statistics coming soon</value>
+  </data>
+  <data name="ViewModelCultivationZZZCustomMaterialPlaceholder" xml:space="preserve">
+    <value>Settings to be added later</value>
+  </data>
+  <data name="ViewModelCultivationZZZCultivateDialogTitle" xml:space="preserve">
+    <value>Cultivation Calculator</value>
+  </data>
+  <data name="ViewModelCultivationZZZCultivateCurrentHeader" xml:space="preserve">
+    <value>Current</value>
+  </data>
+  <data name="ViewModelCultivationZZZCultivateTargetHeader" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="ViewModelCultivationZZZCultivateBatchConfirm" xml:space="preserve">
+    <value>Cultivation will be calculated as "current level → max level" for selected agents and overwrite existing entries. Continue?</value>
+  </data>
+  <data name="ViewModelCultivationZZZCultivateBatchTitle" xml:space="preserve">
+    <value>Batch Cultivation</value>
+  </data>
+  <data name="ViewPageCultivationBatteryTotal" xml:space="preserve">
+    <value>Battery</value>
+  </data>
+  <data name="ViewPageCultivationBatteryCount" xml:space="preserve">
+    <value>Batteries</value>
+  </data>
+  <data name="ViewPageCultivationBatteryRecoveryDays" xml:space="preserve">
+    <value>Recovery Days</value>
+  </data>
+  <data name="ViewModelBatteryCategoryDenny" xml:space="preserve">
+    <value>Denny</value>
+  </data>
+  <data name="ViewModelBatteryCategoryAgentExp" xml:space="preserve">
+    <value>Agent EXP</value>
+  </data>
+  <data name="ViewModelBatteryCategoryWEngineExp" xml:space="preserve">
+    <value>W-Engine EXP</value>
+  </data>
+  <data name="ViewModelBatteryCategoryBadge" xml:space="preserve">
+    <value>Boss Materials</value>
+  </data>
+  <data name="ViewModelBatteryCategoryComponent" xml:space="preserve">
+    <value>Components</value>
+  </data>
+  <data name="ViewModelBatteryCategoryChip" xml:space="preserve">
+    <value>Chips</value>
+  </data>
+  <data name="ViewModelBatteryCategoryCore" xml:space="preserve">
+    <value>Core Skill Materials</value>
+  </data>
+  <data name="ViewModelBatteryCategoryBasicMaterial" xml:space="preserve">
+    <value>Basic Materials</value>
+  </data>
+  <data name="ViewModelBatteryCategoryAgentPromotion" xml:space="preserve">
+    <value>Agent Promotion</value>
+  </data>
+  <data name="ViewModelBatteryCategoryWEngineTuning" xml:space="preserve">
+    <value>W-Engine Tuning</value>
+  </data>
+  <data name="ViewModelBatteryCategoryAgentSkill" xml:space="preserve">
+    <value>Agent Skill</value>
+  </data>
+  <data name="ViewModelBatteryCategoryProfessionalChallenge" xml:space="preserve">
+    <value>Professional Challenge</value>
+  </data>
+  <data name="ViewModelBatteryCategoryNotoriousHunt" xml:space="preserve">
+    <value>Notorious Hunt</value>
+  </data>
   <data name="ModelEntityScheduleTimeUnknown" xml:space="preserve">
     <value>Time unknown</value>
   </data>
@@ -1579,6 +1675,9 @@ Space Available: {2}</value>
   <data name="ViewModelAchievementExportFileType" xml:space="preserve">
     <value>UIAF File</value>
   </data>
+  <data name="ViewModelAchievementImportListEmpty" xml:space="preserve">
+    <value>No achievement data was read</value>
+  </data>
   <data name="ViewModelAchievementImportProgress" xml:space="preserve">
     <value>Importing achievements</value>
   </data>
@@ -2014,11 +2113,20 @@ Space Available: {2}</value>
   <data name="ViewModelWelcomeDownloadSummaryStalled" xml:space="preserve">
     <value>Download Timeout</value>
   </data>
+  <data name="ViewModelEmbeddedYaeGamePathNotFound" xml:space="preserve">
+    <value>No Genshin Impact game path found. Please finish path detection in Settings or on the home page first</value>
+  </data>
   <data name="ViewModelEmbeddedYaeRiskConfirmContent" xml:space="preserve">
     <value>Embedded Yae injects a module into the game process to read data. The anti-cheat system may treat this as abnormal behaviour, which carries a risk to your account. Please assess the risk yourself. Once confirmed it stays enabled on this machine, and the sync features can be used directly afterwards.</value>
   </data>
   <data name="ViewModelEmbeddedYaeRiskConfirmTitle" xml:space="preserve">
     <value>Enable injection</value>
+  </data>
+  <data name="ViewModelEmbeddedYaeRiskNotConfirmed" xml:space="preserve">
+    <value>Embedded Yae operation cancelled because the injection feature is not enabled</value>
+  </data>
+  <data name="ViewModelYaeProcessNotElevatedCancelled" xml:space="preserve">
+    <value>Administrator permission is required to scan game achievements. The operation was cancelled</value>
   </data>
     <data name="ViewModelYaeProcessNotElevatedDescription" xml:space="preserve">
     <value>Embedded Yae requires administrator privileges to start and inject into the game</value>

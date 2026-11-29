@@ -20,7 +20,7 @@ namespace Ellen.Launcher.DbCompiled
                 "Ellen.Launcher.Model.Entity.CultivateEntryLevelInformation",
                 typeof(CultivateEntryLevelInformation),
                 baseEntityType,
-                propertyCount: 14,
+                propertyCount: 26,
                 navigationCount: 1,
                 foreignKeyCount: 1,
                 unnamedIndexCount: 1,
@@ -124,6 +124,90 @@ namespace Ellen.Launcher.DbCompiled
                 typeof(uint),
                 propertyInfo: typeof(CultivateEntryLevelInformation).GetProperty("WeaponLevelTo", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(CultivateEntryLevelInformation).GetField("<WeaponLevelTo>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzSkillAttackFrom = runtimeEntityType.AddProperty(
+                "ZzzSkillAttackFrom",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntryLevelInformation).GetProperty("ZzzSkillAttackFrom", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntryLevelInformation).GetField("<ZzzSkillAttackFrom>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzSkillAttackTo = runtimeEntityType.AddProperty(
+                "ZzzSkillAttackTo",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntryLevelInformation).GetProperty("ZzzSkillAttackTo", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntryLevelInformation).GetField("<ZzzSkillAttackTo>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzSkillChainFrom = runtimeEntityType.AddProperty(
+                "ZzzSkillChainFrom",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntryLevelInformation).GetProperty("ZzzSkillChainFrom", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntryLevelInformation).GetField("<ZzzSkillChainFrom>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzSkillChainTo = runtimeEntityType.AddProperty(
+                "ZzzSkillChainTo",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntryLevelInformation).GetProperty("ZzzSkillChainTo", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntryLevelInformation).GetField("<ZzzSkillChainTo>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzSkillCoreFrom = runtimeEntityType.AddProperty(
+                "ZzzSkillCoreFrom",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntryLevelInformation).GetProperty("ZzzSkillCoreFrom", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntryLevelInformation).GetField("<ZzzSkillCoreFrom>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzSkillCoreTo = runtimeEntityType.AddProperty(
+                "ZzzSkillCoreTo",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntryLevelInformation).GetProperty("ZzzSkillCoreTo", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntryLevelInformation).GetField("<ZzzSkillCoreTo>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzSkillDodgeFrom = runtimeEntityType.AddProperty(
+                "ZzzSkillDodgeFrom",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntryLevelInformation).GetProperty("ZzzSkillDodgeFrom", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntryLevelInformation).GetField("<ZzzSkillDodgeFrom>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzSkillDodgeTo = runtimeEntityType.AddProperty(
+                "ZzzSkillDodgeTo",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntryLevelInformation).GetProperty("ZzzSkillDodgeTo", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntryLevelInformation).GetField("<ZzzSkillDodgeTo>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzSkillSpecialFrom = runtimeEntityType.AddProperty(
+                "ZzzSkillSpecialFrom",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntryLevelInformation).GetProperty("ZzzSkillSpecialFrom", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntryLevelInformation).GetField("<ZzzSkillSpecialFrom>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzSkillSpecialTo = runtimeEntityType.AddProperty(
+                "ZzzSkillSpecialTo",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntryLevelInformation).GetProperty("ZzzSkillSpecialTo", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntryLevelInformation).GetField("<ZzzSkillSpecialTo>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzSkillSupportFrom = runtimeEntityType.AddProperty(
+                "ZzzSkillSupportFrom",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntryLevelInformation).GetProperty("ZzzSkillSupportFrom", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntryLevelInformation).GetField("<ZzzSkillSupportFrom>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzSkillSupportTo = runtimeEntityType.AddProperty(
+                "ZzzSkillSupportTo",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntryLevelInformation).GetProperty("ZzzSkillSupportTo", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntryLevelInformation).GetField("<ZzzSkillSupportTo>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 sentinel: 0u);
 
             var key = runtimeEntityType.AddKey(

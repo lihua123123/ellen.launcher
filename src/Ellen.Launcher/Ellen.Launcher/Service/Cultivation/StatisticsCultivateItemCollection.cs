@@ -15,6 +15,9 @@ namespace Ellen.Launcher.Service.Cultivation;
 
 public sealed partial class StatisticsCultivateItemCollection : ICollection<StatisticsCultivateItem>
 {
+    // 绝区零丁尼（稀有度 B）：自动合成的转化消耗在没有摩拉条目时记在丁尼条目上。
+    private const uint ZzzDennyItemId = 10U;
+
     private readonly List<StatisticsCultivateItem> items = [];
     private readonly Dictionary<uint, StatisticsCultivateItem> itemsById;
 
@@ -34,7 +37,10 @@ public sealed partial class StatisticsCultivateItemCollection : ICollection<Stat
         ImmutableArray<MaterialSynthesisStock>.Builder stocks = ImmutableArray.CreateBuilder<MaterialSynthesisStock>(itemsById.Count);
         foreach (StatisticsCultivateItem item in itemsById.Values)
         {
-            stocks.Add(new(item.Inner.Id, item.Inner.Rank, item.Count, item.Current));
+            // 系列号用「Id ÷ 100」（与合成表构建的家族分组同一口径）：同族各档位才能通过
+            // 规划器的同系列校验。此前误传稀有度 Rank——同族档位 Rank 必然不同（绿/蓝/紫/橙），
+            // 导致所有 3合1 配方被跨系列判据作废，合成静默无效（原神与绝区零双双命中）。
+            stocks.Add(new(item.Inner.Id, item.Inner.Id.Value / 100, item.Count, item.Current));
         }
 
         ImmutableArray<MaterialSynthesisRecipe>.Builder recipes = ImmutableArray.CreateBuilder<MaterialSynthesisRecipe>();
@@ -47,6 +53,13 @@ public sealed partial class StatisticsCultivateItemCollection : ICollection<Stat
                 MaterialSynthesisCategory category = MapSynthesisCategory(GetTypeDescription(candidate.Result.Id))
                     ?? MapSynthesisCategory(GetTypeDescription(candidate.Materials[0].Id))
                     ?? MaterialSynthesisCategory.None;
+                if (category is MaterialSynthesisCategory.CharacterAndWeaponEnhancement && candidate.Cost is 100U or 300U)
+                {
+                    // 绝区零 3合1/1分3 的丁尼定价（100/300）；原神「角色与武器培养素材」费用固定为
+                    // 25/50/125，不会落入此判据。ZzzStandard 类别允许规划器按缺口方向逆向拆解（1分3）。
+                    category = MaterialSynthesisCategory.ZzzStandard;
+                }
+
                 recipes.Add(new(
                     candidate.Result.Id,
                     candidate.Materials[0].Id,
@@ -66,10 +79,15 @@ public sealed partial class StatisticsCultivateItemCollection : ICollection<Stat
             }
         }
 
-        if (preview.MoraCost > 0 && itemsById.TryGetValue(MaterialIds.Mora, out StatisticsCultivateItem? moraItem))
+        if (preview.MoraCost > 0)
         {
-            uint extraMora = preview.MoraCost > uint.MaxValue ? uint.MaxValue : (uint)preview.MoraCost;
-            moraItem.Count = extraMora >= uint.MaxValue - moraItem.Count ? uint.MaxValue : moraItem.Count + extraMora;
+            // 原神扣摩拉；绝区零没有摩拉条目，扣丁尼。
+            uint costItemId = itemsById.ContainsKey(MaterialIds.Mora) ? MaterialIds.Mora : ZzzDennyItemId;
+            if (itemsById.TryGetValue(costItemId, out StatisticsCultivateItem? costItem))
+            {
+                uint extraCost = preview.MoraCost > uint.MaxValue ? uint.MaxValue : (uint)preview.MoraCost;
+                costItem.Count = extraCost >= uint.MaxValue - costItem.Count ? uint.MaxValue : costItem.Count + extraCost;
+            }
         }
 
         return preview.MoraCost;
@@ -82,12 +100,25 @@ public sealed partial class StatisticsCultivateItemCollection : ICollection<Stat
 
     private static MaterialSynthesisCategory? MapSynthesisCategory(string? typeDescription)
     {
+        if (typeDescription is null)
+        {
+            return null;
+        }
+
+        // 原神元数据的 TypeDescription 恒为中文；绝区零收割材料写入的是本地化资源值
+        // （HarvestMaterial 用 SH 键取值），且会随写入时的语言持久化在材料缓存里，
+        // 因此除中文字面量外还要匹配资源值，否则非中文语言下配方全部失配、合成静默失效。
+        if (typeDescription is "角色与武器培养素材"
+            || string.Equals(typeDescription, SH.ModelMetadataMaterialCharacterAndWeaponEnhancementMaterial, StringComparison.Ordinal))
+        {
+            return MaterialSynthesisCategory.CharacterAndWeaponEnhancement;
+        }
+
         return typeDescription switch
         {
             "角色突破素材" => MaterialSynthesisCategory.ElementalCrystal,
             "角色天赋素材" => MaterialSynthesisCategory.CharacterTalent,
             "武器突破素材" => MaterialSynthesisCategory.WeaponAscension,
-            "角色与武器培养素材" => MaterialSynthesisCategory.CharacterAndWeaponEnhancement,
             _ => null,
         };
     }

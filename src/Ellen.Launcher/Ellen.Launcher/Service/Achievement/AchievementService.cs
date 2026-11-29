@@ -34,7 +34,17 @@ public sealed partial class AchievementService : IAchievementService
     {
         using (await archives.LockAsync().ConfigureAwait(false))
         {
-            return archives.Value ??= achievementRepository.GetAchievementArchiveCollection().ToAdvancedDbCollectionView(serviceProvider);
+            IAdvancedDbCollectionView<AchievementArchive> collection = archives.Value ??= achievementRepository.GetAchievementArchiveCollection().ToAdvancedDbCollectionView(serviceProvider);
+
+            // 导入/导出等路径不经过成就页 VM 的初始化，集合刚创建时 CurrentItem 为空，
+            // 会误报「请先创建一个成就存档」——这里直接恢复选中项或首个存档。
+            await taskContext.SwitchToMainThreadAsync();
+            if (collection.CurrentItem is null)
+            {
+                collection.MoveCurrentTo(collection.Source.SelectedOrFirstOrDefault());
+            }
+
+            return collection;
         }
     }
 

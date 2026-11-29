@@ -5,6 +5,7 @@ using Ellen.Launcher.Model.Entity;
 using Ellen.Launcher.ViewModel.Achievement;
 using System.Collections.Immutable;
 using EntityAchievement = Ellen.Launcher.Model.Entity.Achievement;
+using MetadataAchievement = Ellen.Launcher.Model.Metadata.Achievement.Achievement;
 
 namespace Ellen.Launcher.Service.Achievement;
 
@@ -34,11 +35,22 @@ public sealed partial class AchievementStatisticsService : IAchievementStatistic
             int totalCount = context.IdAchievementMap.Count;
             ImmutableArray<EntityAchievement> achievements = achievementRepository.GetLatestFinishedAchievementImmutableArrayByArchiveId(archive.InnerId, AchievementCardTakeCount);
 
+            // 元数据可能落后于游戏版本（新成就 id 未收录，如 86117），直接索引会崩；
+            // 统计卡片只是展示用，缺元数据的成就跳过即可。
+            List<AchievementView> cardViews = [];
+            foreach (EntityAchievement entity in achievements)
+            {
+                if (context.IdAchievementMap.TryGetValue(entity.Id, out MetadataAchievement? metadata))
+                {
+                    cardViews.Add(AchievementView.Create(entity, metadata));
+                }
+            }
+
             results.Add(new()
             {
                 DisplayName = archive.Name,
                 FinishDescription = AchievementStatistics.Format(finishedCount, totalCount, out _),
-                Achievements = achievements.SelectAsArray(static (entity, context) => AchievementView.Create(entity, context.IdAchievementMap[entity.Id]), context),
+                Achievements = [.. cardViews],
             });
         }
 

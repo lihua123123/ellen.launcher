@@ -28,4 +28,16 @@ public enum CultivateType
     /// </summary>
     [LocalizationKey(nameof(SH.ModelEntityPrimitiveCultivateTypeCustomWeaponMaterial))]
     CustomWeaponMaterial,
+
+    /// <summary>
+    /// 绝区零代理人养成条目：材料来自云端养成计算器。
+    /// </summary>
+    [LocalizationKey(nameof(SH.ModelEntityPrimitiveCultivateTypeZZZAvatar))]
+    ZZZAvatar,
+
+    /// <summary>
+    /// 绝区零音擎养成条目：材料来自云端养成计算器的 weapon_info 消耗，与代理人条目分开成卡。
+    /// </summary>
+    [LocalizationKey(nameof(SH.ModelEntityPrimitiveCultivateTypeZZZWeapon))]
+    ZZZWeapon,
 }

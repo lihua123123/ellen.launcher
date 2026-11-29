@@ -7,6 +7,8 @@ namespace Ellen.Launcher.ViewModel.RoleCombat;
 
 /// <summary>
 /// 「月谕圣牌」页中的一张牌。
+/// 未解锁的牌以灰底占位图标 + 半透明展示（不做额外文字标注）；
+/// 持有多张时由模板在右上角以数量角标标出。
 /// </summary>
 public sealed class TarotCardView
 {
@@ -23,12 +25,9 @@ public sealed class TarotCardView
 
     public required Uri Icon { get; init; }
 
-    /// <summary>
-    /// 已解锁且只有一张时留空，此时界面上的那一行会自然塌陷。
-    /// </summary>
-    public required string StatusText { get; init; }
-
     public double CardOpacity { get => IsUnlock ? 1D : 0.4D; }
+
+    public bool ShowCountBadge { get => IsUnlock && UnlockNumber > 1; }
 
     public static TarotCardView Create(TarotCard card)
     {
@@ -38,9 +37,6 @@ public sealed class TarotCardView
             IsUnlock = card.IsUnlock,
             UnlockNumber = card.UnlockNumber,
             Icon = card.Icon.IsAbsoluteUri ? card.Icon : LockedIcon,
-            StatusText = card.IsUnlock
-                ? (card.UnlockNumber > 1 ? $"×{card.UnlockNumber}" : string.Empty)
-                : SH.ViewTarotCardLocked,
         };
     }
 }

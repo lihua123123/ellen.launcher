@@ -1,4 +1,4 @@
-﻿Name,CN,OS
+﻿﻿Name,CN,OS
 Extra:{ "Namespace": "Ellen.Launcher.Web.Endpoint.Hoyolab" }
 "string AccountCreateActionTicket()",https://passport-api.mihoyo.com/account/ma-cn-verifier/app/createActionTicketByToken,
 "string AccountCreateAuthTicketByGameBiz()",https://passport-api.mihoyo.com/account/ma-cn-verifier/app/createAuthTicketByGameBiz,https://sg-public-api.hoyoverse.com/account/ma-verifier/api/createAuthTicketBySToken,
@@ -106,3 +106,5 @@ Extra:{ "Namespace": "Ellen.Launcher.Web.Endpoint.Hoyolab" }
 "string WebApiOsAccountLoginByCookie()",,https://webapi-os.account.hoyoverse.com/Api/login_by_cookie
 "string WebLoginByPassword()",,https://api-account-os.hoyoverse.com/account/auth/api/webLoginByPassword
 "string WebStaticReferer()",https://webstatic.mihoyo.com,https://webstatic-sea.mihoyo.com
+"string ZZZCalculateAvatarBasicList(string gameUid, string region)",https://act-api-takumi.mihoyo.com/event/nap_cultivate_tool/avatar_basic_list?uid={gameUid}&region={region},
+"string ZZZCalculateAvatarCalc(string gameUid, string region)",https://act-api-takumi.mihoyo.com/event/nap_cultivate_tool/avatar_calc?uid={gameUid}&region={region},

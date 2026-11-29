@@ -8,6 +8,8 @@ using Ellen.Launcher.Service.Metadata.ContextAbstraction;
 using Ellen.Launcher.Web.Enka;
 using Ellen.Launcher.Web.Enka.Model;
 using Ellen.Launcher.Web.Hoyolab.Takumi.Binding;
+using Microsoft.Extensions.Logging;
+using ProfilePicture = Ellen.Launcher.Model.Metadata.Avatar.ProfilePicture;
 
 namespace Ellen.Launcher.Service.User;
 
@@ -18,6 +20,7 @@ public sealed partial class ProfilePictureService : IProfilePictureService
     private readonly IMetadataService metadataService;
     private readonly IServiceProvider serviceProvider;
     private readonly ITaskContext taskContext;
+    private readonly ILogger<ProfilePictureService> logger;
 
     private readonly Lock syncRoot = new();
 
@@ -28,22 +31,30 @@ public sealed partial class ProfilePictureService : IProfilePictureService
     {
         foreach (UserGameRole userGameRole in user.UserGameRoles)
         {
-            UidProfilePicture? profilePicture;
-            lock (syncRoot)
+            try
             {
-                profilePicture = uidProfilePictureRepository.SingleUidProfilePictureOrDefaultByUid(userGameRole.GameUid);
-            }
-
-            if (profilePicture is not null)
-            {
-                if (await TryAttachProfilePictureToUserGameRoleAsync(userGameRole, profilePicture, token).ConfigureAwait(false))
+                UidProfilePicture? profilePicture;
+                lock (syncRoot)
                 {
-                    continue;
+                    profilePicture = uidProfilePictureRepository.SingleUidProfilePictureOrDefaultByUid(userGameRole.GameUid);
                 }
-            }
 
-            // Force update
-            await RefreshUserGameRoleAsync(userGameRole, token).ConfigureAwait(false);
+                if (profilePicture is not null)
+                {
+                    if (await TryAttachProfilePictureToUserGameRoleAsync(userGameRole, profilePicture, token).ConfigureAwait(false))
+                    {
+                        continue;
+                    }
+                }
+
+                // Force update
+                await RefreshUserGameRoleAsync(userGameRole, token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // 头像只是装饰性信息，任何失败都不能打断用户初始化/登录链路
+                logger.LogWarning(ex, "初始化账号头像失败，已跳过：{Uid}", userGameRole.GameUid);
+            }
         }
     }
 
@@ -92,30 +103,43 @@ public sealed partial class ProfilePictureService : IProfilePictureService
         await taskContext.SwitchToMainThreadAsync();
 
         // Most common to most rare
+        // 元数据可能不完整或滞后（新头像框 / 首次启动未下载完）：找不到时回退强制刷新，不能 Single 直接抛
         if (cache.ProfilePictureId is not 0U)
         {
-            userGameRole.ProfilePictureIcon = context.ProfilePictures
-                .Single(p => p.Id == cache.ProfilePictureId)
-                .Icon;
+            ProfilePicture? profilePicture = context.ProfilePictures
+                .SingleOrDefault(p => p.Id == cache.ProfilePictureId);
+            if (profilePicture is null)
+            {
+                return false;
+            }
 
+            userGameRole.ProfilePictureIcon = profilePicture.Icon;
             return true;
         }
 
         if (cache.AvatarId is not 0U)
         {
-            userGameRole.ProfilePictureIcon = context.ProfilePictures
-                .Single(p => p.UnlockType is ProfilePictureUnlockBy.Avatar && p.UnlockParameter == cache.AvatarId)
-                .Icon;
+            ProfilePicture? profilePicture = context.ProfilePictures
+                .SingleOrDefault(p => p.UnlockType is ProfilePictureUnlockBy.Avatar && p.UnlockParameter == cache.AvatarId);
+            if (profilePicture is null)
+            {
+                return false;
+            }
 
+            userGameRole.ProfilePictureIcon = profilePicture.Icon;
             return true;
         }
 
         if (cache.CostumeId is not 0U)
         {
-            userGameRole.ProfilePictureIcon = context.ProfilePictures
-                .Single(p => p.UnlockType is ProfilePictureUnlockBy.Costume && p.UnlockParameter == cache.CostumeId)
-                .Icon;
+            ProfilePicture? profilePicture = context.ProfilePictures
+                .SingleOrDefault(p => p.UnlockType is ProfilePictureUnlockBy.Costume && p.UnlockParameter == cache.CostumeId);
+            if (profilePicture is null)
+            {
+                return false;
+            }
 
+            userGameRole.ProfilePictureIcon = profilePicture.Icon;
             return true;
         }
 

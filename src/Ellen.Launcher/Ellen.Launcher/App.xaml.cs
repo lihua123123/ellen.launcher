@@ -69,6 +69,8 @@ public sealed partial class App : Application
     public new void Exit()
     {
         XamlApplicationLifetime.Exiting = true;
+        // 退出取证：排查「应用自动退出」——记录调用栈到 startup-error.log
+        Bootstrap.WriteStartupErrorLog(new Exception("App.Exit"), $"App.Exit{Environment.NewLine}{Environment.StackTrace}");
         SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateInfo("Application exiting", "Ellen"));
         // #114
         //SpinWait.SpinUntil(static () => XamlApplicationLifetime.ActivationAndInitializationCompleted);
@@ -105,6 +107,8 @@ public sealed partial class App : Application
                     // base.Exit() may not fully terminate the process in unpackaged mode,
                     // so force exit to guarantee the new instance terminates completely.
                     SentrySdk.Flush();
+                    // 退出取证：第二实例重定向后自杀（正常行为，仅用于区分退出来源）
+                    Bootstrap.WriteStartupErrorLog(new Exception("RedirectExit"), "OnLaunched: 重定向到已运行实例，本实例退出");
                     Environment.Exit(0);
                     return;
                 }
@@ -158,6 +162,8 @@ public sealed partial class App : Application
                         // base.Exit() may not fully terminate the process in unpackaged mode,
                         // so force exit to guarantee the new instance terminates completely.
                         SentrySdk.Flush();
+                        // 退出取证：第二实例重定向后自杀（正常行为，仅用于区分退出来源）
+                        Bootstrap.WriteStartupErrorLog(new Exception("RedirectExit"), "OnLaunched: 重定向到已运行实例，本实例退出");
                         Environment.Exit(0);
                         return;
                     }

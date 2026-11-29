@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Ellen.Launcher.Core;
 using Ellen.Launcher.Factory.ContentDialog;
 using Ellen.Launcher.Factory.Process;
+using Ellen.Launcher.Service.Notification;
 
 namespace Ellen.Launcher.Service.Game.Island;
 
@@ -19,6 +20,7 @@ public sealed partial class EmbeddedYaeGate : IEmbeddedYaeGate
     private readonly LaunchOptions launchOptions;
     private readonly IContentDialogFactory contentDialogFactory;
     private readonly ITaskContext taskContext;
+    private readonly IMessenger messenger;
 
     [GeneratedConstructor]
     public partial EmbeddedYaeGate(IServiceProvider serviceProvider);
@@ -39,6 +41,7 @@ public sealed partial class EmbeddedYaeGate : IEmbeddedYaeGate
 
         if (result is not ContentDialogResult.Primary)
         {
+            messenger.Send(InfoBarMessage.Warning(SH.ViewModelEmbeddedYaeRiskNotConfirmed));
             return false;
         }
 
@@ -64,11 +67,16 @@ public sealed partial class EmbeddedYaeGate : IEmbeddedYaeGate
 
         if (result is not ContentDialogResult.Primary)
         {
+            messenger.Send(InfoBarMessage.Warning(SH.ViewModelYaeProcessNotElevatedCancelled));
             return false;
         }
 
-        // 提权成功后当前实例会退出
-        ProcessFactory.TryRestartElevated();
+        // 提权成功后当前实例会退出；用户在 UAC 中取消或发起失败时返回 false
+        if (!ProcessFactory.TryRestartElevated())
+        {
+            messenger.Send(InfoBarMessage.Warning(SH.ViewModelYaeProcessNotElevatedCancelled));
+        }
+
         return false;
     }
 }

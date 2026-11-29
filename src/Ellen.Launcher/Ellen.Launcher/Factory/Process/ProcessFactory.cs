@@ -14,6 +14,7 @@ public sealed class ProcessFactory
 {
     public static void KillCurrent()
     {
+        Bootstrap.WriteStartupErrorLog(new Exception("KillCurrent"), $"KillCurrent{Environment.NewLine}{Environment.StackTrace}");
         global::System.Diagnostics.Process.GetCurrentProcess().Kill();
     }
 
@@ -223,6 +224,7 @@ public sealed class ProcessFactory
             ArgumentNullException.ThrowIfNull(currentProcessPath);
 
             StartUsingShellExecuteRunAs(currentProcessPath, $"{Bootstrap.ElevatedRestartArgument} {Environment.ProcessId}");
+            Bootstrap.WriteStartupErrorLog(new Exception("ElevatedRestartExit"), "TryRestartElevated: 提权重启发起成功，当前实例退出");
             Environment.Exit(0);
             return true;
         }

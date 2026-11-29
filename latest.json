@@ -1,9 +1,9 @@
 {
-  "version": "7.2.0.8",
-  "publishedAt": "2026-11-25T17:06:58+08:00",
-  "pageUrl": "https://github.com/lihua123123/ellen.launcher/releases/tag/v7.2.0.8",
-  "downloadUrl": "https://github.com/lihua123123/ellen.launcher/releases/download/v7.2.0.8/Ellen.Launcher-7.2.0.8-Setup.exe",
-  "sha256": "D375514DF768B621FF83D5904C3110A62270220AB206C293AA9BB96F71041183",
-  "size": 248655138,
-  "notes": "修复「从养成计算器同步」的库存数量：改用 available_material 反解真实持有量（原先把 num-lack_num 当成库存，175 会显示成 341），并按 3:1 合成链补算服务端不返回的稀缺材料，三阶嵌合材料实测还原为 38/175/687；旅行者按 element_attr_id 回填元素形态并省略 skill_list，恢复单次全量请求；库存同步改为逐材料 upsert，不再清空响应外的本地库存。养成计划页性能：数据库查询 61 次降到 3 次、材料统计列表换真虚拟化布局、页面启用导航缓存、条目卡固定高度、只构建当前可见标签页、勾选完成状态不再把列表拉回顶部。"
+  "version": "7.2.0.9",
+  "publishedAt": "2026-11-29T23:25:00+08:00",
+  "pageUrl": "https://github.com/lihua123123/ellen.launcher/releases/tag/v7.2.0.9",
+  "downloadUrl": "https://github.com/lihua123123/ellen.launcher/releases/download/v7.2.0.9/Ellen.Launcher-7.2.0.9-Setup.exe",
+  "sha256": "48D38BA865EC14B6F2B0F1166ADF332A3030A0857897A872A5FF94C807FFEFA9",
+  "size": 143754978,
+  "notes": "养成计划新增绝区零：与原神并行切换，支持添加代理人（官方养成计算器，默认 1→60，等级/六技能目标可自定义）、音擎独立卡片、材料统计、背包同步（音擎材料库存快照覆盖），材料与代理人元数据本地缓存留存（重启不再出现 ??? 也不用重拉）；新增电量预估（按官方掉落期望换算所需电量/等价电池/恢复天数）；自动合成打通绝区零 3合1/1分3（芯片/认证章/组件，含背包富余低档材料向上合成）且原神同步修复规划器原料池。修复：登录即崩溃（游戏内头像 id 元数据缺失时不再打断用户创建，补齐纯善的残影/瓦列里/米提亚三条元数据）；主页自动检测的游戏路径未同步到设置导致成就、内嵌通联受阻；成就「请先创建一个成就存档」误报；成就统计对游戏新版本成就 id 崩溃（如 86117）；内嵌 Yae 导入全部静默失败路径补上明确提示（UAC 取消、游戏路径缺失、扫描为空等）。离线 wiki 冗余资源瘦身，安装包 248MB → 143MB。"
 }

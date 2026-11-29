@@ -1,4 +1,4 @@
-﻿// Copyright (c) DGP Studio. All rights reserved.
+﻿﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -7,8 +7,10 @@ using Ellen.Launcher.Core.Database;
 using Ellen.Launcher.Core.ExceptionService;
 using Ellen.Launcher.Core.Logging;
 using Ellen.Launcher.Factory.ContentDialog;
+using Ellen.Launcher.Model;
 using Ellen.Launcher.Model.Entity;
 using Ellen.Launcher.Model.Entity.Primitive;
+using Ellen.Launcher.Model.Intrinsic;
 using Ellen.Launcher.Model.Primitive;
 using Ellen.Launcher.Service.AvatarInfo;
 using Ellen.Launcher.Service.Backpack;
@@ -27,9 +29,13 @@ using Ellen.Launcher.UI.Xaml.Control.AutoSuggestBox;
 using Ellen.Launcher.UI.Xaml.Data;
 using Ellen.Launcher.UI.Xaml.View.Dialog;
 using Ellen.Launcher.ViewModel.Game;
+using Ellen.Launcher.Web.Hoyolab.Takumi.Binding;
+using Ellen.Launcher.Web.Hoyolab.Takumi.GameRecord.ZZZ;
+using Ellen.Launcher.Web.Response;
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
+using System.Text.Json;
 using AvatarPromotionDelta = Ellen.Launcher.Web.Hoyolab.Takumi.Event.Calculate.AvatarPromotionDelta;
 using CalculateBatchConsumption = Ellen.Launcher.Web.Hoyolab.Takumi.Event.Calculate.BatchConsumption;
 using CalculateItem = Ellen.Launcher.Web.Hoyolab.Takumi.Event.Calculate.Item;
@@ -41,7 +47,7 @@ namespace Ellen.Launcher.ViewModel.Cultivation;
 [SuppressMessage("", "CA1001")]
 [BindableCustomPropertyProvider]
 [Service(ServiceLifetime.Scoped)]
-public sealed partial class CultivationViewModel : Abstraction.ViewModel
+public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecipient<CultivationEntriesChangedMessage>
 {
     private readonly ExclusiveTokenProvider exclusiveTokenProvider = new();
 
@@ -55,16 +61,21 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     private readonly IContentDialogFactory contentDialogFactory;
     private readonly IEmbeddedYaeGate embeddedYaeGate;
     private readonly ICultivationService cultivationService;
+    private readonly IZZZBatteryStatisticsService zzzBatteryStatisticsService;
+    private readonly IZZZCultivationMetadataService zzzCultivationMetadataService;
     private readonly INavigationService navigationService;
     private readonly IInventoryService inventoryService;
     private readonly IServiceProvider serviceProvider;
     private readonly IMetadataService metadataService;
     private readonly ITaskContext taskContext;
+    private readonly IUserFingerprintService userFingerprintService;
     private readonly IUserService userService;
     private readonly IYaeService yaeService;
     private readonly IMessenger messenger;
 
     private CultivationMetadataContext? metadataContext;
+
+    private bool suppressCurrentProjectChangedHandling;
 
     [GeneratedConstructor]
     public partial CultivationViewModel(IServiceProvider serviceProvider);
@@ -79,6 +90,27 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
             AdvancedCollectionViewCurrentChanged.Attach(field, OnCurrentProjectChanged);
         }
     }
+
+    /// <summary>
+    /// 可切换的游戏（原神 / 绝区零）
+    /// </summary>
+    public ImmutableArray<NameValue<GachaGameType>> Games { get; } =
+    [
+        new(SH.ViewPageGachaLogGameGenshin, GachaGameType.Genshin),
+        new(SH.ViewPageGachaLogGameZZZ, GachaGameType.ZZZ),
+    ];
+
+    /// <summary>
+    /// 当前选中的游戏
+    /// </summary>
+    [ObservableProperty]
+    public partial NameValue<GachaGameType> SelectedGame { get; set; } = new(SH.ViewPageGachaLogGameGenshin, GachaGameType.Genshin);
+
+    /// <summary>
+    /// 是否处于绝区零模式
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsZZZMode { get; set; }
 
     [ObservableProperty]
     public partial ImmutableArray<InventoryItemView> InventoryItems { get; set; } = [];
@@ -100,6 +132,10 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
 
     [ObservableProperty]
     public partial ResinStatistics? ResinStatistics { get; set; }
+
+    /// <summary>绝区零电量预估（ZZZ 模式下计算；原神模式下为 null）。</summary>
+    [ObservableProperty]
+    public partial BatteryStatistics? BatteryStatistics { get; set; }
 
     [ObservableProperty]
     public partial SearchData? SearchData { get; set; }
@@ -184,7 +220,7 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
 
         using (await EnterCriticalSectionAsync().ConfigureAwait(false))
         {
-            IAdvancedDbCollectionView<CultivateProject> projects = await cultivationService.GetProjectCollectionAsync().ConfigureAwait(false);
+            IAdvancedDbCollectionView<CultivateProject> projects = await cultivationService.GetProjectCollectionAsync(SelectedGame.Value).ConfigureAwait(false);
             await taskContext.SwitchToMainThreadAsync();
             Projects = projects;
             Projects.MoveCurrentTo(Projects.Source.SelectedOrFirstOrDefault());
@@ -223,7 +259,83 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
 
     private void OnCurrentProjectChanged(object? sender, object? e)
     {
+        if (suppressCurrentProjectChangedHandling)
+        {
+            return;
+        }
+
         UpdateEntryCollectionAsync(Projects?.CurrentItem).SafeForget();
+    }
+
+    public void Receive(CultivationEntriesChangedMessage message)
+    {
+        OnCultivationEntriesChangedAsync(message).SafeForget();
+    }
+
+    /// <summary>
+    /// 「我的角色」/维基保存条目后服务层广播的刷新入口：养成页是缓存页（返回时跳过 Load），
+    /// 不订阅这条消息的话，页面在后台新增条目后仍持有旧条目集合。
+    /// </summary>
+    private async ValueTask OnCultivationEntriesChangedAsync(CultivationEntriesChangedMessage message)
+    {
+        await taskContext.SwitchToMainThreadAsync();
+
+        // 页面未初始化 / 没有选中项目 / 变化不属于当前项目时直接忽略。
+        if (!IsInitialized || Projects?.CurrentItem is not { } project || project.InnerId != message.ProjectId)
+        {
+            return;
+        }
+
+        statisticsDirty = true;
+        inventoryDirty = true;
+        await UpdateEntryCollectionAsync(project).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// 切换游戏：换用对应游戏的项目集合，并复位当前项目
+    /// </summary>
+    partial void OnSelectedGameChanged(NameValue<GachaGameType> value)
+    {
+        IsZZZMode = value.Value is GachaGameType.ZZZ;
+        SwitchGameAsync(value.Value).SafeForget();
+    }
+
+    private async ValueTask SwitchGameAsync(GachaGameType game)
+    {
+        try
+        {
+            using (await EnterCriticalSectionAsync().ConfigureAwait(false))
+            {
+                suppressCurrentProjectChangedHandling = true;
+
+                IAdvancedDbCollectionView<CultivateProject> projects = await cultivationService.GetProjectCollectionAsync(game).ConfigureAwait(false);
+                await taskContext.SwitchToMainThreadAsync();
+
+                Projects = projects;
+                Projects.MoveCurrentTo(Projects.Source.SelectedOrFirstOrDefault());
+                statisticsDirty = true;
+                inventoryDirty = true;
+            }
+        }
+        finally
+        {
+            suppressCurrentProjectChangedHandling = false;
+        }
+
+        if (Projects?.CurrentItem is not null)
+        {
+            await UpdateEntryCollectionAsync(Projects.CurrentItem).ConfigureAwait(false);
+        }
+        else
+        {
+            await taskContext.SwitchToMainThreadAsync();
+            CultivateEntries = null;
+            StatisticsItems = null;
+            ResinStatistics = null;
+            BatteryStatistics = null;
+            InventoryItems = [];
+            await PublishVisibleTabAsync().ConfigureAwait(false);
+        }
     }
 
     [Command("AddProjectCommand")]
@@ -238,6 +350,8 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
         {
             return;
         }
+
+        project.Game = SelectedGame.Value;
 
         InfoBarMessage message = await cultivationService.TryAddProjectAsync(project).ConfigureAwait(false) switch
         {
@@ -303,6 +417,18 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
         }).ConfigureAwait(false);
     }
 
+    /// <summary>绝区零自定义材料计划：占位弹窗，设置内容后续补充。</summary>
+    [Command("AddZZZCustomMaterialCommand")]
+    private async Task AddZZZCustomMaterialAsync()
+    {
+        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Add ZZZ custom material plan", "CultivationViewModel.Command"));
+
+        ZZZCustomMaterialPlanDialog dialog = await contentDialogFactory
+            .CreateInstanceAsync<ZZZCustomMaterialPlanDialog>(serviceProvider)
+            .ConfigureAwait(false);
+        await dialog.ShowPlaceholderAsync().ConfigureAwait(false);
+    }
+
     [Command("RemoveProjectCommand")]
     private async Task RemoveProjectAsync(CultivateProject? project)
     {
@@ -329,6 +455,24 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
         Projects?.MoveCurrentToFirst();
     }
 
+    /// <summary>
+    /// 按当前项目所属游戏取养成元数据上下文：绝区零项目走云端计算器上下文，
+    /// 其余（原神）走本地元数据。返回 null 时各调用方按原逻辑清空或跳过。
+    /// </summary>
+    private async ValueTask<ICultivationMetadataContext?> GetCurrentMetadataContextAsync()
+    {
+        if (Projects?.CurrentItem is not { } project)
+        {
+            return null;
+        }
+
+        return project.Game switch
+        {
+            GachaGameType.ZZZ => await zzzCultivationMetadataService.GetContextAsync().ConfigureAwait(false),
+            _ => metadataContext,
+        };
+    }
+
     private async ValueTask UpdateEntryCollectionAsync(CultivateProject? project)
     {
         if (project is null)
@@ -341,9 +485,11 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
 
         try
         {
-            CultivationMetadataContext context = await metadataService
-                .GetContextAsync<CultivationMetadataContext>()
-                .ConfigureAwait(false);
+            ICultivationMetadataContext? context = await GetCurrentMetadataContextAsync();
+            if (context is null)
+            {
+                return;
+            }
 
             ObservableCollection<CultivateEntryView> entries = await cultivationService
                 .GetCultivateEntryCollectionAsync(project, context)
@@ -411,7 +557,7 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     {
         SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh inventory", "CultivationViewModel.Command", [("source", "Embedded Yae")]));
 
-        if (Projects?.CurrentItem is null || metadataContext is null)
+        if (Projects?.CurrentItem is not { } project || project.Game is GachaGameType.ZZZ || metadataContext is null)
         {
             return;
         }
@@ -434,7 +580,7 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
                 return;
             }
 
-            RefreshOptions options = RefreshOptions.CreateForEmbeddedYae(Projects.CurrentItem, yaeService, viewModel);
+            RefreshOptions options = RefreshOptions.CreateForEmbeddedYae(project, yaeService, viewModel);
             await inventoryService.RefreshInventoryAsync(options).ConfigureAwait(false);
 
             await UpdateInventoryItemsAsync().ConfigureAwait(false);
@@ -447,7 +593,34 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     {
         SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh inventory", "CultivationViewModel.Command", [("source", "Web Calculator")]));
 
-        if (Projects?.CurrentItem is null || metadataContext is null)
+        if (Projects?.CurrentItem is not { } project)
+        {
+            return;
+        }
+
+        if (project.Game is GachaGameType.ZZZ)
+        {
+            using (await EnterCriticalSectionAsync().ConfigureAwait(false))
+            {
+                ContentDialog dialog = await contentDialogFactory
+                    .CreateForIndeterminateProgressAsync(SH.ViewModelCultivationZZZInventorySyncProgress)
+                    .ConfigureAwait(false);
+
+                using (await contentDialogFactory.BlockAsync(dialog).ConfigureAwait(false))
+                {
+                    await zzzCultivationMetadataService.SyncInventoryAsync(project).ConfigureAwait(false);
+
+                    await UpdateInventoryItemsAsync().ConfigureAwait(false);
+                    await UpdateStatisticsItemsAsync().ConfigureAwait(false);
+                }
+            }
+
+            await taskContext.SwitchToMainThreadAsync();
+            messenger.Send(InfoBarMessage.Success(SH.ViewModelCultivationZZZSyncInventoryCompleted));
+            return;
+        }
+
+        if (metadataContext is null)
         {
             return;
         }
@@ -460,7 +633,7 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
 
             using (await contentDialogFactory.BlockAsync(dialog).ConfigureAwait(false))
             {
-                await inventoryService.RefreshInventoryAsync(RefreshOptions.CreateForWebCalculator(Projects.CurrentItem, metadataContext)).ConfigureAwait(false);
+                await inventoryService.RefreshInventoryAsync(RefreshOptions.CreateForWebCalculator(project, metadataContext)).ConfigureAwait(false);
 
                 await UpdateInventoryItemsAsync().ConfigureAwait(false);
                 await UpdateStatisticsItemsAsync().ConfigureAwait(false);
@@ -473,7 +646,7 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     {
         SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh inventory", "CultivationViewModel.Command", [("source", "Backpack Archive")]));
 
-        if (Projects?.CurrentItem is null || metadataContext is null)
+        if (Projects?.CurrentItem is not { } project || project.Game is GachaGameType.ZZZ || metadataContext is null)
         {
             return;
         }
@@ -495,7 +668,7 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
             using (await contentDialogFactory.BlockAsync(waitDialog).ConfigureAwait(false))
             {
                 ImmutableArray<BackpackItem> backpackItems = backpackService.GetBackpackItemImmutableArrayByArchiveId(archive.InnerId);
-                inventoryService.SaveInventoryItemsFromBackpackArchive(Projects.CurrentItem, backpackItems, metadataContext);
+                inventoryService.SaveInventoryItemsFromBackpackArchive(project, backpackItems, metadataContext);
 
                 await UpdateInventoryItemsAsync().ConfigureAwait(false);
                 await UpdateStatisticsItemsAsync().ConfigureAwait(false);
@@ -508,7 +681,18 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     {
         SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Sync avatar info", "CultivationViewModel.Command", [("source", "Hoyolab game record")]));
 
-        if (Projects?.CurrentItem is not { } project || metadataContext is not { } context || CultivateEntries is null)
+        if (Projects?.CurrentItem is not { } project || CultivateEntries is null)
+        {
+            return;
+        }
+
+        if (project.Game is GachaGameType.ZZZ)
+        {
+            await SyncZzzAvatarInfoAsync(project).ConfigureAwait(false);
+            return;
+        }
+
+        if (metadataContext is not { } context)
         {
             return;
         }
@@ -651,6 +835,235 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
         }
     }
 
+    /// <summary>
+    /// 绝区零模式「同步角色信息」：拉取米游社绝区零战绩，把当前等级与六类技能等级
+    /// 写回当前项目全部 ZZZ 条目的 From 值（To 不动，材料维持建条目快照）。
+    /// </summary>
+    private async ValueTask SyncZzzAvatarInfoAsync(CultivateProject project)
+    {
+        if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
+        {
+            messenger.Send(InfoBarMessage.Warning(SH.MustSelectUserAndUid));
+            return;
+        }
+
+        using (await EnterCriticalSectionAsync().ConfigureAwait(false))
+        {
+            ContentDialog progressDialog = await contentDialogFactory
+                .CreateForIndeterminateProgressAsync(SH.ViewModelCultivationSyncAvatarInfoProgress)
+                .ConfigureAwait(false);
+
+            int updated = 0;
+            int skipped = 0;
+
+            using (await contentDialogFactory.BlockAsync(progressDialog).ConfigureAwait(false))
+            {
+                ImmutableArray<CultivateEntryView> entries = [.. CultivateEntries!.Source];
+
+                await taskContext.SwitchToBackgroundAsync();
+
+                // 米游社要求 x-rpc-device_fp 必须是「已注册」的设备指纹：实测缺失或未注册的随机值
+                // 一律返回 10041。指纹为空时先补打一次；仍被 10041 拒绝时强制重打并重试一次
+                // （只重试基础列表这一条，重试成功后批量详情自然带上新指纹）。
+                Ellen.Launcher.ViewModel.User.User? bindingUser = await userService.GetCurrentUserAsync().ConfigureAwait(false);
+
+                if (!userAndUid.User.IsOversea
+                    && bindingUser is not null
+                    && string.IsNullOrEmpty(userAndUid.User.Fingerprint))
+                {
+                    await userFingerprintService.TryInitializeAsync(bindingUser, CancellationToken.None).ConfigureAwait(false);
+                }
+
+                if (await GetFirstZZZGameRoleAsync(userAndUid.User).ConfigureAwait(false) is not { } role)
+                {
+                    messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationZZZNoGameRoleWarning));
+                    return;
+                }
+
+                using (IServiceScope scope = serviceProvider.CreateScope())
+                {
+                    IZZZGameRecordClient gameRecordClient = scope.ServiceProvider.GetRequiredService<IZZZGameRecordClient>();
+
+                    Response<ZZZAvatarListWrapper<ZZZAvatarBasic>> basicResponse = await gameRecordClient
+                        .GetZZZAgentsAsync(userAndUid.User, role.GameUid, role.Region, CancellationToken.None)
+                        .ConfigureAwait(false);
+
+                    if (basicResponse.ReturnCode is 10041 && !userAndUid.User.IsOversea && bindingUser is not null)
+                    {
+                        await userFingerprintService
+                            .TryInitializeAsync(bindingUser, CancellationToken.None, forceRefresh: true)
+                            .ConfigureAwait(false);
+
+                        basicResponse = await gameRecordClient
+                            .GetZZZAgentsAsync(userAndUid.User, role.GameUid, role.Region, CancellationToken.None)
+                            .ConfigureAwait(false);
+                    }
+
+                    if (!ResponseValidator.TryValidate(basicResponse, scope.ServiceProvider, out ZZZAvatarListWrapper<ZZZAvatarBasic>? basicWrapper))
+                    {
+                        messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationZZZNoGameRoleWarning));
+                        return;
+                    }
+
+                    Dictionary<uint, ZZZAvatarBasic> basicById = [];
+                    foreach (ZZZAvatarBasic basic in basicWrapper.List)
+                    {
+                        basicById[(uint)basic.Id] = basic;
+                    }
+
+                    // 游戏记录 avatar detail 的武器当前等级（weapon_id → level），供 ZZZWeapon 条目同步 WeaponLevelFrom。
+                    Dictionary<uint, uint> weaponLevelById = [];
+                    HashSet<uint> fetchedAvatarIds = [];
+
+                    // 循环体内含 await，不能用 ReadOnlySpan 遍历；只对条目涉及的代理人拉详情，防风控每次请求后等待。
+                    async ValueTask<ZZZFullAgent?> FetchAgentDetailAsync(uint avatarId, CancellationToken token)
+                    {
+                        Response<JsonElement> detailResponse = await gameRecordClient
+                            .GetZZZAgentInfoAsync(userAndUid.User, role.GameUid, role.Region, (int)avatarId, token)
+                            .ConfigureAwait(false);
+
+                        await Task.Delay(200, token).ConfigureAwait(false);
+
+                        if (detailResponse.ReturnCode is 0 && detailResponse.Data.ValueKind is JsonValueKind.Object)
+                        {
+                            try
+                            {
+                                return detailResponse.Data.Deserialize<ZZZAvatarListWrapper<ZZZFullAgent>>()?.List.FirstOrDefault();
+                            }
+                            catch
+                            {
+                                // 单条详情解析失败时仅跳过技能同步，等级行照常写回。
+                            }
+                        }
+
+                        return null;
+                    }
+
+                    foreach (CultivateEntryView entryView in entries)
+                    {
+                        if (entryView.Type is not Model.Entity.Primitive.CultivateType.ZZZAvatar
+                            || entryView.Entry.LevelInformation is not { } levelInfo
+                            || !basicById.TryGetValue(entryView.Id, out ZZZAvatarBasic? basic))
+                        {
+                            if (entryView.Type is not Model.Entity.Primitive.CultivateType.ZZZWeapon)
+                            {
+                                ++skipped;
+                            }
+
+                            continue;
+                        }
+
+                        fetchedAvatarIds.Add(entryView.Id);
+                        ZZZFullAgent? fullAgent = await FetchAgentDetailAsync(entryView.Id, CancellationToken.None).ConfigureAwait(false);
+
+                        if (fullAgent?.Weapon is { } weapon && weapon.Id > 0)
+                        {
+                            weaponLevelById.TryAdd((uint)weapon.Id, (uint)weapon.Level);
+                        }
+
+                        levelInfo.AvatarLevelFrom = (uint)basic.Level;
+
+                        if (fullAgent is not null)
+                        {
+                            // skill_type 映射：0→普攻、1→特殊技、2→闪避、3→连携技、5→核心技、6→支援技；找不到的技能跳过。
+                            foreach (ZZZSkill skill in fullAgent.Skills)
+                            {
+                                switch (skill.SkillType)
+                                {
+                                    case 0: levelInfo.ZzzSkillAttackFrom = (uint)skill.Level; break;
+                                    case 1: levelInfo.ZzzSkillSpecialFrom = (uint)skill.Level; break;
+                                    case 2: levelInfo.ZzzSkillDodgeFrom = (uint)skill.Level; break;
+                                    case 3: levelInfo.ZzzSkillChainFrom = (uint)skill.Level; break;
+                                    case 5: levelInfo.ZzzSkillCoreFrom = (uint)skill.Level; break;
+                                    case 6: levelInfo.ZzzSkillSupportFrom = (uint)skill.Level; break;
+                                }
+                            }
+                        }
+
+                        await cultivationService.SaveEntryLevelInformationAsync(levelInfo).ConfigureAwait(false);
+                        ++updated;
+                    }
+
+                    // 音擎条目（ZZZWeapon）：把 WeaponLevelFrom 更新为游戏记录的武器当前等级，目标等级（To）不动。
+                    // 代理人条目详情顺带收集了武器等级；持有者没有代理人条目时，对未拉过详情的代理人补拉，直到全部解析。
+                    List<CultivateEntryView> unresolvedWeaponEntries = [];
+                    foreach (CultivateEntryView entryView in entries)
+                    {
+                        if (entryView.Type is Model.Entity.Primitive.CultivateType.ZZZWeapon && entryView.Entry.LevelInformation is not null)
+                        {
+                            if (weaponLevelById.TryGetValue(entryView.Id, out uint weaponLevel))
+                            {
+                                entryView.Entry.LevelInformation!.WeaponLevelFrom = weaponLevel;
+                                await cultivationService.SaveEntryLevelInformationAsync(entryView.Entry.LevelInformation!).ConfigureAwait(false);
+                                ++updated;
+                            }
+                            else
+                            {
+                                unresolvedWeaponEntries.Add(entryView);
+                            }
+                        }
+                    }
+
+                    foreach (uint avatarId in basicById.Keys)
+                    {
+                        if (unresolvedWeaponEntries.Count is 0 || fetchedAvatarIds.Contains(avatarId))
+                        {
+                            continue;
+                        }
+
+                        fetchedAvatarIds.Add(avatarId);
+                        ZZZFullAgent? agentDetail = await FetchAgentDetailAsync(avatarId, CancellationToken.None).ConfigureAwait(false);
+
+                        if (agentDetail?.Weapon is { } weapon && weapon.Id > 0)
+                        {
+                            weaponLevelById.TryAdd((uint)weapon.Id, (uint)weapon.Level);
+                        }
+
+                        for (int i = unresolvedWeaponEntries.Count - 1; i >= 0; i--)
+                        {
+                            if (weaponLevelById.TryGetValue(unresolvedWeaponEntries[i].Id, out uint weaponLevel))
+                            {
+                                unresolvedWeaponEntries[i].Entry.LevelInformation!.WeaponLevelFrom = weaponLevel;
+                                await cultivationService.SaveEntryLevelInformationAsync(unresolvedWeaponEntries[i].Entry.LevelInformation!).ConfigureAwait(false);
+                                unresolvedWeaponEntries.RemoveAt(i);
+                                ++updated;
+                            }
+                        }
+                    }
+
+                    skipped += unresolvedWeaponEntries.Count;
+                }
+
+                await UpdateEntryCollectionAsync(project).ConfigureAwait(false);
+            }
+
+            InfoBarMessage message = updated > 0
+                ? InfoBarMessage.Success(SH.FormatViewModelCultivationSyncAvatarInfoCompleted(updated, skipped))
+                : InfoBarMessage.Information(SH.ViewModelCultivationSyncAvatarInfoNoCharacter);
+
+            messenger.Send(message);
+        }
+    }
+
+    private async ValueTask<ZZZUserGameRole?> GetFirstZZZGameRoleAsync(Model.Entity.User user)
+    {
+        using (IServiceScope scope = serviceProvider.CreateScope())
+        {
+            BindingClient bindingClient = scope.ServiceProvider.GetRequiredService<BindingClient>();
+
+            Response<ListWrapper<ZZZUserGameRole>> resp = await bindingClient
+                .GetZZZUserGameRolesAsync(user, CancellationToken.None)
+                .ConfigureAwait(false);
+
+            if (!ResponseValidator.TryValidate(resp, scope.ServiceProvider, out ListWrapper<ZZZUserGameRole>? list))
+            {
+                return default;
+            }
+
+            return list.List.FirstOrDefault();
+        }
+    }
+
     private static bool IsSameLevelInformation(CultivateEntryLevelInformation current, LevelInformation updated)
     {
         return current.AvatarLevelFrom == updated.AvatarLevelFrom
@@ -747,11 +1160,13 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
         {
             StatisticsItems = null;
             ResinStatistics = null;
+            BatteryStatistics = null;
             statisticsDirty = false;
             return;
         }
 
-        if (metadataContext is null)
+        ICultivationMetadataContext? context = await GetCurrentMetadataContextAsync();
+        if (context is null)
         {
             return;
         }
@@ -760,16 +1175,27 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
 
         CancellationToken token = exclusiveTokenProvider.GetNewToken();
         StatisticsCultivateItemCollection statistics;
-        ResinStatistics resinStatistics;
+        ResinStatistics? resinStatistics;
+        BatteryStatistics? batteryStatistics;
         try
         {
-            statistics = await cultivationService.GetStatisticsCultivateItemCollectionAsync(project, metadataContext, token).ConfigureAwait(false);
+            statistics = await cultivationService.GetStatisticsCultivateItemCollectionAsync(project, context, token).ConfigureAwait(false);
             if (AutoSynthesisPreview)
             {
-                statistics.AutoSynthesize(metadataContext.ResultMaterialIdCombineMap);
+                statistics.AutoSynthesize(context.ResultMaterialIdCombineMap);
             }
 
-            resinStatistics = await cultivationService.GetResinStatisticsAsync(statistics, token).ConfigureAwait(false);
+            if (project.Game is GachaGameType.ZZZ)
+            {
+                // 绝区零没有树脂概念：计算电量预估，树脂保持为空。
+                resinStatistics = null;
+                batteryStatistics = await zzzBatteryStatisticsService.GetBatteryStatisticsAsync(statistics, context, token).ConfigureAwait(false);
+            }
+            else
+            {
+                batteryStatistics = null;
+                resinStatistics = await cultivationService.GetResinStatisticsAsync(statistics, token).ConfigureAwait(false);
+            }
         }
         catch (OperationCanceledException)
         {
@@ -795,6 +1221,7 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
 
         StatisticsItems = statistics.ToObservableCollection();
         ResinStatistics = resinStatistics;
+        BatteryStatistics = batteryStatistics;
         statisticsDirty = false;
     }
 
@@ -831,7 +1258,16 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
 
     private async ValueTask RefreshInventoryItemsCoreAsync()
     {
-        if (Projects?.CurrentItem is not { } project || metadataContext is not { } context)
+        if (Projects?.CurrentItem is not { } project)
+        {
+            await taskContext.SwitchToMainThreadAsync();
+            InventoryItems = [];
+            inventoryDirty = false;
+            return;
+        }
+
+        ICultivationMetadataContext? context = await GetCurrentMetadataContextAsync();
+        if (context is null)
         {
             await taskContext.SwitchToMainThreadAsync();
             InventoryItems = [];
@@ -858,6 +1294,47 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
 
         if (entryView?.Entry is not { } entry)
         {
+            return;
+        }
+
+        if (entry.Type is Model.Entity.Primitive.CultivateType.ZZZAvatar)
+        {
+            // 绝区零条目翻面编辑：本期只保存数值，不重算材料（材料维持建条目快照，不动 Items）。
+            if (entryView.ZzzSkillEdits is null || entry.LevelInformation is not { } zzzInfo)
+            {
+                return;
+            }
+
+            // NumberBox 输入非法时 Value 可能是 NaN，统一夹取到合法区间（NaN 归最低档）。
+            static uint ClampToUint(double value, uint min, uint max)
+            {
+                return (uint)Math.Clamp(double.IsFinite(value) ? value : min, min, max);
+            }
+
+            zzzInfo.AvatarLevelFrom = ClampToUint(entryView.ZzzLevelFrom, 1, 60);
+            zzzInfo.AvatarLevelTo = ClampToUint(entryView.ZzzLevelTo, 1, 60);
+
+            foreach (ZzzSkillEdit skillEdit in entryView.ZzzSkillEdits)
+            {
+                uint from = ClampToUint(skillEdit.From, 1, skillEdit.Max);
+                uint to = ClampToUint(skillEdit.To, 1, skillEdit.Max);
+                switch (skillEdit.Name)
+                {
+                    case CultivateEntryView.ZzzSkillNameAttack: zzzInfo.ZzzSkillAttackFrom = from; zzzInfo.ZzzSkillAttackTo = to; break;
+                    case CultivateEntryView.ZzzSkillNameDodge: zzzInfo.ZzzSkillDodgeFrom = from; zzzInfo.ZzzSkillDodgeTo = to; break;
+                    case CultivateEntryView.ZzzSkillNameSupport: zzzInfo.ZzzSkillSupportFrom = from; zzzInfo.ZzzSkillSupportTo = to; break;
+                    case CultivateEntryView.ZzzSkillNameSpecial: zzzInfo.ZzzSkillSpecialFrom = from; zzzInfo.ZzzSkillSpecialTo = to; break;
+                    case CultivateEntryView.ZzzSkillNameChain: zzzInfo.ZzzSkillChainFrom = from; zzzInfo.ZzzSkillChainTo = to; break;
+                    case CultivateEntryView.ZzzSkillNameCore: zzzInfo.ZzzSkillCoreFrom = from; zzzInfo.ZzzSkillCoreTo = to; break;
+                }
+            }
+
+            await cultivationService.SaveEntryLevelInformationAsync(zzzInfo).ConfigureAwait(false);
+
+            await taskContext.SwitchToMainThreadAsync();
+            messenger.Send(InfoBarMessage.Success(SH.ViewModelCultivationEntryModifySuccess));
+
+            await UpdateEntryCollectionAsync(Projects?.CurrentItem).ConfigureAwait(false);
             return;
         }
 
@@ -1006,16 +1483,20 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel
     }
 
     [Command("FilterCommand")]
-    private void ApplyFilter()
+    private async Task ApplyFilterAsync()
     {
         SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Filter", "CultivationViewModel.Command"));
 
-        if (CultivateEntries is null || metadataContext is null)
+        ICultivationMetadataContext? context = await GetCurrentMetadataContextAsync();
+        IAdvancedCollectionView<CultivateEntryView>? entries = CultivateEntries;
+        if (entries is null || context is null)
         {
             return;
         }
 
-        CultivateEntries.Filter = CultivateEntryViewFilter.Compile(SearchData, metadataContext);
-        CultivateEntries.Refresh();
+        await taskContext.SwitchToMainThreadAsync();
+
+        entries.Filter = CultivateEntryViewFilter.Compile(SearchData, context);
+        entries.Refresh();
     }
 }

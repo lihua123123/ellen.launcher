@@ -393,3 +393,11 @@ dotnet run --project tools\GuideDataCheck -- <HardChallengeBosses.json> <图片�
    折算只有两个出口：`Domain/Cultivation/ZzzSkillLevelRules.ToBaseLevel`（绝区零，上限 12 / 核心技 7）
    与 `Service/AvatarInfo/ConstellationExtraLevels.TryCompute`（原神，命座数与元数据对不上时按无加成处理）。
    注意绝区零侧**先比较再相减**：`uint` 相减在 `display < bonus` 时会回绕成天文数字，被限幅误判成满级。
+10. **`AdvancedCollectionView.MoveCurrentTo` 对「已经是 CurrentItem」的对象不发事件**
+    `UI/Xaml/Data/AdvancedCollectionView.cs` 的实现是
+    `(item is not null && ReferenceEquals(item, CurrentItem)) || MoveCurrentToIndex(IndexOf(item))`，
+    命中前半段时直接 return true，**不触发 `CurrentChanged`**。
+    所以「服务层先定位 CurrentItem、页面再 MoveCurrentTo 一次」的写法会让页面的
+    `OnCurrentXxxChanged` 一次都不跑（7.2.0.9 成就页整页空白就是这么来的：`Achievements` 恒为 null）。
+    页面加载时不要只依赖事件：像 `BackpackViewModel` 那样在 MoveCurrentTo 之后显式调用一次刷新，
+    或像 `AchievementViewModel` 那样比较前后 `CurrentItem` 决定是否补一次。

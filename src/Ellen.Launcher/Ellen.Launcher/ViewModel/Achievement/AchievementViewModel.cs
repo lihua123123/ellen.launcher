@@ -135,7 +135,18 @@ public sealed partial class AchievementViewModel : Abstraction.ViewModel, INavig
 
         AchievementGoals = sortedGoals;
         Archives = archives;
+
+        // GetArchiveCollectionAsync 已经在服务层把 CurrentItem 定位到「选中的存档」（导入/导出等
+        // 不经过本页的路径需要它）。这里再 MoveCurrentTo 同一个对象时，AdvancedCollectionView 会
+        // 直接返回、不触发 CurrentChanged —— 首次进入成就页 OnCurrentArchiveChanged 就不会执行，
+        // Achievements 一直是 null，表现为右侧成就列表空白、左侧分类也没有进度数字。
+        // 所以按「当前项是否真的换过」补一次初始化，换过则交给事件处理，避免重复加载。
+        EntityArchive? previousArchive = Archives.CurrentItem;
         Archives.MoveCurrentTo(Archives.Source.SelectedOrFirstOrDefault());
+        if (ReferenceEquals(previousArchive, Archives.CurrentItem))
+        {
+            await UpdateAchievementCollectionAsync(Archives.CurrentItem, achievementsTokenProvider.GetNewToken()).ConfigureAwait(false);
+        }
 
         return true;
     }

@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Ellen.Launcher.Core.Database;
 using Ellen.Launcher.Core.ExceptionService;
 using Ellen.Launcher.Core.Logging;
+using Ellen.Launcher.Domain.Cultivation;
 using Ellen.Launcher.Factory.ContentDialog;
 using Ellen.Launcher.Model;
 using Ellen.Launcher.Model.Entity;
@@ -854,6 +855,15 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
                     // The game record skill id matches the metadata proud skill id.
                     FrozenDictionary<SkillId, SkillLevel> talents = character.Skills.ToFrozenDictionary(static s => s.SkillId, static s => s.Level);
 
+                    // 战绩接口的天赋等级是含命座加成的显示值（3 命 +3 元素战技、5 命 +3 元素爆发、
+                    // 达达利亚固有天赋 +1 普攻），养成消耗只认基础等级：用显示值会让「当前 11（8+3）→ 目标 10」
+                    // 显示成降级，材料也算成 0。元数据命座数对不上（旅行者占位）时按无加成处理。
+                    ConstellationExtraLevels.TryCompute(
+                        avatar.SkillDepot,
+                        character.Constellations,
+                        out _,
+                        out FrozenDictionary<SkillId, SkillLevel> extraLevels);
+
                     if (!talents.TryGetValue(skillA.Id, out SkillLevel talentA)
                         || !talents.TryGetValue(skillE.Id, out SkillLevel talentE)
                         || !talents.TryGetValue(skillQ.Id, out SkillLevel talentQ))
@@ -870,9 +880,9 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
                         AvatarPromoteLevel = character.Base.PromoteLevel,
                         SkillList =
                         [
-                            new PromotionDelta { Id = skillA.GroupId, LevelCurrent = Math.Min((uint)talentA, levelInfo.SkillALevelTo), LevelTarget = levelInfo.SkillALevelTo },
-                            new PromotionDelta { Id = skillE.GroupId, LevelCurrent = Math.Min((uint)talentE, levelInfo.SkillELevelTo), LevelTarget = levelInfo.SkillELevelTo },
-                            new PromotionDelta { Id = skillQ.GroupId, LevelCurrent = Math.Min((uint)talentQ, levelInfo.SkillQLevelTo), LevelTarget = levelInfo.SkillQLevelTo },
+                            new PromotionDelta { Id = skillA.GroupId, LevelCurrent = Math.Min(ToBaseTalentLevel(talentA, extraLevels, skillA.Id), levelInfo.SkillALevelTo), LevelTarget = levelInfo.SkillALevelTo },
+                            new PromotionDelta { Id = skillE.GroupId, LevelCurrent = Math.Min(ToBaseTalentLevel(talentE, extraLevels, skillE.Id), levelInfo.SkillELevelTo), LevelTarget = levelInfo.SkillELevelTo },
+                            new PromotionDelta { Id = skillQ.GroupId, LevelCurrent = Math.Min(ToBaseTalentLevel(talentQ, extraLevels, skillQ.Id), levelInfo.SkillQLevelTo), LevelTarget = levelInfo.SkillQLevelTo },
                         ],
                     };
 
@@ -1045,16 +1055,20 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
                         if (fullAgent is not null)
                         {
                             // skill_type 映射：0→普攻、1→特殊技、2→闪避、3→连携技、5→核心技、6→支援技；找不到的技能跳过。
+                            // 战绩接口给的是含影画加成的显示值，落库前折算成基础等级：否则「当前 13 → 目标 12」
+                            // 会显示成降级，翻面编辑框又按 12 上限截断，两边对不上（见 ZzzSkillLevelRules）。
                             foreach (ZZZSkill skill in fullAgent.Skills)
                             {
+                                uint baseLevel = ZzzSkillLevelRules.ToBaseLevel((uint)skill.SkillType, skill.Level, fullAgent.Rank);
+
                                 switch (skill.SkillType)
                                 {
-                                    case 0: levelInfo.ZzzSkillAttackFrom = (uint)skill.Level; break;
-                                    case 1: levelInfo.ZzzSkillSpecialFrom = (uint)skill.Level; break;
-                                    case 2: levelInfo.ZzzSkillDodgeFrom = (uint)skill.Level; break;
-                                    case 3: levelInfo.ZzzSkillChainFrom = (uint)skill.Level; break;
-                                    case 5: levelInfo.ZzzSkillCoreFrom = (uint)skill.Level; break;
-                                    case 6: levelInfo.ZzzSkillSupportFrom = (uint)skill.Level; break;
+                                    case 0: levelInfo.ZzzSkillAttackFrom = baseLevel; break;
+                                    case 1: levelInfo.ZzzSkillSpecialFrom = baseLevel; break;
+                                    case 2: levelInfo.ZzzSkillDodgeFrom = baseLevel; break;
+                                    case 3: levelInfo.ZzzSkillChainFrom = baseLevel; break;
+                                    case 5: levelInfo.ZzzSkillCoreFrom = baseLevel; break;
+                                    case 6: levelInfo.ZzzSkillSupportFrom = baseLevel; break;
                                 }
                             }
                         }
@@ -1141,6 +1155,14 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
 
             return list.List.FirstOrDefault();
         }
+    }
+
+    /// <summary>把含命座加成的天赋等级折算成基础等级（下限 1）。</summary>
+    private static uint ToBaseTalentLevel(SkillLevel total, FrozenDictionary<SkillId, SkillLevel> extraLevels, SkillId skillId)
+    {
+        uint level = (uint)total;
+        uint extra = extraLevels.TryGetValue(skillId, out SkillLevel bonus) ? (uint)bonus : 0U;
+        return level > extra ? level - extra : 1U;
     }
 
     private static bool IsSameLevelInformation(CultivateEntryLevelInformation current, LevelInformation updated)

@@ -6,6 +6,7 @@ using CommunityToolkit.WinUI.Collections;
 using Microsoft.UI.Xaml.Controls;
 using Ellen.Launcher.Core.Logging;
 using Ellen.Launcher.Core.Setting;
+using Ellen.Launcher.Domain.Cultivation;
 using Ellen.Launcher.Factory.ContentDialog;
 using Ellen.Launcher.Model;
 using Ellen.Launcher.Model.Calculable;
@@ -1698,22 +1699,14 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
         }
 
         // 游戏记录的技能等级是含影画加成的显示值，而 avatar_calc 的 init_level 必须传基础值，
-        // 直接传显示值（如 +4 后的 13）会被服务端按越界拒绝（-400005）。
-        // 折算规则取自官方 character-builder 前端：非核心技 bonus = rank>=5 ? 4 : rank>=3 ? 2 : 0，
-        // 核心技不受影画影响，原样使用并限幅。
-        uint display = (uint)skill.Level;
-        if (skillType is ZzzSkillTypeCore)
-        {
-            return Math.Clamp(display, 1U, GetZzzSkillMaxLevel(skillType));
-        }
-
-        uint cinemaBonus = agent.Rank >= 5 ? 4U : agent.Rank >= 3 ? 2U : 0U;
-        return Math.Clamp(display - cinemaBonus, 1U, GetZzzSkillMaxLevel(skillType));
+        // 直接传显示值（如 +2 后的 13）会被服务端按越界拒绝（-400005）。
+        // 折算规则见 ZzzSkillLevelRules（核心技不受影画影响，非核心技按层数 +2/+4）。
+        return ZzzSkillLevelRules.ToBaseLevel(skillType, skill.Level, agent.Rank);
     }
 
     private static uint GetZzzSkillMaxLevel(uint skillType)
     {
-        return skillType is ZzzSkillTypeCore ? 7U : 12U;
+        return ZzzSkillLevelRules.MaxLevel(skillType);
     }
 
     private static ZZZAvatarCalcPlan CreateZzzAvatarCalcPlan(ZZZFullAgent agent, uint avatarLevelTarget, ZzzSkillTargets targets, uint? weaponLevelTarget)

@@ -52,11 +52,13 @@ public sealed class SummaryAvatarFactory
             avatar = PlayerAvatarFactory.Create(avatar, character);
         }
 
-        ProcessConstellations(
-            avatar.SkillDepot,
-            character.Constellations,
-            out FrozenSet<SkillId> activatedConstellations,
-            out FrozenDictionary<SkillId, SkillLevel> extraLevels);
+        Verify.Operation(
+            ConstellationExtraLevels.TryCompute(
+                avatar.SkillDepot,
+                character.Constellations,
+                out FrozenSet<SkillId> activatedConstellations,
+                out FrozenDictionary<SkillId, SkillLevel> extraLevels),
+            "Constellation count mismatch");
 
         ImmutableArray<AvatarProperty> properties = character.SelectedProperties.SelectAsArray(FightPropertyFormat.ToAvatarProperty);
         properties.SortInPlace(InGameAvatarPropertyComparer.Shared);
@@ -166,51 +168,6 @@ public sealed class SummaryAvatarFactory
     private static double ParseStat(string? value)
     {
         return double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed) ? parsed : 0;
-    }
-
-    private static void ProcessConstellations(
-        SkillDepot depot,
-        ImmutableArray<Constellation> dataConstellations,
-        out FrozenSet<SkillId> activatedConstellationIds,
-        out FrozenDictionary<SkillId, SkillLevel> extraLevels)
-    {
-        HashSet<SkillId> constellationIds = [];
-        Dictionary<SkillId, SkillLevel> levels = [];
-
-        // 达达利亚天赋：普攻技能等级+1
-        if (depot.Inherents is [_, _, { } inherent] && inherent.GroupId == 3323U)
-        {
-            levels.Add(depot.CompositeSkillsNoInherents[0].Id, 1);
-        }
-
-        Verify.Operation(depot.Talents.Length == dataConstellations.Length, "Constellation count mismatch");
-        foreach ((Model.Metadata.Avatar.Skill metaConstellation, Constellation dataConstellation) in depot.Talents.Zip(dataConstellations))
-        {
-            // Constellations are activated in order, so if the current constellation is
-            // not activated, all the subsequent constellations will not be activated.
-            if (!dataConstellation.IsActived)
-            {
-                break;
-            }
-
-            constellationIds.Add(dataConstellation.Id);
-
-            if (metaConstellation.ExtraLevel is { } extraLevel)
-            {
-                int index = extraLevel.Index switch
-                {
-                    ExtraLevelIndexKind.NormalAttack => 0,
-                    ExtraLevelIndexKind.ElementalSkill => 1,
-                    ExtraLevelIndexKind.ElementalBurst => 2,
-                    _ => throw EllenException.NotSupported("Unexpected extra level index."),
-                };
-
-                levels.Add(depot.CompositeSkillsNoInherents[index].Id, extraLevel.Level);
-            }
-        }
-
-        activatedConstellationIds = constellationIds.ToFrozenSet();
-        extraLevels = levels.ToFrozenDictionary();
     }
 
     private WeaponView CreateWeapon(DetailedWeapon detailedWeapon)

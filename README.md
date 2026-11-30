@@ -323,6 +323,7 @@ Copy-Item "$src\*" "Installer\Publish\" -Recurse -Force
 | 元数据 | 改上游 `DGP-Studio/Snap.Metadata`，或替换 `Resource/Metadata/Genshin/CHS/**` 内置快照 |
 | 绝区零物品图标 / 名称 | `python tools\ZZZGachaInfoGen\generate.py`（数据源为 Starward 公共元数据镜像，生成 `Resource/Metadata/ZZZ/GachaItem.json`） |
 | 绝区零卡池档期 | `python tools\ZZZGachaBannerGen\generate.py`（数据源为 HoYo.Gacha 公共元数据 + 米游社官方频段公告，生成 `Resource/Metadata/ZZZ/GachaBanner.json`，每行一个独立卡池） |
+| 养成计划的等级口径（命座 / 影画加成） | 绝区零 `Domain/Cultivation/ZzzSkillLevelRules.cs`，原神 `Service/AvatarInfo/ConstellationExtraLevels.cs`；见「已知坑」第 9 条 |
 
 ### 代码约定
 
@@ -383,3 +384,12 @@ dotnet run --project tools\GuideDataCheck -- <HardChallengeBosses.json> <图片�
    维护时不要把「一次性发布全部分类」改回来。
    `UpdateItemsAsync` 的物品投影/排序/分词必须留在 `Task.Run` 里：前面的元数据 `await` 命中缓存时
    会同步完成，`ConfigureAwait(false)` **不会**切线程，搬出去就会卡在 UI 线程上。
+9. **战绩接口的天赋 / 技能等级是「含加成」的显示值**
+   原神：3 命 +3 元素战技、5 命 +3 元素爆发，达达利亚固有天赋 +1 普攻。
+   绝区零：3 / 5 影画各给**全部非核心技** +2（核心技不受影响，见官方影画文案）。
+   养成计划的当前等级、材料消耗、`avatar_calc` 的 `init_level` 都只认**基础等级**：直接落显示值会出现
+   「当前 13 → 目标 12」的降级假象、材料算成 0，翻面编辑框又按 12 上限截断，正反面自相矛盾；
+   提交给服务端还会按越界拒绝（-400005）。
+   折算只有两个出口：`Domain/Cultivation/ZzzSkillLevelRules.ToBaseLevel`（绝区零，上限 12 / 核心技 7）
+   与 `Service/AvatarInfo/ConstellationExtraLevels.TryCompute`（原神，命座数与元数据对不上时按无加成处理）。
+   注意绝区零侧**先比较再相减**：`uint` 相减在 `display < bonus` 时会回绕成天文数字，被限幅误判成满级。

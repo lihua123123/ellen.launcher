@@ -1,6 +1,7 @@
 ﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
+using Ellen.Launcher.Domain.Cultivation;
 using Ellen.Launcher.Model;
 using Ellen.Launcher.Model.Calculable;
 using Ellen.Launcher.Model.Entity;
@@ -332,12 +333,12 @@ public sealed partial class CultivateEntryView : Item, IPropertyValuesProvider
             view.ZzzLevelTo = zzzInfo.AvatarLevelTo;
             view.ZzzSkillEdits =
             [
-                new(ZzzSkillNameAttack, zzzInfo.ZzzSkillAttackFrom, zzzInfo.ZzzSkillAttackTo, 12),
-                new(ZzzSkillNameDodge, zzzInfo.ZzzSkillDodgeFrom, zzzInfo.ZzzSkillDodgeTo, 12),
-                new(ZzzSkillNameSupport, zzzInfo.ZzzSkillSupportFrom, zzzInfo.ZzzSkillSupportTo, 12),
-                new(ZzzSkillNameSpecial, zzzInfo.ZzzSkillSpecialFrom, zzzInfo.ZzzSkillSpecialTo, 12),
-                new(ZzzSkillNameChain, zzzInfo.ZzzSkillChainFrom, zzzInfo.ZzzSkillChainTo, 12),
-                new(ZzzSkillNameCore, zzzInfo.ZzzSkillCoreFrom, zzzInfo.ZzzSkillCoreTo, 7),
+                new(ZzzSkillNameAttack, zzzInfo.ZzzSkillAttackFrom, zzzInfo.ZzzSkillAttackTo, ZzzSkillLevelRules.MaxSkillLevel),
+                new(ZzzSkillNameDodge, zzzInfo.ZzzSkillDodgeFrom, zzzInfo.ZzzSkillDodgeTo, ZzzSkillLevelRules.MaxSkillLevel),
+                new(ZzzSkillNameSupport, zzzInfo.ZzzSkillSupportFrom, zzzInfo.ZzzSkillSupportTo, ZzzSkillLevelRules.MaxSkillLevel),
+                new(ZzzSkillNameSpecial, zzzInfo.ZzzSkillSpecialFrom, zzzInfo.ZzzSkillSpecialTo, ZzzSkillLevelRules.MaxSkillLevel),
+                new(ZzzSkillNameChain, zzzInfo.ZzzSkillChainFrom, zzzInfo.ZzzSkillChainTo, ZzzSkillLevelRules.MaxSkillLevel),
+                new(ZzzSkillNameCore, zzzInfo.ZzzSkillCoreFrom, zzzInfo.ZzzSkillCoreTo, ZzzSkillLevelRules.MaxCoreSkillLevel),
             ];
 
             view.SkillsDisplay =

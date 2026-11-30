@@ -26,6 +26,9 @@ public sealed class CultivateEntry : IAppDbEntity
 
     public uint Id { get; set; }
 
+    /// <summary>自定义条目的展示名称；null/空白时回退到分类名（仅自定义材料计划条目使用）。</summary>
+    public string? CustomName { get; set; }
+
     public static CultivateEntry From(Guid projectId, CultivateType type, uint id)
     {
         return new()

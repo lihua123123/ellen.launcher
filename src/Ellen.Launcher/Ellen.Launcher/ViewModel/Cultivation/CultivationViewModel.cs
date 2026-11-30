@@ -1,4 +1,4 @@
-﻿﻿// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -417,7 +417,11 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
         }).ConfigureAwait(false);
     }
 
-    /// <summary>绝区零自定义材料计划：占位弹窗，设置内容后续补充。</summary>
+    /// <summary>
+    /// 添加绝区零自定义材料计划：弹窗里输入等级/技能模板并自选材料族，
+    /// 数量由云端 avatar_calc（参考代理人 + 模板）推导，再按所选材料族重映射，
+    /// 代理人侧与音擎侧分别落在两个自定义养成条目上。
+    /// </summary>
     [Command("AddZZZCustomMaterialCommand")]
     private async Task AddZZZCustomMaterialAsync()
     {
@@ -426,7 +430,43 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
         ZZZCustomMaterialPlanDialog dialog = await contentDialogFactory
             .CreateInstanceAsync<ZZZCustomMaterialPlanDialog>(serviceProvider)
             .ConfigureAwait(false);
-        await dialog.ShowPlaceholderAsync().ConfigureAwait(false);
+        (bool isOk, ZZZCustomMaterialPlanResult result) = await dialog.SelectAsync().ConfigureAwait(false);
+        if (!isOk)
+        {
+            return;
+        }
+
+        if (result.Avatar is { } avatarPlan)
+        {
+            (bool succeed, ImmutableArray<CalculateItem> items) = await zzzCultivationMetadataService
+                .CalcCustomAvatarPlanAsync(avatarPlan)
+                .ConfigureAwait(false);
+
+            if (!succeed || items.IsEmpty)
+            {
+                return;
+            }
+
+            await SaveCustomMaterialsAsync(items, LevelInformation.FromZZZ(avatarPlan.AvatarLevelFrom, avatarPlan.AvatarLevelTo, avatarPlan.Skills), CultivateType.CustomZZZAvatarMaterial).ConfigureAwait(false);
+        }
+
+        if (result.Weapon is { } weaponPlan)
+        {
+            (bool succeed, ImmutableArray<CalculateItem> items) = await zzzCultivationMetadataService
+                .CalcCustomWeaponPlanAsync(weaponPlan)
+                .ConfigureAwait(false);
+
+            if (!succeed || items.IsEmpty)
+            {
+                return;
+            }
+
+            await SaveCustomMaterialsAsync(items, LevelInformation.FromZZZWeapon(weaponPlan.WeaponLevelFrom, weaponPlan.WeaponLevelTo), CultivateType.CustomZZZWeaponMaterial).ConfigureAwait(false);
+        }
+
+        await taskContext.SwitchToMainThreadAsync();
+        messenger.Send(InfoBarMessage.Success(SH.ViewModelCultivationCustomMaterialAdded));
+        await UpdateEntryCollectionAsync(Projects?.CurrentItem).ConfigureAwait(false);
     }
 
     [Command("RemoveProjectCommand")]
@@ -511,6 +551,46 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
             await taskContext.SwitchToMainThreadAsync();
             EntriesUpdating = false;
         }
+    }
+
+    /// <summary>
+    /// 重命名自定义材料计划条目：弹窗输入新名称，留空确认 = 恢复默认分类名。
+    /// 仅对四类自定义条目生效（按钮已按 Type 控制可见性，这里再兜底校验）。
+    /// </summary>
+    [Command("RenameEntryCommand")]
+    private async Task RenameEntryAsync(CultivateEntryView? entryView)
+    {
+        await taskContext.SwitchToMainThreadAsync();
+
+        SentrySdk.AddBreadcrumb(BreadcrumbFactory.CreateUI("Rename entry", "CultivationViewModel.Command"));
+
+        if (entryView?.Entry is not { } entry)
+        {
+            return;
+        }
+
+        if (entry.Type is not (CultivateType.CustomAvatarMaterial or CultivateType.CustomWeaponMaterial
+            or CultivateType.CustomZZZAvatarMaterial or CultivateType.CustomZZZWeaponMaterial))
+        {
+            return;
+        }
+
+        RenameCultivateEntryDialog dialog = await contentDialogFactory
+            .CreateInstanceAsync<RenameCultivateEntryDialog>(serviceProvider)
+            .ConfigureAwait(false);
+        (bool isOk, string name) = await dialog.SelectAsync(entry.CustomName ?? string.Empty).ConfigureAwait(false);
+        if (!isOk)
+        {
+            return;
+        }
+
+        await cultivationService
+            .SaveCultivateEntryCustomNameAsync(entry.InnerId, string.IsNullOrWhiteSpace(name) ? null : name)
+            .ConfigureAwait(false);
+
+        await taskContext.SwitchToMainThreadAsync();
+        messenger.Send(InfoBarMessage.Success(SH.ViewModelCultivationEntryModifySuccess));
+        await UpdateEntryCollectionAsync(Projects?.CurrentItem).ConfigureAwait(false);
     }
 
     [Command("RemoveEntryCommand")]
@@ -615,8 +695,7 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
                 }
             }
 
-            await taskContext.SwitchToMainThreadAsync();
-            messenger.Send(InfoBarMessage.Success(SH.ViewModelCultivationZZZSyncInventoryCompleted));
+            // 与原神保持一致：同步完成不弹提示条（进度对话框关闭即视为完成）。
             return;
         }
 
@@ -1297,7 +1376,7 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
             return;
         }
 
-        if (entry.Type is Model.Entity.Primitive.CultivateType.ZZZAvatar)
+        if (entry.Type is Model.Entity.Primitive.CultivateType.ZZZAvatar or Model.Entity.Primitive.CultivateType.CustomZZZAvatarMaterial)
         {
             // 绝区零条目翻面编辑：本期只保存数值，不重算材料（材料维持建条目快照，不动 Items）。
             if (entryView.ZzzSkillEdits is null || entry.LevelInformation is not { } zzzInfo)

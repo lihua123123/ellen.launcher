@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Ellen.Launcher.Model.Entity;
@@ -8,6 +8,7 @@ using Ellen.Launcher.Model.Metadata.Item;
 using Ellen.Launcher.Model.Metadata.ZZZ;
 using Ellen.Launcher.Model.Primitive;
 using Ellen.Launcher.Service.Inventory;
+using Ellen.Launcher.Service.Cultivation.Offline;
 using Ellen.Launcher.Service.Metadata;
 using Ellen.Launcher.Service.Notification;
 using Ellen.Launcher.Service.User;
@@ -213,6 +214,182 @@ public sealed partial class ZZZCultivationMetadataService : IZZZCultivationMetad
             }
 
             return (true, items.ToImmutable());
+        }
+    }
+
+    public async ValueTask<(bool Succeed, ImmutableArray<CalculateItem> Items)> CalcCustomAvatarPlanAsync(ZZZCustomMaterialPlanResult.AvatarPlan plan, CancellationToken token = default)
+    {
+        await taskContext.SwitchToBackgroundAsync();
+
+        // 技能顺序（skill_type）：0 普攻 / 1 特殊 / 2 闪避 / 3 连携 / 5 核心 / 6 支援。
+        ZZZAvatarCalcPlan calcPlan = new()
+        {
+            AvatarCurrentLevel = plan.AvatarLevelFrom,
+            AvatarLevel = plan.AvatarLevelTo,
+            Skills =
+            [
+                (0U, plan.Skills.AttackTo, plan.Skills.AttackFrom),
+                (1U, plan.Skills.SpecialTo, plan.Skills.SpecialFrom),
+                (2U, plan.Skills.DodgeTo, plan.Skills.DodgeFrom),
+                (3U, plan.Skills.ChainTo, plan.Skills.ChainFrom),
+                (5U, plan.Skills.CoreTo, plan.Skills.CoreFrom),
+                (6U, plan.Skills.SupportTo, plan.Skills.SupportFrom),
+            ],
+        };
+
+        (bool succeed, Dictionary<uint, ZZZCalculateConsumeItem> merged, ImmutableDictionary<MaterialId, Material> idMaterialMap) =
+            await CalcCustomConsumeAsync(calcPlan, weaponOnly: false, token).ConfigureAwait(false);
+
+        if (!succeed)
+        {
+            return default;
+        }
+
+        if (merged.Count is 0)
+        {
+            return (true, []);
+        }
+
+        return (true, ZZZCustomPlanCalculator.CalculateAvatarConsumption(idMaterialMap, merged.Values, plan));
+    }
+
+    public async ValueTask<(bool Succeed, ImmutableArray<CalculateItem> Items)> CalcCustomWeaponPlanAsync(ZZZCustomMaterialPlanResult.WeaponPlan plan, CancellationToken token = default)
+    {
+        await taskContext.SwitchToBackgroundAsync();
+
+        // 参考音擎：任一音擎的组件消耗量只与等级段有关；无缓存音擎时用 14155（placeholder）兜底。
+        uint referenceWeaponId;
+        using (await harvestedMaterialsLock.LockAsync().ConfigureAwait(false))
+        {
+            await EnsureMaterialCacheLoadedAsync().ConfigureAwait(false);
+            referenceWeaponId = weapons.Keys.FirstOrDefault();
+        }
+
+        if (referenceWeaponId is 0U)
+        {
+            referenceWeaponId = 14155U;
+        }
+
+        // avatar 消耗置零（current=target=1、技能全 1），只取 weapon_consume。
+        ZZZAvatarCalcPlan calcPlan = new()
+        {
+            AvatarCurrentLevel = 1,
+            AvatarLevel = 1,
+            Skills =
+            [
+                (0U, 1U, 1U),
+                (1U, 1U, 1U),
+                (2U, 1U, 1U),
+                (3U, 1U, 1U),
+                (5U, 1U, 1U),
+                (6U, 1U, 1U),
+            ],
+            Weapon = new ZZZAvatarCalcWeaponPlan
+            {
+                WeaponId = referenceWeaponId,
+                Level = plan.WeaponLevelTo,
+                InitLevel = plan.WeaponLevelFrom,
+                Promotes = 0U,
+            },
+        };
+
+        (bool succeed, Dictionary<uint, ZZZCalculateConsumeItem> merged, ImmutableDictionary<MaterialId, Material> idMaterialMap) =
+            await CalcCustomConsumeAsync(calcPlan, weaponOnly: true, token).ConfigureAwait(false);
+
+        if (!succeed)
+        {
+            return default;
+        }
+
+        if (merged.Count is 0)
+        {
+            return (true, []);
+        }
+
+        return (true, ZZZCustomPlanCalculator.CalculateWeaponConsumption(idMaterialMap, merged.Values, plan));
+    }
+
+    /// <summary>
+    /// 自定义计划的云端消耗核心：用参考代理人执行 <paramref name="calcPlan"/>，合并（音擎侧只取
+    /// weapon_consume，其余取 avatar_consume + skill_consume）并收割元数据，返回合并消耗与材料字典。
+    /// </summary>
+    private async ValueTask<(bool Succeed, Dictionary<uint, ZZZCalculateConsumeItem> Merged, ImmutableDictionary<MaterialId, Material> IdMaterialMap)> CalcCustomConsumeAsync(ZZZAvatarCalcPlan calcPlan, bool weaponOnly, CancellationToken token = default)
+    {
+        if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
+        {
+            messenger.Send(InfoBarMessage.Warning(SH.MustSelectUserAndUid));
+            return default;
+        }
+
+        if (await GetFirstZZZGameRoleAsync(userAndUid.User, token).ConfigureAwait(false) is not { } role)
+        {
+            messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationZZZNoGameRoleWarning));
+            return default;
+        }
+
+        ImmutableArray<ZZZCalculateAvatarBasic> avatarList = await GetAvatarListAsync(token).ConfigureAwait(false);
+        if (avatarList.IsDefaultOrEmpty)
+        {
+            messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationZZZNoGameRoleWarning));
+            return default;
+        }
+
+        using (IServiceScope scope = serviceScopeFactory.CreateScope())
+        {
+            ZZZCalculateClient calculateClient = scope.ServiceProvider.GetRequiredService<ZZZCalculateClient>();
+
+            // 消耗量只与等级段有关、与代理人无关：用列表里的参考代理人执行计划。
+            Response<ZZZAvatarCalcConsumption> resp = await calculateClient
+                .AvatarCalcAsync(userAndUid.User, role.GameUid, role.Region, avatarList[0].Avatar.Id, calcPlan, token)
+                .ConfigureAwait(false);
+
+            if (!ResponseValidator.TryValidate(resp, scope.ServiceProvider, out ZZZAvatarCalcConsumption? consumption))
+            {
+                return default;
+            }
+
+            Dictionary<uint, ZZZCalculateConsumeItem> merged = [];
+            bool harvested = false;
+            ImmutableDictionary<MaterialId, Material> idMaterialMap;
+            using (await harvestedMaterialsLock.LockAsync().ConfigureAwait(false))
+            {
+                await EnsureMaterialCacheLoadedAsync().ConfigureAwait(false);
+
+                if (weaponOnly)
+                {
+                    foreach (ref readonly ZZZCalculateConsumeItem item in consumption.WeaponConsume.AsSpan())
+                    {
+                        MergeConsumeItem(merged, item);
+                    }
+                }
+                else
+                {
+                    foreach (ref readonly ZZZCalculateConsumeItem item in consumption.AvatarConsume.AsSpan())
+                    {
+                        MergeConsumeItem(merged, item);
+                    }
+
+                    foreach (ref readonly ZZZCalculateConsumeItem item in consumption.SkillConsume.AsSpan())
+                    {
+                        MergeConsumeItem(merged, item);
+                    }
+                }
+
+                foreach (ZZZCalculateConsumeItem item in merged.Values)
+                {
+                    harvested |= HarvestMaterial(item);
+                }
+
+                if (harvested)
+                {
+                    SaveMaterialCache();
+                }
+
+                idMaterialMap = ImmutableDictionary.CreateRange(harvestedMaterials.Select(pair => KeyValuePair.Create((MaterialId)pair.Key, pair.Value)));
+            }
+
+            // merged 为空（等级无变化等）也按成功返回，由调用方按空消耗处理。
+            return (true, merged, idMaterialMap);
         }
     }
 

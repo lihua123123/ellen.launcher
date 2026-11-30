@@ -619,6 +619,19 @@
                                 TextTrimming="CharacterEllipsis"/>
 
                             <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                <!--  仅自定义材料计划条目显示重命名按钮  -->
+                                <Button
+                                    Width="48"
+                                    Height="48"
+                                    Margin="8,0,0,0"
+                                    Background="Transparent"
+                                    Command="{Binding Path=DataContext.RenameEntryCommand, Source={StaticResource BindingProxy}}"
+                                    CommandParameter="{Binding}"
+                                    Content="&#xE70F;"
+                                    FontFamily="{StaticResource SymbolThemeFontFamily}"
+                                    Style="{StaticResource ButtonRevealStyle}"
+                                    ToolTipService.ToolTip="{shuxm:ResourceString Name=ViewPageCultivationRenameEntry}"
+                                    Visibility="{Binding RenameVisibility}"/>
                                 <!--  ReSharper disable once Xaml.BindingWithContextNotResolved  -->
                                 <Button
                                     Width="48"
@@ -903,6 +916,11 @@
                         Icon="{shuxm:FontIcon Glyph=&#xE77B;}"
                         Label="{shuxm:ResourceString Name=ViewPageCultivationSyncAvatarInfo}"
                         Visibility="{Binding IsZZZMode, Converter={StaticResource BoolNegationToVisibilityConverter}}"/>
+                    <AppBarButton
+                        Command="{Binding SyncAvatarInfoByHoyolabGameRecordCommand}"
+                        Icon="{shuxm:FontIcon Glyph=&#xE77B;}"
+                        Label="{shuxm:ResourceString Name=ViewPageCultivationSyncZZZAvatarInfo}"
+                        Visibility="{Binding IsZZZMode, Converter={StaticResource BoolToVisibilityConverter}}"/>
                     <AppBarButton
                         Command="{Binding AddProjectCommand}"
                         Icon="{shuxm:FontIcon Glyph=&#xE710;}"

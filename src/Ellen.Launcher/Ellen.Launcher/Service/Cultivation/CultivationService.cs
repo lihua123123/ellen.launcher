@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Ellen.Launcher.Core.Database;
@@ -116,13 +116,27 @@ public sealed partial class CultivationService : ICultivationService
                     CultivateType.AvatarAndSkill => context.GetAvatarItem(entry.Id),
                     CultivateType.Weapon => context.GetWeaponItem(entry.Id),
 
-                    // 自定义材料计划没有对应的角色/武器元数据，用分类名 + 分类图标构造展示项
+                    // 自定义材料计划没有对应的角色/武器元数据，用分类名（或用户自定义名）+ 分类图标构造展示项
                     CultivateType.CustomAvatarMaterial or CultivateType.CustomWeaponMaterial => new ModelItem
                     {
                         Id = entry.Id,
-                        Name = entry.Type is CultivateType.CustomAvatarMaterial
-                            ? SH.ModelEntityPrimitiveCultivateTypeCustomAvatarMaterial
-                            : SH.ModelEntityPrimitiveCultivateTypeCustomWeaponMaterial,
+                        Name = CustomEntryName(entry,
+                            entry.Type is CultivateType.CustomAvatarMaterial
+                                ? SH.ModelEntityPrimitiveCultivateTypeCustomAvatarMaterial
+                                : SH.ModelEntityPrimitiveCultivateTypeCustomWeaponMaterial),
+                        Icon = CultivateTypeIconConverter.CultivateTypeToIconUri(entry.Type),
+                        Badge = CultivateTypeIconConverter.CultivateTypeToIconUri(entry.Type),
+                        Quality = QualityType.QUALITY_PURPLE,
+                    },
+
+                    // 绝区零自定义材料计划：同样没有对应的代理人/音擎元数据，用分类名（或用户自定义名）+ 分类图标构造展示项
+                    CultivateType.CustomZZZAvatarMaterial or CultivateType.CustomZZZWeaponMaterial => new ModelItem
+                    {
+                        Id = entry.Id,
+                        Name = CustomEntryName(entry,
+                            entry.Type is CultivateType.CustomZZZAvatarMaterial
+                                ? SH.ViewModelCultivationZZZCustomAvatarEntryName
+                                : SH.ViewModelCultivationZZZCustomWeaponEntryName),
                         Icon = CultivateTypeIconConverter.CultivateTypeToIconUri(entry.Type),
                         Badge = CultivateTypeIconConverter.CultivateTypeToIconUri(entry.Type),
                         Quality = QualityType.QUALITY_PURPLE,
@@ -195,6 +209,11 @@ public sealed partial class CultivationService : ICultivationService
                 IZZZCultivationMetadataContext => context.IdMaterialMap.TryGetValue((MaterialId)itemId, out Material? material) ? material : Material.Default,
                 _ => context.GetMaterial(itemId),
             };
+
+            static string CustomEntryName(CultivateEntry entry, string fallback)
+            {
+                return string.IsNullOrWhiteSpace(entry.CustomName) ? fallback : entry.CustomName!;
+            }
         }
     }
 
@@ -301,6 +320,14 @@ public sealed partial class CultivationService : ICultivationService
         entryCollectionCache.TryRemove(cultivationRepository.GetCultivateProjectIdByEntryId(levelInformation.EntryId), out _);
     }
 
+    /// <summary>就地更新自定义条目的展示名称（null/空白 = 恢复默认分类名），并按项目失效条目集合缓存。</summary>
+    public async ValueTask SaveCultivateEntryCustomNameAsync(Guid entryId, string? customName)
+    {
+        await taskContext.SwitchToBackgroundAsync();
+        cultivationRepository.UpdateCultivateEntryCustomName(entryId, customName);
+        entryCollectionCache.TryRemove(cultivationRepository.GetCultivateProjectIdByEntryId(entryId), out _);
+    }
+
     public void SaveCultivateItem(CultivateItemView item)
     {
         cultivationRepository.UpdateCultivateItem(item.Entity);
@@ -309,9 +336,12 @@ public sealed partial class CultivationService : ICultivationService
     public async ValueTask<ConsumptionSaveResultKind> SaveConsumptionAsync(InputConsumption inputConsumption)
     {
         // No selected project.
-        // 维基/角色属性页的 AvatarAndSkill/Weapon 输入永远落原神项目；ZZZAvatar/ZZZWeapon 输入永远落绝区零项目。
+        // 维基/角色属性页的 AvatarAndSkill/Weapon 输入永远落原神项目；ZZZAvatar/ZZZWeapon 及 ZZZ 自定义计划输入永远落绝区零项目。
         IAdvancedDbCollectionView<CultivateProject> projects = await GetProjectCollectionAsync(
-                inputConsumption.Type is CultivateType.ZZZAvatar or CultivateType.ZZZWeapon ? GachaGameType.ZZZ : GachaGameType.Genshin)
+                inputConsumption.Type is CultivateType.ZZZAvatar or CultivateType.ZZZWeapon
+                    or CultivateType.CustomZZZAvatarMaterial or CultivateType.CustomZZZWeaponMaterial
+                    ? GachaGameType.ZZZ
+                    : GachaGameType.Genshin)
             .ConfigureAwait(false);
         if (!await EnsureCurrentProjectAsync(projects).ConfigureAwait(false))
         {

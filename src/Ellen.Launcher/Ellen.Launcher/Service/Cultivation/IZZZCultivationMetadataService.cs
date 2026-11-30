@@ -1,7 +1,8 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Ellen.Launcher.Model.Entity;
+using Ellen.Launcher.Service.Cultivation.Offline;
 using Ellen.Launcher.Web.Hoyolab.Takumi.Event.ZZZCalculate;
 using Ellen.Launcher.Web.Hoyolab.Takumi.GameRecord.ZZZ;
 using System.Collections.Immutable;
@@ -14,6 +15,16 @@ public interface IZZZCultivationMetadataService
     ValueTask<ImmutableArray<ZZZCalculateAvatarBasic>> GetAvatarListAsync(CancellationToken token = default);
 
     ValueTask<(bool Succeed, ImmutableArray<CalculateItem> Items)> CalcAvatarAsync(uint avatarId, CancellationToken token = default);
+
+    /// <summary>
+    /// 自定义代理人材料计划：用参考代理人 + 用户模板调云端 avatar_calc，再按所选材料族重映射消耗。
+    /// </summary>
+    ValueTask<(bool Succeed, ImmutableArray<CalculateItem> Items)> CalcCustomAvatarPlanAsync(ZZZCustomMaterialPlanResult.AvatarPlan plan, CancellationToken token = default);
+
+    /// <summary>
+    /// 自定义音擎材料计划：avatar 消耗置零 + 参考音擎 weapon_info 调云端 avatar_calc，再按所选组件族重映射消耗。
+    /// </summary>
+    ValueTask<(bool Succeed, ImmutableArray<CalculateItem> Items)> CalcCustomWeaponPlanAsync(ZZZCustomMaterialPlanResult.WeaponPlan plan, CancellationToken token = default);
 
     ValueTask<ZZZCultivationMetadataContext> GetContextAsync(CancellationToken token = default);
 

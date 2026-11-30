@@ -43,6 +43,8 @@ public interface ICultivationRepository : IRepository<CultivateEntryLevelInforma
 
     void UpdateCultivateItem(CultivateItem item);
 
+    void UpdateCultivateEntryCustomName(Guid entryId, string? customName);
+
     void RemoveLevelInformationByEntryId(Guid entryId);
 
     void AddLevelInformation(CultivateEntryLevelInformation levelInformation);

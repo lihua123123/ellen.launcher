@@ -59,6 +59,13 @@ public sealed partial class CultivationRepository : ICultivationRepository
         this.Update(item);
     }
 
+    public void UpdateCultivateEntryCustomName(Guid entryId, string? customName)
+    {
+        CultivateEntry entry = this.Single<CultivateEntry>(e => e.InnerId == entryId);
+        entry.CustomName = customName;
+        this.Update(entry);
+    }
+
     public ImmutableArray<CultivateEntry> GetCultivateEntryImmutableArrayByProjectIdAndItemId(Guid projectId, uint itemId)
     {
         return this.ImmutableArray<CultivateEntry>(e => e.ProjectId == projectId && e.Id == itemId);

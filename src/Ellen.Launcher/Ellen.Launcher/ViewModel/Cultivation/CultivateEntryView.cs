@@ -1,4 +1,4 @@
-﻿﻿﻿﻿// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Ellen.Launcher.Model;
@@ -8,6 +8,7 @@ using Ellen.Launcher.Model.Entity.Primitive;
 using Ellen.Launcher.Model.Metadata.Item;
 using Ellen.Launcher.Model.Primitive;
 using Ellen.Launcher.UI.Xaml.Data;
+using Microsoft.UI.Xaml;
 using System.Collections.Immutable;
 using System.Text;
 
@@ -39,9 +40,14 @@ public sealed partial class CultivateEntryView : Item, IPropertyValuesProvider
         Quality = item.Quality;
         Items = items;
         Type = entry.Type;
+        RenameVisibility = entry.Type is CultivateType.CustomAvatarMaterial or CultivateType.CustomWeaponMaterial
+            or CultivateType.CustomZZZAvatarMaterial or CultivateType.CustomZZZWeaponMaterial
+                ? Visibility.Visible
+                : Visibility.Collapsed;
 
         Description = ParseDescription(entry);
-        if (entry.Type is CultivateType.CustomAvatarMaterial or CultivateType.CustomWeaponMaterial)
+        if (entry.Type is CultivateType.CustomAvatarMaterial or CultivateType.CustomWeaponMaterial
+            or CultivateType.CustomZZZAvatarMaterial or CultivateType.CustomZZZWeaponMaterial)
         {
             Description = ParseCustomMaterialDescription(entry, items.Length);
         }
@@ -117,7 +123,7 @@ public sealed partial class CultivateEntryView : Item, IPropertyValuesProvider
                         return stringBuilder.ToString();
                     }
 
-                case CultivateType.ZZZAvatar:
+                case CultivateType.ZZZAvatar or CultivateType.CustomZZZAvatarMaterial:
                     {
                         // 正面技能行已展示六类技能数值，描述只拼等级行。
                         StringBuilder stringBuilder = new();
@@ -130,7 +136,7 @@ public sealed partial class CultivateEntryView : Item, IPropertyValuesProvider
                         return stringBuilder.ToString();
                     }
 
-                case CultivateType.ZZZWeapon:
+                case CultivateType.ZZZWeapon or CultivateType.CustomZZZWeaponMaterial:
                     {
                         // 音擎卡正面只有等级行（无技能行），背面正常展示材料。
                         StringBuilder stringBuilder = new();
@@ -167,12 +173,12 @@ public sealed partial class CultivateEntryView : Item, IPropertyValuesProvider
                     : info.WeaponIsPromoting
                         ? ($"Lv.{info.WeaponLevelFrom} ({SH.ViewModelCultivationEntryViewPromoteOnlyHint})", string.Empty)
                         : (string.Empty, string.Empty),
-                CultivateType.ZZZAvatar => info.AvatarLevelFrom != info.AvatarLevelTo
+                CultivateType.ZZZAvatar or CultivateType.CustomZZZAvatarMaterial => info.AvatarLevelFrom != info.AvatarLevelTo
                     ? ($"Lv.{info.AvatarLevelFrom}", $"Lv.{info.AvatarLevelTo}")
                     // 绝区零等级行始终显示：等级无变化时只显示当前等级（隐藏箭头与目标值），
                     // 避免「无变化整行隐藏」的原神口径把 ZZZ 卡片的等级行整行藏掉。
                     : ("Lv." + info.AvatarLevelFrom, string.Empty),
-                CultivateType.ZZZWeapon => info.WeaponLevelFrom != info.WeaponLevelTo
+                CultivateType.ZZZWeapon or CultivateType.CustomZZZWeaponMaterial => info.WeaponLevelFrom != info.WeaponLevelTo
                     ? ($"Lv.{info.WeaponLevelFrom}", $"Lv.{info.WeaponLevelTo}")
                     // 音擎卡同代理人口径：同步后等级追平目标时仍显示当前等级。
                     : ("Lv." + info.WeaponLevelFrom, string.Empty),
@@ -200,6 +206,14 @@ public sealed partial class CultivateEntryView : Item, IPropertyValuesProvider
                 stringBuilder.Append(" · A").Append(info.SkillALevelFrom).Append("→").Append(info.SkillALevelTo)
                     .Append(" E").Append(info.SkillELevelFrom).Append("→").Append(info.SkillELevelTo)
                     .Append(" Q").Append(info.SkillQLevelFrom).Append("→").Append(info.SkillQLevelTo);
+            }
+            else if (entry.Type is CultivateType.CustomZZZAvatarMaterial)
+            {
+                // 六类技能数值已在正面技能行展示，描述只拼等级行。
+                if (info.AvatarLevelFrom != info.AvatarLevelTo)
+                {
+                    stringBuilder.Append(" · Lv.").Append(info.AvatarLevelFrom).Append(" → Lv.").Append(info.AvatarLevelTo);
+                }
             }
             else if (info.WeaponLevelFrom != info.WeaponLevelTo)
             {
@@ -246,6 +260,9 @@ public sealed partial class CultivateEntryView : Item, IPropertyValuesProvider
     public Guid EntryId { get; }
 
     public CultivateType Type { get; }
+
+    /// <summary>自定义材料计划条目显示「重命名」按钮，其余条目隐藏。</summary>
+    public Visibility RenameVisibility { get; }
 
     // 天赋数值行：当前值靠图标；目标值为空串表示无变化（隐藏箭头与目标值）。
     private static string LevelTargetText(uint from, uint to)
@@ -302,7 +319,7 @@ public sealed partial class CultivateEntryView : Item, IPropertyValuesProvider
         // 0 普攻 / 2 闪避 / 6 支援技 / 1 特殊技 / 3 连携技 / 5 核心技，与行序一致，
         // 见 ZZZAvatarViewFactory.BuildSkills）；无图标时维持占位圆展示。
         // 翻面编辑数据从 LevelInformation 定格读入，保存时由 VM 按名称读回。
-        if (entry.Type is CultivateType.ZZZAvatar && entry.LevelInformation is { } zzzInfo)
+        if (entry.Type is CultivateType.ZZZAvatar or CultivateType.CustomZZZAvatarMaterial && entry.LevelInformation is { } zzzInfo)
         {
             Uri? attackIcon = ResolveZzzSkillIcon(zzzSkillIcons, 0U);
             Uri? dodgeIcon = ResolveZzzSkillIcon(zzzSkillIcons, 2U);

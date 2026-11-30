@@ -1,0 +1,16 @@
+<Project>
+
+  <PropertyGroup>
+    <!--
+      分发版不泄漏开发者本机源码绝对路径（如 D:\EllenDB\ellen-launcher\...）。
+
+      DebugType=embedded 会把源码路径写进程序集内的 PDB，异常堆栈与 startup-error.log
+      因而会显示本机目录。这里在编译期把仓库根目录统一映射为 /_/，堆栈里只剩
+      /_/src/Ellen.Launcher/... 这类与机器无关的路径。
+
+      用 $(MSBuildThisFileDirectory) 而不是硬编码盘符：在其他机器/其他克隆路径构建时同样生效。
+    -->
+    <PathMap>$(MSBuildThisFileDirectory)=/_/;$(PathMap)</PathMap>
+  </PropertyGroup>
+
+</Project>

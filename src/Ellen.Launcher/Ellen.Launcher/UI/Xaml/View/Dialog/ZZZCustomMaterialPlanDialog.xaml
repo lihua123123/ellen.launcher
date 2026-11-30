@@ -1,9 +1,10 @@
-<ContentDialog
+﻿<ContentDialog
     x:Class="Ellen.Launcher.UI.Xaml.View.Dialog.ZZZCustomMaterialPlanDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:shuxc="using:Ellen.Launcher.UI.Xaml.Control"
     xmlns:shuxm="using:Ellen.Launcher.UI.Xaml.Markup"
     Title="{shuxm:ResourceString Name=ViewDialogCustomMaterialPlanTitle}"
     CloseButtonText="{shuxm:ResourceString Name=ContentDialogCancelCloseButtonText}"
@@ -12,9 +13,392 @@
     Style="{StaticResource DefaultContentDialogStyle}"
     mc:Ignorable="d">
 
-    <TextBlock
-        Margin="0,8,0,0"
-        HorizontalAlignment="Center"
-        Opacity="0.7"
-        Text="{shuxm:ResourceString Name=ViewModelCultivationZZZCustomMaterialPlaceholder}"/>
+    <ContentDialog.Resources>
+        <x:Double x:Key="ContentDialogMaxWidth">1000</x:Double>
+        <x:Double x:Key="ContentDialogMinWidth">840</x:Double>
+        <x:Double x:Key="CustomMaterialNumberBoxWidth">150</x:Double>
+
+        <!-- 单个材料：图标 + 名称 -->
+        <DataTemplate x:Key="SingleMaterialTemplate">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <shuxc:ItemIcon
+                    Width="22"
+                    Height="22"
+                    Icon="{Binding Icon, Converter={StaticResource ItemIconConverter}}"
+                    Quality="{Binding Quality}"/>
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Text="{Binding Name}"
+                    TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- 系列：横向排列每个档位的图标 + 名称 -->
+        <DataTemplate x:Key="SeriesTemplate">
+            <ItemsControl ItemsSource="{Binding Materials}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="8"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <shuxc:ItemIcon
+                                Width="20"
+                                Height="20"
+                                Icon="{Binding Icon, Converter={StaticResource ItemIconConverter}}"
+                                Quality="{Binding Quality}"/>
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="13"
+                                Text="{Binding Name}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+
+        <Style x:Key="CustomMaterialHeaderStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+        </Style>
+
+        <Style x:Key="CustomMaterialFieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}"/>
+        </Style>
+    </ContentDialog.Resources>
+
+    <Pivot Height="560" SelectedIndex="{x:Bind SelectedCategoryIndex, Mode=TwoWay}">
+        <PivotItem Header="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanAvatarTab}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Padding="0,0,12,0" Spacing="10">
+                    <Border Padding="12" Style="{StaticResource BorderCardStyle}">
+                        <StackPanel Spacing="8">
+                            <TextBlock
+                                Style="{StaticResource CustomMaterialHeaderStyle}"
+                                Text="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanAvatarLevelHeader}"/>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    Style="{StaticResource CustomMaterialFieldLabelStyle}"
+                                    Text="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanAvatarLevelLabel}"/>
+                                <NumberBox
+                                    Grid.Column="1"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="60"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind AvatarLevelCurrent, Mode=TwoWay}"/>
+                                <FontIcon
+                                    Grid.Column="2"
+                                    Margin="4,0"
+                                    FontSize="12"
+                                    Glyph="&#xEBE7;"/>
+                                <NumberBox
+                                    Grid.Column="3"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="60"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind AvatarLevelTarget, Mode=TwoWay}"/>
+                            </Grid>
+
+                            <TextBlock
+                                Margin="0,4,0,0"
+                                Style="{StaticResource CustomMaterialHeaderStyle}"
+                                Text="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanSkillLevelHeader}"/>
+                            <Grid ColumnSpacing="8" RowSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition/>
+                                    <RowDefinition/>
+                                    <RowDefinition/>
+                                    <RowDefinition/>
+                                    <RowDefinition/>
+                                    <RowDefinition/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Style="{StaticResource CustomMaterialFieldLabelStyle}" Text="{x:Bind SkillAttackLabel}"/>
+                                <NumberBox
+                                    Grid.Column="1"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="12"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind SkillAttackCurrent, Mode=TwoWay}"/>
+                                <FontIcon Grid.Column="2" Margin="4,0" FontSize="12" Glyph="&#xEBE7;"/>
+                                <NumberBox
+                                    Grid.Column="3"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="12"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind SkillAttackTarget, Mode=TwoWay}"/>
+
+                                <TextBlock Grid.Row="1" Style="{StaticResource CustomMaterialFieldLabelStyle}" Text="{x:Bind SkillDodgeLabel}"/>
+                                <NumberBox
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="12"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind SkillDodgeCurrent, Mode=TwoWay}"/>
+                                <FontIcon Grid.Row="1" Grid.Column="2" Margin="4,0" FontSize="12" Glyph="&#xEBE7;"/>
+                                <NumberBox
+                                    Grid.Row="1"
+                                    Grid.Column="3"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="12"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind SkillDodgeTarget, Mode=TwoWay}"/>
+
+                                <TextBlock Grid.Row="2" Style="{StaticResource CustomMaterialFieldLabelStyle}" Text="{x:Bind SkillSupportLabel}"/>
+                                <NumberBox
+                                    Grid.Row="2"
+                                    Grid.Column="1"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="12"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind SkillSupportCurrent, Mode=TwoWay}"/>
+                                <FontIcon Grid.Row="2" Grid.Column="2" Margin="4,0" FontSize="12" Glyph="&#xEBE7;"/>
+                                <NumberBox
+                                    Grid.Row="2"
+                                    Grid.Column="3"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="12"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind SkillSupportTarget, Mode=TwoWay}"/>
+
+                                <TextBlock Grid.Row="3" Style="{StaticResource CustomMaterialFieldLabelStyle}" Text="{x:Bind SkillSpecialLabel}"/>
+                                <NumberBox
+                                    Grid.Row="3"
+                                    Grid.Column="1"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="12"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind SkillSpecialCurrent, Mode=TwoWay}"/>
+                                <FontIcon Grid.Row="3" Grid.Column="2" Margin="4,0" FontSize="12" Glyph="&#xEBE7;"/>
+                                <NumberBox
+                                    Grid.Row="3"
+                                    Grid.Column="3"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="12"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind SkillSpecialTarget, Mode=TwoWay}"/>
+
+                                <TextBlock Grid.Row="4" Style="{StaticResource CustomMaterialFieldLabelStyle}" Text="{x:Bind SkillChainLabel}"/>
+                                <NumberBox
+                                    Grid.Row="4"
+                                    Grid.Column="1"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="12"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind SkillChainCurrent, Mode=TwoWay}"/>
+                                <FontIcon Grid.Row="4" Grid.Column="2" Margin="4,0" FontSize="12" Glyph="&#xEBE7;"/>
+                                <NumberBox
+                                    Grid.Row="4"
+                                    Grid.Column="3"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="12"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind SkillChainTarget, Mode=TwoWay}"/>
+
+                                <TextBlock Grid.Row="5" Style="{StaticResource CustomMaterialFieldLabelStyle}" Text="{x:Bind SkillCoreLabel}"/>
+                                <NumberBox
+                                    Grid.Row="5"
+                                    Grid.Column="1"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="7"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind SkillCoreCurrent, Mode=TwoWay}"/>
+                                <FontIcon Grid.Row="5" Grid.Column="2" Margin="4,0" FontSize="12" Glyph="&#xEBE7;"/>
+                                <NumberBox
+                                    Grid.Row="5"
+                                    Grid.Column="3"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="7"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind SkillCoreTarget, Mode=TwoWay}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Padding="12" Style="{StaticResource BorderCardStyle}">
+                        <StackPanel Spacing="8">
+                            <TextBlock
+                                Style="{StaticResource CustomMaterialHeaderStyle}"
+                                Text="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanMaterialsHeader}"/>
+                            <Grid ColumnSpacing="8" RowSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition/>
+                                    <RowDefinition/>
+                                    <RowDefinition/>
+                                    <RowDefinition/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock
+                                    Style="{StaticResource CustomMaterialFieldLabelStyle}"
+                                    Text="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanAttributeLabel}"/>
+                                <ComboBox
+                                    Grid.Column="1"
+                                    HorizontalAlignment="Stretch"
+                                    ItemTemplate="{StaticResource SeriesTemplate}"
+                                    ItemsSource="{x:Bind AttributeChoices}"
+                                    PlaceholderText="{shuxm:ResourceString Name=ViewDialogCustomMaterialPlanPlaceholder}"
+                                    SelectedItem="{x:Bind SelectedAttribute, Mode=TwoWay}"/>
+
+                                <TextBlock
+                                    Grid.Row="1"
+                                    Style="{StaticResource CustomMaterialFieldLabelStyle}"
+                                    Text="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanProfessionLabel}"/>
+                                <ComboBox
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    HorizontalAlignment="Stretch"
+                                    ItemTemplate="{StaticResource SeriesTemplate}"
+                                    ItemsSource="{x:Bind ProfessionChoices}"
+                                    PlaceholderText="{shuxm:ResourceString Name=ViewDialogCustomMaterialPlanPlaceholder}"
+                                    SelectedItem="{x:Bind SelectedProfession, Mode=TwoWay}"/>
+
+                                <TextBlock
+                                    Grid.Row="2"
+                                    Style="{StaticResource CustomMaterialFieldLabelStyle}"
+                                    Text="{shuxm:ResourceString Name=ViewDialogCustomMaterialPlanBossLabel}"/>
+                                <ComboBox
+                                    Grid.Row="2"
+                                    Grid.Column="1"
+                                    HorizontalAlignment="Stretch"
+                                    ItemTemplate="{StaticResource SingleMaterialTemplate}"
+                                    ItemsSource="{x:Bind BossChoices}"
+                                    PlaceholderText="{shuxm:ResourceString Name=ViewDialogCustomMaterialPlanPlaceholder}"
+                                    SelectedItem="{x:Bind SelectedBoss, Mode=TwoWay}"/>
+
+                                <TextBlock
+                                    Grid.Row="3"
+                                    Style="{StaticResource CustomMaterialFieldLabelStyle}"
+                                    Text="{shuxm:ResourceString Name=ViewDialogCustomMaterialPlanWeeklyBossLabel}"/>
+                                <ComboBox
+                                    Grid.Row="3"
+                                    Grid.Column="1"
+                                    HorizontalAlignment="Stretch"
+                                    ItemTemplate="{StaticResource SingleMaterialTemplate}"
+                                    ItemsSource="{x:Bind WeeklyBossChoices}"
+                                    PlaceholderText="{shuxm:ResourceString Name=ViewDialogCustomMaterialPlanPlaceholder}"
+                                    SelectedItem="{x:Bind SelectedWeekly, Mode=TwoWay}"/>
+                            </Grid>
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanQualityHint}"
+                                TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </PivotItem>
+
+        <PivotItem Header="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanWeaponTab}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Padding="0,0,12,0" Spacing="10">
+                    <Border Padding="12" Style="{StaticResource BorderCardStyle}">
+                        <StackPanel Spacing="8">
+                            <TextBlock
+                                Style="{StaticResource CustomMaterialHeaderStyle}"
+                                Text="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanWeaponLevelHeader}"/>
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    Style="{StaticResource CustomMaterialFieldLabelStyle}"
+                                    Text="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanWeaponLevelLabel}"/>
+                                <NumberBox
+                                    Grid.Column="1"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="60"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind WeaponLevelCurrent, Mode=TwoWay}"/>
+                                <FontIcon
+                                    Grid.Column="2"
+                                    Margin="4,0"
+                                    FontSize="12"
+                                    Glyph="&#xEBE7;"/>
+                                <NumberBox
+                                    Grid.Column="3"
+                                    Width="{StaticResource CustomMaterialNumberBoxWidth}"
+                                    Maximum="60"
+                                    Minimum="1"
+                                    SpinButtonPlacementMode="Inline"
+                                    Value="{x:Bind WeaponLevelTarget, Mode=TwoWay}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Padding="12" Style="{StaticResource BorderCardStyle}">
+                        <StackPanel Spacing="8">
+                            <TextBlock
+                                Style="{StaticResource CustomMaterialHeaderStyle}"
+                                Text="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanWeaponMaterialsHeader}"/>
+                            <Grid ColumnSpacing="8" RowSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock
+                                    Style="{StaticResource CustomMaterialFieldLabelStyle}"
+                                    Text="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanProfessionLabel}"/>
+                                <ComboBox
+                                    Grid.Column="1"
+                                    HorizontalAlignment="Stretch"
+                                    ItemTemplate="{StaticResource SeriesTemplate}"
+                                    ItemsSource="{x:Bind WeaponProfessionChoices}"
+                                    PlaceholderText="{shuxm:ResourceString Name=ViewDialogCustomMaterialPlanPlaceholder}"
+                                    SelectedItem="{x:Bind SelectedWeaponProfession, Mode=TwoWay}"/>
+                            </Grid>
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Text="{shuxm:ResourceString Name=ViewDialogZZZCustomMaterialPlanQualityHint}"
+                                TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </PivotItem>
+    </Pivot>
 </ContentDialog>

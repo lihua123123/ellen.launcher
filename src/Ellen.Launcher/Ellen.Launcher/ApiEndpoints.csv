@@ -1,4 +1,4 @@
-﻿﻿Name,CN,OS
+﻿Name,CN,OS
 Extra:{ "Namespace": "Ellen.Launcher.Web.Endpoint.Hoyolab" }
 "string AccountCreateActionTicket()",https://passport-api.mihoyo.com/account/ma-cn-verifier/app/createActionTicketByToken,
 "string AccountCreateAuthTicketByGameBiz()",https://passport-api.mihoyo.com/account/ma-cn-verifier/app/createAuthTicketByGameBiz,https://sg-public-api.hoyoverse.com/account/ma-verifier/api/createAuthTicketBySToken,

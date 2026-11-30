@@ -278,6 +278,12 @@
   <data name="ModelEntityPrimitiveCultivateTypeZZZWeapon" xml:space="preserve">
     <value>ZZZ W-Engine</value>
   </data>
+  <data name="ModelEntityPrimitiveCultivateTypeCustomZZZAvatarMaterial" xml:space="preserve">
+    <value>Custom Agent Material</value>
+  </data>
+  <data name="ModelEntityPrimitiveCultivateTypeCustomZZZWeaponMaterial" xml:space="preserve">
+    <value>Custom W-Engine Material</value>
+  </data>
   <data name="ViewModelCultivationAddZZZEntry" xml:space="preserve">
     <value>Add ZZZ agent</value>
   </data>
@@ -292,9 +298,6 @@
   </data>
   <data name="ViewModelCultivationZZZEntryAdded" xml:space="preserve">
     <value>ZZZ cultivation entry added</value>
-  </data>
-  <data name="ViewModelCultivationZZZSyncInventoryCompleted" xml:space="preserve">
-    <value>ZZZ inventory synced, {0} materials in total</value>
   </data>
   <data name="ViewPageCultivationBatteryEstimate" xml:space="preserve">
     <value>Battery Estimate</value>
@@ -2407,6 +2410,60 @@ Space Available: {2}</value>
   <data name="ViewDialogCustomMaterialPlanNoSelection" xml:space="preserve">
     <value>Enter a count for at least one material</value>
   </data>
+  <data name="ViewDialogZZZCustomMaterialPlanAttributeLabel" xml:space="preserve">
+    <value>Attribute</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanProfessionLabel" xml:space="preserve">
+    <value>Specialty</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanAvatarLevelHeader" xml:space="preserve">
+    <value>Agent Level Template</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanAvatarLevelLabel" xml:space="preserve">
+    <value>Agent Level</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanSkillLevelHeader" xml:space="preserve">
+    <value>Skill Level Template</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanMaterialsHeader" xml:space="preserve">
+    <value>Agent Material Types</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanWeaponLevelHeader" xml:space="preserve">
+    <value>W-Engine Level Template</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanWeaponLevelLabel" xml:space="preserve">
+    <value>W-Engine Level</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanWeaponMaterialsHeader" xml:space="preserve">
+    <value>W-Engine Material Types</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanQualityHint" xml:space="preserve">
+    <value>Materials of different tiers in the same series are merged into one entry; amounts per tier are derived from the level template. All materials except levels can be left empty; shared materials such as Dennies, Investigator Records, Hamster Cage Pass and W-Engine Energy Modules are computed automatically.</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanAvatarTab" xml:space="preserve">
+    <value>Agent Materials</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanWeaponTab" xml:space="preserve">
+    <value>W-Engine Materials</value>
+  </data>
+  <data name="ViewModelCultivationZZZCustomAvatarEntryName" xml:space="preserve">
+    <value>Custom Agent Material</value>
+  </data>
+  <data name="ViewModelCultivationZZZCustomWeaponEntryName" xml:space="preserve">
+    <value>Custom W-Engine Material</value>
+  </data>
+  <data name="ViewModelCultivationZZZCustomMaterialDescription" xml:space="preserve">
+    <value>Custom material plan (ZZZ), {0} material types</value>
+  </data>
+  <data name="ViewPageCultivationRenameEntry" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="ViewDialogRenameCultivateEntryTitle" xml:space="preserve">
+    <value>Rename Cultivation Entry</value>
+  </data>
+  <data name="ViewDialogRenameCultivateEntryNamePlaceholder" xml:space="preserve">
+    <value>Enter a new name, leave empty to reset</value>
+  </data>
   <data name="ViewModelCultivationCustomMaterialAdded" xml:space="preserve">
     <value>Custom material plan added</value>
   </data>
@@ -2460,6 +2517,9 @@ Space Available: {2}</value>
   </data>
   <data name="ViewPageCultivationSyncAvatarInfo" xml:space="preserve">
     <value>Sync Character Levels &amp; Talents</value>
+  </data>
+  <data name="ViewPageCultivationSyncZZZAvatarInfo" xml:space="preserve">
+    <value>Sync Agent Levels &amp; Skills</value>
   </data>
   <data name="ViewPageCultivationRemoveEntry" xml:space="preserve">
     <value>Delete list</value>

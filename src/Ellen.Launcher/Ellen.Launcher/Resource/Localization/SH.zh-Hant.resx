@@ -2233,6 +2233,9 @@
   <data name="ViewPageCultivationSyncAvatarInfo" xml:space="preserve">
     <value>同步角色等級與天賦</value>
   </data>
+  <data name="ViewPageCultivationSyncZZZAvatarInfo" xml:space="preserve">
+    <value>同步代理人等級與技能</value>
+  </data>
   <data name="ViewPageCultivationRemoveEntry" xml:space="preserve">
     <value>刪除清單</value>
   </data>

@@ -279,6 +279,12 @@
   <data name="ModelEntityPrimitiveCultivateTypeZZZWeapon" xml:space="preserve">
     <value>绝区零音擎</value>
   </data>
+  <data name="ModelEntityPrimitiveCultivateTypeCustomZZZAvatarMaterial" xml:space="preserve">
+    <value>自定义代理人材料</value>
+  </data>
+  <data name="ModelEntityPrimitiveCultivateTypeCustomZZZWeaponMaterial" xml:space="preserve">
+    <value>自定义音擎材料</value>
+  </data>
   <data name="ModelEntityScheduleTimeUnknown" xml:space="preserve">
     <value>时间未知</value>
     <comment>接口未给期次起止时间时的兜底文案，不编造时间</comment>
@@ -2520,6 +2526,60 @@
   <data name="ViewDialogCustomMaterialPlanNoSelection" xml:space="preserve">
     <value>请至少填写一种材料的数量</value>
   </data>
+  <data name="ViewDialogZZZCustomMaterialPlanAttributeLabel" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanProfessionLabel" xml:space="preserve">
+    <value>职业</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanAvatarLevelHeader" xml:space="preserve">
+    <value>代理人等级模板</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanAvatarLevelLabel" xml:space="preserve">
+    <value>代理人等级</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanSkillLevelHeader" xml:space="preserve">
+    <value>技能等级模板</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanMaterialsHeader" xml:space="preserve">
+    <value>代理人材料种类</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanWeaponLevelHeader" xml:space="preserve">
+    <value>音擎等级模板</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanWeaponLevelLabel" xml:space="preserve">
+    <value>音擎等级</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanWeaponMaterialsHeader" xml:space="preserve">
+    <value>音擎材料种类</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanQualityHint" xml:space="preserve">
+    <value>同系列的不同档位材料已合并为一个条目，选中后按等级模板自动推导各档位用量。除等级外其余材料均可留空；丁尼、调查员记录、仓鼠笼访问器、音擎能源模块等通用材料无需选择，按模板计算。</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanAvatarTab" xml:space="preserve">
+    <value>代理人材料</value>
+  </data>
+  <data name="ViewDialogZZZCustomMaterialPlanWeaponTab" xml:space="preserve">
+    <value>音擎材料</value>
+  </data>
+  <data name="ViewModelCultivationZZZCustomAvatarEntryName" xml:space="preserve">
+    <value>自定义代理人材料</value>
+  </data>
+  <data name="ViewModelCultivationZZZCustomWeaponEntryName" xml:space="preserve">
+    <value>自定义音擎材料</value>
+  </data>
+  <data name="ViewModelCultivationZZZCustomMaterialDescription" xml:space="preserve">
+    <value>自定义材料计划（绝区零），共 {0} 种材料</value>
+  </data>
+  <data name="ViewPageCultivationRenameEntry" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="ViewDialogRenameCultivateEntryTitle" xml:space="preserve">
+    <value>重命名养成条目</value>
+  </data>
+  <data name="ViewDialogRenameCultivateEntryNamePlaceholder" xml:space="preserve">
+    <value>输入新名称，留空恢复默认</value>
+  </data>
   <data name="ViewModelCultivationCustomMaterialAdded" xml:space="preserve">
     <value>自定义材料计划已添加</value>
   </data>
@@ -2573,6 +2633,9 @@
   </data>
   <data name="ViewPageCultivationSyncAvatarInfo" xml:space="preserve">
     <value>同步角色等级与天赋</value>
+  </data>
+  <data name="ViewPageCultivationSyncZZZAvatarInfo" xml:space="preserve">
+    <value>同步代理人等级与技能</value>
   </data>
   <data name="ViewPageCultivationRemoveEntry" xml:space="preserve">
     <value>删除清单</value>
@@ -3494,9 +3557,6 @@
   </data>
   <data name="ViewModelCultivationZZZEntryAdded" xml:space="preserve">
     <value>已添加绝区零养成条目</value>
-  </data>
-  <data name="ViewModelCultivationZZZSyncInventoryCompleted" xml:space="preserve">
-    <value>绝区零背包同步完成，共 {0} 种材料</value>
   </data>
   <data name="ViewPageCultivationBatteryEstimate" xml:space="preserve">
     <value>电量预估</value>

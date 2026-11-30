@@ -1,4 +1,4 @@
-// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 namespace Ellen.Launcher.Model.Entity.Primitive;
@@ -40,4 +40,16 @@ public enum CultivateType
     /// </summary>
     [LocalizationKey(nameof(SH.ModelEntityPrimitiveCultivateTypeZZZWeapon))]
     ZZZWeapon,
+
+    /// <summary>
+    /// 绝区零自定义材料计划：用户自选属性/职业/Boss/周本材料族，消耗量由云端计算器推导。
+    /// </summary>
+    [LocalizationKey(nameof(SH.ModelEntityPrimitiveCultivateTypeCustomZZZAvatarMaterial))]
+    CustomZZZAvatarMaterial,
+
+    /// <summary>
+    /// 绝区零自定义材料计划：用户自选音擎组件材料族，消耗量由云端计算器推导。
+    /// </summary>
+    [LocalizationKey(nameof(SH.ModelEntityPrimitiveCultivateTypeCustomZZZWeaponMaterial))]
+    CustomZZZWeaponMaterial,
 }

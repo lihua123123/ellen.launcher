@@ -208,6 +208,9 @@ namespace Ellen.Launcher.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CustomName")
+                        .HasColumnType("TEXT");
+
                     b.Property<uint>("Id")
                         .HasColumnType("INTEGER");
 

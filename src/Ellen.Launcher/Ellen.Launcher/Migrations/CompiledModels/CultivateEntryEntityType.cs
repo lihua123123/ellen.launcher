@@ -21,7 +21,7 @@ namespace Ellen.Launcher.DbCompiled
                 "Ellen.Launcher.Model.Entity.CultivateEntry",
                 typeof(CultivateEntry),
                 baseEntityType,
-                propertyCount: 4,
+                propertyCount: 5,
                 navigationCount: 2,
                 foreignKeyCount: 1,
                 unnamedIndexCount: 1,
@@ -35,6 +35,13 @@ namespace Ellen.Launcher.DbCompiled
                 valueGenerated: ValueGenerated.OnAdd,
                 afterSaveBehavior: PropertySaveBehavior.Throw,
                 sentinel: new Guid("00000000-0000-0000-0000-000000000000"));
+
+            var customName = runtimeEntityType.AddProperty(
+                "CustomName",
+                typeof(string),
+                propertyInfo: typeof(CultivateEntry).GetProperty("CustomName", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntry).GetField("<CustomName>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                nullable: true);
 
             var id = runtimeEntityType.AddProperty(
                 "Id",

@@ -1,4 +1,4 @@
-﻿﻿// Copyright (c) DGP Studio. All rights reserved.
+﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Ellen.Launcher.Core.ExceptionService;
@@ -139,6 +139,32 @@ public sealed class CultivateEntryLevelInformation
 
             // 绝区零音擎：只记录武器等级行（当前→目标），列复用原神武器字段。
             CultivateType.ZZZWeapon => new()
+            {
+                EntryId = entryId,
+                WeaponLevelFrom = source.WeaponLevelFrom,
+                WeaponLevelTo = source.WeaponLevelTo,
+            },
+
+            // 绝区零自定义材料计划：等级信息与真实代理人/音擎条目同构，便于条目卡复用渲染。
+            CultivateType.CustomZZZAvatarMaterial => new()
+            {
+                EntryId = entryId,
+                AvatarLevelFrom = source.AvatarLevelFrom,
+                AvatarLevelTo = source.AvatarLevelTo,
+                ZzzSkillAttackFrom = source.ZzzSkillAttackFrom,
+                ZzzSkillAttackTo = source.ZzzSkillAttackTo,
+                ZzzSkillDodgeFrom = source.ZzzSkillDodgeFrom,
+                ZzzSkillDodgeTo = source.ZzzSkillDodgeTo,
+                ZzzSkillSupportFrom = source.ZzzSkillSupportFrom,
+                ZzzSkillSupportTo = source.ZzzSkillSupportTo,
+                ZzzSkillSpecialFrom = source.ZzzSkillSpecialFrom,
+                ZzzSkillSpecialTo = source.ZzzSkillSpecialTo,
+                ZzzSkillChainFrom = source.ZzzSkillChainFrom,
+                ZzzSkillChainTo = source.ZzzSkillChainTo,
+                ZzzSkillCoreFrom = source.ZzzSkillCoreFrom,
+                ZzzSkillCoreTo = source.ZzzSkillCoreTo,
+            },
+            CultivateType.CustomZZZWeaponMaterial => new()
             {
                 EntryId = entryId,
                 WeaponLevelFrom = source.WeaponLevelFrom,

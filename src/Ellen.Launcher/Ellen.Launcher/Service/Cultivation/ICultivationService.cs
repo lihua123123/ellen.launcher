@@ -29,6 +29,9 @@ public interface ICultivationService
     /// <summary>就地更新条目等级信息（绝区零翻面编辑只存数值路径），并按项目失效条目集合缓存。</summary>
     ValueTask SaveEntryLevelInformationAsync(CultivateEntryLevelInformation levelInformation);
 
+    /// <summary>就地更新自定义条目的展示名称（null/空白 = 恢复默认分类名），并按项目失效条目集合缓存。</summary>
+    ValueTask SaveCultivateEntryCustomNameAsync(Guid entryId, string? customName);
+
     ValueTask RemoveProjectAsync(CultivateProject project);
 
     ValueTask<ConsumptionSaveResultKind> SaveConsumptionAsync(InputConsumption inputConsumption);

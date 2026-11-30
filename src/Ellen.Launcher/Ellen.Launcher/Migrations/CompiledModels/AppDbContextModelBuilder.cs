@@ -11,7 +11,7 @@ namespace Ellen.Launcher.DbCompiled
     public partial class AppDbContextModel
     {
         private AppDbContextModel()
-            : base(skipDetectChanges: false, modelId: new Guid("9f3768bb-2f25-4c9c-90c3-982c3a281d6d"), entityTypeCount: 23)
+            : base(skipDetectChanges: false, modelId: new Guid("5cfda1c4-21e4-4a74-ba3e-82b037c27bc8"), entityTypeCount: 23)
         {
         }
 

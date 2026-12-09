@@ -21,7 +21,7 @@ namespace Ellen.Launcher.DbCompiled
                 "Ellen.Launcher.Model.Entity.CultivateEntry",
                 typeof(CultivateEntry),
                 baseEntityType,
-                propertyCount: 5,
+                propertyCount: 11,
                 navigationCount: 2,
                 foreignKeyCount: 1,
                 unnamedIndexCount: 1,
@@ -41,6 +41,13 @@ namespace Ellen.Launcher.DbCompiled
                 typeof(string),
                 propertyInfo: typeof(CultivateEntry).GetProperty("CustomName", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(CultivateEntry).GetField("<CustomName>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                nullable: true);
+
+            var customSelectionJson = runtimeEntityType.AddProperty(
+                "CustomSelectionJson",
+                typeof(string),
+                propertyInfo: typeof(CultivateEntry).GetProperty("CustomSelectionJson", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntry).GetField("<CustomSelectionJson>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 nullable: true);
 
             var id = runtimeEntityType.AddProperty(
@@ -63,6 +70,41 @@ namespace Ellen.Launcher.DbCompiled
                 propertyInfo: typeof(CultivateEntry).GetProperty("Type", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(CultivateEntry).GetField("<Type>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly));
             type.SetSentinelFromProviderValue(0);
+
+            var zzzAttributeMaterialId = runtimeEntityType.AddProperty(
+                "ZzzAttributeMaterialId",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntry).GetProperty("ZzzAttributeMaterialId", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntry).GetField("<ZzzAttributeMaterialId>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzBossMaterialId = runtimeEntityType.AddProperty(
+                "ZzzBossMaterialId",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntry).GetProperty("ZzzBossMaterialId", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntry).GetField("<ZzzBossMaterialId>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzComponentMaterialId = runtimeEntityType.AddProperty(
+                "ZzzComponentMaterialId",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntry).GetProperty("ZzzComponentMaterialId", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntry).GetField("<ZzzComponentMaterialId>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzProfessionMaterialId = runtimeEntityType.AddProperty(
+                "ZzzProfessionMaterialId",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntry).GetProperty("ZzzProfessionMaterialId", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntry).GetField("<ZzzProfessionMaterialId>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
+
+            var zzzWeeklyBossMaterialId = runtimeEntityType.AddProperty(
+                "ZzzWeeklyBossMaterialId",
+                typeof(uint),
+                propertyInfo: typeof(CultivateEntry).GetProperty("ZzzWeeklyBossMaterialId", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(CultivateEntry).GetField("<ZzzWeeklyBossMaterialId>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0u);
 
             var key = runtimeEntityType.AddKey(
                 new[] { innerId });

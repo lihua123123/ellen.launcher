@@ -6,7 +6,9 @@ using Ellen.Launcher.Model.Entity;
 using Ellen.Launcher.Model.Intrinsic;
 using Ellen.Launcher.Service.Cultivation.Consumption;
 using Ellen.Launcher.ViewModel.Cultivation;
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
+using CalculateItem = Ellen.Launcher.Web.Hoyolab.Takumi.Event.Calculate.Item;
 
 namespace Ellen.Launcher.Service.Cultivation;
 
@@ -31,6 +33,18 @@ public interface ICultivationService
 
     /// <summary>就地更新自定义条目的展示名称（null/空白 = 恢复默认分类名），并按项目失效条目集合缓存。</summary>
     ValueTask SaveCultivateEntryCustomNameAsync(Guid entryId, string? customName);
+
+    /// <summary>回写绝区零自定义材料计划所选材料族，并按项目失效条目集合缓存。</summary>
+    ValueTask SaveEntryZzzMaterialFamiliesAsync(
+        Guid entryId,
+        uint attributeMaterialId,
+        uint professionMaterialId,
+        uint bossMaterialId,
+        uint weeklyBossMaterialId,
+        uint componentMaterialId);
+
+    /// <summary>按条目整体替换养成材料（保留同 ItemId 的完成状态），并广播条目变更。</summary>
+    ValueTask ReplaceEntryItemsAsync(Guid entryId, ImmutableArray<CalculateItem> items);
 
     ValueTask RemoveProjectAsync(CultivateProject project);
 

@@ -20,7 +20,7 @@ namespace Ellen.Launcher.ViewModel.SignIn;
 /// </summary>
 [BindableCustomPropertyProvider]
 [Service(ServiceLifetime.Transient)]
-public sealed partial class SignInViewModelSlim : Abstraction.ViewModelSlim
+public sealed partial class SignInViewModelSlim : Abstraction.ViewModelSlim, IRecipient<SignInCompletedMessage>
 {
     private readonly IServiceProvider serviceProvider;
     private readonly IUserService userService;
@@ -115,6 +115,36 @@ public sealed partial class SignInViewModelSlim : Abstraction.ViewModelSlim
             await taskContext.SwitchToMainThreadAsync();
             IsInitialized = true;
         }
+    }
+
+    /// <summary>
+    /// 自动签到在卡片首次加载之后才结束时，重新拉取各角色今日状态，
+    /// 否则首屏会停留在自动签到前的「未签到」画面。
+    /// </summary>
+    public void Receive(SignInCompletedMessage message)
+    {
+        taskContext.InvokeOnMainThread(() =>
+        {
+            if (IsViewUnloaded.Value)
+            {
+                return;
+            }
+
+            RefreshEntriesAsync().SafeForget();
+        });
+    }
+
+    private async Task RefreshEntriesAsync()
+    {
+        if (Entries is not { Count: > 0 } entries)
+        {
+            return;
+        }
+
+        await Task.WhenAll(entries.Select(static entry => entry.UpdateAsync())).ConfigureAwait(false);
+
+        await taskContext.SwitchToMainThreadAsync();
+        UpdateSummary();
     }
 
     /// <summary>

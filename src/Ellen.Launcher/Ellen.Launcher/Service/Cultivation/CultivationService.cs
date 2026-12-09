@@ -19,6 +19,7 @@ using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using CalculateItem = Ellen.Launcher.Web.Hoyolab.Takumi.Event.Calculate.Item;
 using ModelItem = Ellen.Launcher.Model.Item;
 
 namespace Ellen.Launcher.Service.Cultivation;
@@ -328,6 +329,56 @@ public sealed partial class CultivationService : ICultivationService
         entryCollectionCache.TryRemove(cultivationRepository.GetCultivateProjectIdByEntryId(entryId), out _);
     }
 
+    /// <summary>回写绝区零自定义材料计划所选材料族（编辑复算时补齐旧数据），并按项目失效条目集合缓存。</summary>
+    public async ValueTask SaveEntryZzzMaterialFamiliesAsync(
+        Guid entryId,
+        uint attributeMaterialId,
+        uint professionMaterialId,
+        uint bossMaterialId,
+        uint weeklyBossMaterialId,
+        uint componentMaterialId)
+    {
+        await taskContext.SwitchToBackgroundAsync();
+        cultivationRepository.UpdateCultivateEntryZzzMaterialFamilies(
+            entryId,
+            attributeMaterialId,
+            professionMaterialId,
+            bossMaterialId,
+            weeklyBossMaterialId,
+            componentMaterialId);
+        entryCollectionCache.TryRemove(cultivationRepository.GetCultivateProjectIdByEntryId(entryId), out _);
+    }
+
+    /// <summary>
+    /// 按条目整体替换养成材料（等级/技能变更后云端复算），同 ItemId 的勾选完成状态保留，
+    /// 并按项目失效条目集合缓存、广播条目变更让统计/背包页重建。
+    /// </summary>
+    public async ValueTask ReplaceEntryItemsAsync(Guid entryId, ImmutableArray<CalculateItem> items)
+    {
+        await taskContext.SwitchToBackgroundAsync();
+
+        // 保留同材料的勾选状态，新增材料默认未完成。
+        HashSet<uint> finishedItemIds = [.. cultivationRepository
+            .GetCultivateItemImmutableArrayByEntryId(entryId)
+            .Where(static item => item.IsFinished)
+            .Select(static item => item.ItemId)];
+
+        Guid projectId = cultivationRepository.GetCultivateProjectIdByEntryId(entryId);
+
+        cultivationRepository.RemoveCultivateItemRangeByEntryId(entryId);
+
+        IEnumerable<CultivateItem> toAdd = items.Select(item =>
+        {
+            CultivateItem cultivateItem = CultivateItem.From(entryId, item);
+            cultivateItem.IsFinished = finishedItemIds.Contains(item.Id);
+            return cultivateItem;
+        });
+
+        cultivationRepository.AddCultivateItemRange(toAdd);
+        entryCollectionCache.TryRemove(projectId, out _);
+        messenger.Send(new CultivationEntriesChangedMessage(projectId));
+    }
+
     public void SaveCultivateItem(CultivateItemView item)
     {
         cultivationRepository.UpdateCultivateItem(item.Entity);
@@ -397,6 +448,15 @@ public sealed partial class CultivationService : ICultivationService
 
         {
             CultivateEntry entry = CultivateEntry.From(projects.CurrentItem.InnerId, inputConsumption.Type, inputConsumption.ItemId);
+
+            // 绝区零自定义材料计划：保存创建时选定的材料族，后续编辑等级/技能时按原族复算。
+            entry.ZzzAttributeMaterialId = inputConsumption.ZzzAttributeMaterialId;
+            entry.ZzzProfessionMaterialId = inputConsumption.ZzzProfessionMaterialId;
+            entry.ZzzBossMaterialId = inputConsumption.ZzzBossMaterialId;
+            entry.ZzzWeeklyBossMaterialId = inputConsumption.ZzzWeeklyBossMaterialId;
+            entry.ZzzComponentMaterialId = inputConsumption.ZzzComponentMaterialId;
+            entry.CustomSelectionJson = inputConsumption.CustomSelectionJson;
+
             cultivationRepository.AddCultivateEntry(entry);
 
             CultivateEntryLevelInformation entryLevelInformation = CultivateEntryLevelInformation.From(entry.InnerId, inputConsumption.Type, inputConsumption.LevelInformation);

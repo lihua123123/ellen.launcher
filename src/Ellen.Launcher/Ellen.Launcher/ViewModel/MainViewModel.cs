@@ -1,4 +1,4 @@
-﻿// Copyright (c) DGP Studio. All rights reserved.
+﻿﻿﻿﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 // Copyright (c) Millennium-Science-Technology-R-D-Inst. All rights reserved.
 // Licensed under the MIT license.
@@ -175,6 +175,11 @@ public sealed partial class MainViewModel : Abstraction.ViewModel, IDisposable
 
         try
         {
+            // 自动签到不依赖元数据：先启动，避免被元数据初始化（可能数秒）拖到用户关闭客户端之后，
+            // 造成「当天第一次打开没签上、第二次打开才完成」。
+            // 内部的 GetUsersAsync 会恢复全部账号，因此可以安全地早于 RetryResumeUninitializedUsersAsync。
+            autoSignInService.SignInAllAsync().SafeForget();
+
             if (!await metadataService.InitializepublicAsync(token).ConfigureAwait(false))
             {
                 networkRetryCoordinator.MarkPending("MainViewModel.Startup", SH.ViewModelMainNetworkConnectionFailedWillAutoRetry);
@@ -182,10 +187,6 @@ public sealed partial class MainViewModel : Abstraction.ViewModel, IDisposable
             }
 
             await userService.RetryResumeUninitializedUsersAsync(token).ConfigureAwait(false);
-
-            // Auto sign-in runs silently, only failures surface a dialog. It must not block the
-            // startup path, and it is not tied to this view's lifetime.
-            autoSignInService.SignInAllAsync().SafeForget();
 
             // 新版本卡池的数据与图片在后台自动补齐，不能让网络拖慢首屏，失败也不影响现有数据。
             gachaEventAutoUpdater.UpdateInBackgroundAsync().SafeForget();

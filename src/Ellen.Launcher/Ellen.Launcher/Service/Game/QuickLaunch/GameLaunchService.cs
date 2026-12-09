@@ -21,7 +21,6 @@ public sealed partial class GameLaunchService : IGameLaunchService
     private readonly IServiceProvider serviceProvider;
     private readonly IGameInstallationLocator installationLocator;
     private readonly IGameRegistrySessionService registrySession;
-    private readonly LaunchOptions launchOptions;
     private readonly ITaskContext taskContext;
     private readonly IMessenger messenger;
 
@@ -140,24 +139,17 @@ public sealed partial class GameLaunchService : IGameLaunchService
     }
 
     /// <summary>
-    /// 与 Starward 一致：给 Unity 游戏传分辨率 / 窗口模式参数。
-    /// 用户在「启动设置」里关掉命令行参数时只启动 exe。
+    /// 只构造「全屏 + 当前账号登录」需要的参数。
+    /// 分辨率与窗口模式参数一律不传：一旦每次启动都传 -screen-width/-screen-height/-popupwindow，
+    /// 游戏会持续按启动器给的尺寸锁定窗口，游戏内修改分辨率和窗口模式也不会生效。
     /// </summary>
-    private string BuildArguments(string? authTicket)
+    private static string BuildArguments(string? authTicket)
     {
         CommandLineBuilder builder = new();
 
-        if (launchOptions.AreCommandLineArgumentsEnabled.Value)
-        {
-            builder.Append("-screen-fullscreen", launchOptions.IsFullScreen.Value ? 1 : 0);
-            builder.AppendIf(launchOptions.IsBorderless.Value, "-popupwindow");
-            builder.AppendIf(launchOptions.IsExclusive.Value, "-window-mode", "exclusive");
-            builder.AppendIf(launchOptions.IsScreenWidthEnabled.Value, "-screen-width", launchOptions.ScreenWidth.Value);
-            builder.AppendIf(launchOptions.IsScreenHeightEnabled.Value, "-screen-height", launchOptions.ScreenHeight.Value);
-            builder.AppendIf(launchOptions.IsMonitorEnabled.Value, "-monitor", launchOptions.Monitor.Value?.Value ?? 1);
-        }
+        builder.Append("-screen-fullscreen", 1);
 
-        // 登录票据不受「命令行参数」开关影响：它是「用当前账号登录」的凭据
+        // 登录票据：用当前账号登录的凭据
         builder.AppendIf(!string.IsNullOrEmpty(authTicket), "login_auth_ticket", authTicket, CommandLineArgumentPrefix.Equal);
 
         return builder.ToString().Trim();

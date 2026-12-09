@@ -45,6 +45,15 @@ public interface ICultivationRepository : IRepository<CultivateEntryLevelInforma
 
     void UpdateCultivateEntryCustomName(Guid entryId, string? customName);
 
+    /// <summary>更新绝区零自定义材料计划条目保存的材料族 id（编辑复算时回写或补齐旧数据）。</summary>
+    void UpdateCultivateEntryZzzMaterialFamilies(
+        Guid entryId,
+        uint attributeMaterialId,
+        uint professionMaterialId,
+        uint bossMaterialId,
+        uint weeklyBossMaterialId,
+        uint componentMaterialId);
+
     void RemoveLevelInformationByEntryId(Guid entryId);
 
     void AddLevelInformation(CultivateEntryLevelInformation levelInformation);

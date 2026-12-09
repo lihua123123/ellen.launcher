@@ -12,6 +12,7 @@ using Ellen.Launcher.Model;
 using Ellen.Launcher.Model.Entity;
 using Ellen.Launcher.Model.Entity.Primitive;
 using Ellen.Launcher.Model.Intrinsic;
+using Ellen.Launcher.Model.Metadata.Converter;
 using Ellen.Launcher.Model.Primitive;
 using Ellen.Launcher.Service.AvatarInfo;
 using Ellen.Launcher.Service.Backpack;
@@ -387,13 +388,23 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
         if (result.AvatarDelta is { } avatarDelta && result.AvatarSelection is { } avatarSelection)
         {
             ImmutableArray<CalculateItem> items = OfflineCalculator.CalculateCustomAvatarConsumption(avatarDelta, avatarSelection);
-            await SaveCustomMaterialsAsync(items, LevelInformation.From(avatarDelta), CultivateType.CustomAvatarMaterial).ConfigureAwait(false);
+            await SaveCustomMaterialsAsync(
+                    items,
+                    LevelInformation.From(avatarDelta),
+                    CultivateType.CustomAvatarMaterial,
+                    customSelectionJson: CustomMaterialSelectionJson.Serialize(avatarSelection))
+                .ConfigureAwait(false);
         }
 
         if (result.WeaponDelta is { } weaponDelta && result.WeaponSelection is { } weaponSelection)
         {
             ImmutableArray<CalculateItem> items = OfflineCalculator.CalculateCustomWeaponConsumption(weaponDelta, weaponSelection);
-            await SaveCustomMaterialsAsync(items, LevelInformation.From(weaponDelta), CultivateType.CustomWeaponMaterial).ConfigureAwait(false);
+            await SaveCustomMaterialsAsync(
+                    items,
+                    LevelInformation.From(weaponDelta),
+                    CultivateType.CustomWeaponMaterial,
+                    customSelectionJson: CustomMaterialSelectionJson.Serialize(weaponSelection))
+                .ConfigureAwait(false);
         }
 
         await taskContext.SwitchToMainThreadAsync();
@@ -401,7 +412,16 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
         await UpdateEntryCollectionAsync(Projects?.CurrentItem).ConfigureAwait(false);
     }
 
-    private async ValueTask SaveCustomMaterialsAsync(ImmutableArray<CalculateItem> items, LevelInformation levelInformation, CultivateType type)
+    private async ValueTask SaveCustomMaterialsAsync(
+        ImmutableArray<CalculateItem> items,
+        LevelInformation levelInformation,
+        CultivateType type,
+        uint zzzAttributeMaterialId = 0,
+        uint zzzProfessionMaterialId = 0,
+        uint zzzBossMaterialId = 0,
+        uint zzzWeeklyBossMaterialId = 0,
+        uint zzzComponentMaterialId = 0,
+        string? customSelectionJson = null)
     {
         if (items.IsEmpty)
         {
@@ -415,12 +435,18 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
             Items = items,
             LevelInformation = levelInformation,
             Strategy = ConsumptionSaveStrategyKind.CreateNewEntry,
+            ZzzAttributeMaterialId = zzzAttributeMaterialId,
+            ZzzProfessionMaterialId = zzzProfessionMaterialId,
+            ZzzBossMaterialId = zzzBossMaterialId,
+            ZzzWeeklyBossMaterialId = zzzWeeklyBossMaterialId,
+            ZzzComponentMaterialId = zzzComponentMaterialId,
+            CustomSelectionJson = customSelectionJson,
         }).ConfigureAwait(false);
     }
 
     /// <summary>
     /// 添加绝区零自定义材料计划：弹窗里输入等级/技能模板并自选材料族，
-    /// 数量由云端 avatar_calc（参考代理人 + 模板）推导，再按所选材料族重映射，
+    /// 数量由内置静态消耗表离线推导（材料 id 按所选材料族映射），
     /// 代理人侧与音擎侧分别落在两个自定义养成条目上。
     /// </summary>
     [Command("AddZZZCustomMaterialCommand")]
@@ -448,7 +474,14 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
                 return;
             }
 
-            await SaveCustomMaterialsAsync(items, LevelInformation.FromZZZ(avatarPlan.AvatarLevelFrom, avatarPlan.AvatarLevelTo, avatarPlan.Skills), CultivateType.CustomZZZAvatarMaterial).ConfigureAwait(false);
+            await SaveCustomMaterialsAsync(
+                items,
+                LevelInformation.FromZZZ(avatarPlan.AvatarLevelFrom, avatarPlan.AvatarLevelTo, avatarPlan.Skills),
+                CultivateType.CustomZZZAvatarMaterial,
+                zzzAttributeMaterialId: avatarPlan.AttributeMaterialId,
+                zzzProfessionMaterialId: avatarPlan.ProfessionMaterialId,
+                zzzBossMaterialId: avatarPlan.BossMaterialId,
+                zzzWeeklyBossMaterialId: avatarPlan.WeeklyBossMaterialId).ConfigureAwait(false);
         }
 
         if (result.Weapon is { } weaponPlan)
@@ -462,7 +495,11 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
                 return;
             }
 
-            await SaveCustomMaterialsAsync(items, LevelInformation.FromZZZWeapon(weaponPlan.WeaponLevelFrom, weaponPlan.WeaponLevelTo), CultivateType.CustomZZZWeaponMaterial).ConfigureAwait(false);
+            await SaveCustomMaterialsAsync(
+                items,
+                LevelInformation.FromZZZWeapon(weaponPlan.WeaponLevelFrom, weaponPlan.WeaponLevelTo),
+                CultivateType.CustomZZZWeaponMaterial,
+                zzzComponentMaterialId: weaponPlan.ProfessionMaterialId).ConfigureAwait(false);
         }
 
         await taskContext.SwitchToMainThreadAsync();
@@ -1398,10 +1435,10 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
             return;
         }
 
-        if (entry.Type is Model.Entity.Primitive.CultivateType.ZZZAvatar or Model.Entity.Primitive.CultivateType.CustomZZZAvatarMaterial)
+        if (entry.Type is Model.Entity.Primitive.CultivateType.ZZZAvatar or Model.Entity.Primitive.CultivateType.CustomZZZAvatarMaterial
+            or Model.Entity.Primitive.CultivateType.ZZZWeapon or Model.Entity.Primitive.CultivateType.CustomZZZWeaponMaterial)
         {
-            // 绝区零条目翻面编辑：本期只保存数值，不重算材料（材料维持建条目快照，不动 Items）。
-            if (entryView.ZzzSkillEdits is null || entry.LevelInformation is not { } zzzInfo)
+            if (entry.LevelInformation is not { } zzzInfo)
             {
                 return;
             }
@@ -1412,25 +1449,176 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
                 return (uint)Math.Clamp(double.IsFinite(value) ? value : min, min, max);
             }
 
-            zzzInfo.AvatarLevelFrom = ClampToUint(entryView.ZzzLevelFrom, 1, 60);
-            zzzInfo.AvatarLevelTo = ClampToUint(entryView.ZzzLevelTo, 1, 60);
+            bool isWeapon = entry.Type is Model.Entity.Primitive.CultivateType.ZZZWeapon or Model.Entity.Primitive.CultivateType.CustomZZZWeaponMaterial;
 
-            foreach (ZzzSkillEdit skillEdit in entryView.ZzzSkillEdits)
+            if (isWeapon)
             {
-                uint from = ClampToUint(skillEdit.From, 1, skillEdit.Max);
-                uint to = ClampToUint(skillEdit.To, 1, skillEdit.Max);
-                switch (skillEdit.Name)
+                zzzInfo.WeaponLevelFrom = ClampToUint(entryView.ZzzLevelFrom, 1, 60);
+                zzzInfo.WeaponLevelTo = ClampToUint(entryView.ZzzLevelTo, 1, 60);
+            }
+            else
+            {
+                zzzInfo.AvatarLevelFrom = ClampToUint(entryView.ZzzLevelFrom, 1, 60);
+                zzzInfo.AvatarLevelTo = ClampToUint(entryView.ZzzLevelTo, 1, 60);
+
+                if (entryView.ZzzSkillEdits is { } skillEdits)
                 {
-                    case CultivateEntryView.ZzzSkillNameAttack: zzzInfo.ZzzSkillAttackFrom = from; zzzInfo.ZzzSkillAttackTo = to; break;
-                    case CultivateEntryView.ZzzSkillNameDodge: zzzInfo.ZzzSkillDodgeFrom = from; zzzInfo.ZzzSkillDodgeTo = to; break;
-                    case CultivateEntryView.ZzzSkillNameSupport: zzzInfo.ZzzSkillSupportFrom = from; zzzInfo.ZzzSkillSupportTo = to; break;
-                    case CultivateEntryView.ZzzSkillNameSpecial: zzzInfo.ZzzSkillSpecialFrom = from; zzzInfo.ZzzSkillSpecialTo = to; break;
-                    case CultivateEntryView.ZzzSkillNameChain: zzzInfo.ZzzSkillChainFrom = from; zzzInfo.ZzzSkillChainTo = to; break;
-                    case CultivateEntryView.ZzzSkillNameCore: zzzInfo.ZzzSkillCoreFrom = from; zzzInfo.ZzzSkillCoreTo = to; break;
+                    foreach (ZzzSkillEdit skillEdit in skillEdits)
+                    {
+                        uint from = ClampToUint(skillEdit.From, 1, skillEdit.Max);
+                        uint to = ClampToUint(skillEdit.To, 1, skillEdit.Max);
+                        switch (skillEdit.Name)
+                        {
+                            case CultivateEntryView.ZzzSkillNameAttack: zzzInfo.ZzzSkillAttackFrom = from; zzzInfo.ZzzSkillAttackTo = to; break;
+                            case CultivateEntryView.ZzzSkillNameDodge: zzzInfo.ZzzSkillDodgeFrom = from; zzzInfo.ZzzSkillDodgeTo = to; break;
+                            case CultivateEntryView.ZzzSkillNameSupport: zzzInfo.ZzzSkillSupportFrom = from; zzzInfo.ZzzSkillSupportTo = to; break;
+                            case CultivateEntryView.ZzzSkillNameSpecial: zzzInfo.ZzzSkillSpecialFrom = from; zzzInfo.ZzzSkillSpecialTo = to; break;
+                            case CultivateEntryView.ZzzSkillNameChain: zzzInfo.ZzzSkillChainFrom = from; zzzInfo.ZzzSkillChainTo = to; break;
+                            case CultivateEntryView.ZzzSkillNameCore: zzzInfo.ZzzSkillCoreFrom = from; zzzInfo.ZzzSkillCoreTo = to; break;
+                        }
+                    }
                 }
             }
 
+            // 按编辑后的等级/技能用内置静态表离线复算材料，成功后才落库，避免「数值变了材料没变」。
+            (bool recalculated, ImmutableArray<CalculateItem> recalculatedItems, ZzzMaterialFamilies families) =
+                await RecalculateZzzEntryAsync(entry, entryView, zzzInfo).ConfigureAwait(false);
+
+            if (!recalculated)
+            {
+                // 本地材料缓存为空（尚未拉取过代理人数据）时无法离线计算，重建条目让界面回到库内旧值。
+                await UpdateEntryCollectionAsync(Projects?.CurrentItem).ConfigureAwait(false);
+                return;
+            }
+
             await cultivationService.SaveEntryLevelInformationAsync(zzzInfo).ConfigureAwait(false);
+
+            if (families.PersistFamilies)
+            {
+                await cultivationService.SaveEntryZzzMaterialFamiliesAsync(
+                    entry.InnerId,
+                    families.Attribute,
+                    families.Profession,
+                    families.Boss,
+                    families.Weekly,
+                    families.Component).ConfigureAwait(false);
+            }
+
+            await cultivationService.ReplaceEntryItemsAsync(entry.InnerId, recalculatedItems).ConfigureAwait(false);
+
+            await taskContext.SwitchToMainThreadAsync();
+            messenger.Send(InfoBarMessage.Success(SH.ViewModelCultivationEntryModifySuccess));
+
+            await UpdateEntryCollectionAsync(Projects?.CurrentItem).ConfigureAwait(false);
+            return;
+        }
+
+        // 原神自定义材料计划：按编辑后的角色/技能/武器等级，用创建时保存的材料选择离线复算。
+        if (entry.Type is CultivateType.CustomAvatarMaterial or CultivateType.CustomWeaponMaterial)
+        {
+            if (entry.LevelInformation is not { } customInfo)
+            {
+                return;
+            }
+
+            static uint ClampToUint(double value, uint min, uint max)
+            {
+                return (uint)Math.Clamp(double.IsFinite(value) ? value : min, min, max);
+            }
+
+            AvatarPromotionDelta customDelta = new();
+            ImmutableArray<CalculateItem> customItems;
+
+            if (entry.Type is CultivateType.CustomAvatarMaterial)
+            {
+                customInfo.AvatarLevelFrom = ClampToUint(entryView.CustomAvatarLevelFrom, 1, 90);
+                customInfo.AvatarLevelTo = ClampToUint(entryView.CustomAvatarLevelTo, 1, 90);
+
+                if (entryView.CustomSkillEdits is { } skillEdits)
+                {
+                    foreach (ZzzSkillEdit skillEdit in skillEdits)
+                    {
+                        uint from = ClampToUint(skillEdit.From, 1, skillEdit.Max);
+                        uint to = ClampToUint(skillEdit.To, 1, skillEdit.Max);
+                        switch (skillEdit.Name)
+                        {
+                            case CultivateEntryView.GenshinSkillNameA: customInfo.SkillALevelFrom = from; customInfo.SkillALevelTo = to; break;
+                            case CultivateEntryView.GenshinSkillNameE: customInfo.SkillELevelFrom = from; customInfo.SkillELevelTo = to; break;
+                            case CultivateEntryView.GenshinSkillNameQ: customInfo.SkillQLevelFrom = from; customInfo.SkillQLevelTo = to; break;
+                        }
+                    }
+                }
+
+                customDelta.AvatarId = 1U;
+                customDelta.AvatarLevelCurrent = customInfo.AvatarLevelFrom;
+                customDelta.AvatarLevelTarget = customInfo.AvatarLevelTo;
+                customDelta.AvatarPromoteLevel = (uint)BaseValueInfoConverter.GetPromoteLevel(customInfo.AvatarLevelFrom, 100U, true);
+                customDelta.SkillList =
+                [
+                    new PromotionDelta { Id = 1U, LevelCurrent = customInfo.SkillALevelFrom, LevelTarget = customInfo.SkillALevelTo },
+                    new PromotionDelta { Id = 2U, LevelCurrent = customInfo.SkillELevelFrom, LevelTarget = customInfo.SkillELevelTo },
+                    new PromotionDelta { Id = 3U, LevelCurrent = customInfo.SkillQLevelFrom, LevelTarget = customInfo.SkillQLevelTo },
+                ];
+
+                CustomAvatarMaterialSelection? selection = CustomMaterialSelectionJson.DeserializeAvatar(entry.CustomSelectionJson);
+                if (selection is null || !selection.IsConfigured)
+                {
+                    // 旧版条目没有保存材料选择：按条目已有的材料 ID 反推，避免必须删除重建。
+                    selection = metadataContext is { } recoveryContext
+                        ? CustomMaterialSelectionRecovery.TryRecoverAvatar(entryView.Items.Select(static item => item.Entity.ItemId), recoveryContext)
+                        : null;
+                }
+
+                if (selection is null || !selection.IsConfigured)
+                {
+                    messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationEntryAddWarning));
+                    await UpdateEntryCollectionAsync(Projects?.CurrentItem).ConfigureAwait(false);
+                    return;
+                }
+
+                customItems = OfflineCalculator.CalculateCustomAvatarConsumption(customDelta, selection);
+            }
+            else
+            {
+                customInfo.WeaponLevelFrom = ClampToUint(entryView.CustomWeaponLevelFrom, 1, 90);
+                customInfo.WeaponLevelTo = ClampToUint(entryView.CustomWeaponLevelTo, 1, 90);
+
+                customDelta.Weapon = new PromotionDelta
+                {
+                    Id = 1U,
+                    LevelCurrent = customInfo.WeaponLevelFrom,
+                    LevelTarget = customInfo.WeaponLevelTo,
+                    WeaponPromoteLevel = (uint)BaseValueInfoConverter.GetPromoteLevel(customInfo.WeaponLevelFrom, 90U, true),
+                };
+
+                CustomWeaponMaterialSelection? selection = CustomMaterialSelectionJson.DeserializeWeapon(entry.CustomSelectionJson);
+                if (selection is null || !selection.IsConfigured)
+                {
+                    // 旧版条目没有保存材料选择：按条目已有的材料 ID 反推，避免必须删除重建。
+                    selection = metadataContext is { } recoveryContext
+                        ? CustomMaterialSelectionRecovery.TryRecoverWeapon(entryView.Items.Select(static item => item.Entity.ItemId), recoveryContext)
+                        : null;
+                }
+
+                if (selection is null || !selection.IsConfigured)
+                {
+                    messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationEntryAddWarning));
+                    await UpdateEntryCollectionAsync(Projects?.CurrentItem).ConfigureAwait(false);
+                    return;
+                }
+
+                customItems = OfflineCalculator.CalculateCustomWeaponConsumption(customDelta, selection);
+            }
+
+            if (customItems.IsEmpty)
+            {
+                messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationEntryAddNoConsumptionWarning));
+                await UpdateEntryCollectionAsync(Projects?.CurrentItem).ConfigureAwait(false);
+                return;
+            }
+
+            await cultivationService.SaveEntryLevelInformationAsync(customInfo).ConfigureAwait(false);
+            await cultivationService.ReplaceEntryItemsAsync(entry.InnerId, customItems).ConfigureAwait(false);
 
             await taskContext.SwitchToMainThreadAsync();
             messenger.Send(InfoBarMessage.Success(SH.ViewModelCultivationEntryModifySuccess));
@@ -1568,6 +1756,111 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
         CultivateProject? currentProject = Projects?.CurrentItem;
 
         await UpdateEntryCollectionAsync(currentProject).ConfigureAwait(false);
+    }
+
+    /// <summary>绝区零条目的材料族（<see cref="PersistFamilies"/>=true 时回写库内，便于下次编辑直接复用）。</summary>
+    private readonly record struct ZzzMaterialFamilies(bool PersistFamilies, uint Attribute, uint Profession, uint Boss, uint Weekly, uint Component);
+
+    /// <summary>
+    /// 按编辑后的等级/技能离线复算绝区零条目材料：
+    /// 材料族优先取条目已持久化的 id，旧条目从现有材料反推；
+    /// 真实代理人/音擎的材料族由创建时的云端结果推断（与自定义条目同一套静态消耗表）。
+    /// </summary>
+    private async ValueTask<(bool Succeeded, ImmutableArray<CalculateItem> Items, ZzzMaterialFamilies Families)> RecalculateZzzEntryAsync(
+        CultivateEntry entry,
+        CultivateEntryView entryView,
+        CultivateEntryLevelInformation zzzInfo)
+    {
+        switch (entry.Type)
+        {
+            case CultivateType.CustomZZZAvatarMaterial:
+            case CultivateType.ZZZAvatar:
+                {
+                    uint attribute = entry.ZzzAttributeMaterialId is not 0U ? entry.ZzzAttributeMaterialId : InferZzzMaterialFamily(entryView, static id => id / 100 is 1001U);
+                    uint profession = entry.ZzzProfessionMaterialId is not 0U ? entry.ZzzProfessionMaterialId : InferZzzMaterialFamily(entryView, static id => id / 100 is 1002U);
+                    uint boss = entry.ZzzBossMaterialId is not 0U ? entry.ZzzBossMaterialId : InferZzzMaterialFamily(entryView, static id => id is >= 110500U and <= 110599U);
+                    uint weekly = entry.ZzzWeeklyBossMaterialId is not 0U ? entry.ZzzWeeklyBossMaterialId : InferZzzMaterialFamily(entryView, static id => id is >= 110001U and <= 110099U);
+
+                    ZZZCustomMaterialPlanResult.AvatarPlan plan = new()
+                    {
+                        AvatarLevelFrom = zzzInfo.AvatarLevelFrom,
+                        AvatarLevelTo = zzzInfo.AvatarLevelTo,
+                        Skills = new ZzzSkillLevelValues
+                        {
+                            AttackFrom = zzzInfo.ZzzSkillAttackFrom,
+                            AttackTo = zzzInfo.ZzzSkillAttackTo,
+                            DodgeFrom = zzzInfo.ZzzSkillDodgeFrom,
+                            DodgeTo = zzzInfo.ZzzSkillDodgeTo,
+                            SupportFrom = zzzInfo.ZzzSkillSupportFrom,
+                            SupportTo = zzzInfo.ZzzSkillSupportTo,
+                            SpecialFrom = zzzInfo.ZzzSkillSpecialFrom,
+                            SpecialTo = zzzInfo.ZzzSkillSpecialTo,
+                            ChainFrom = zzzInfo.ZzzSkillChainFrom,
+                            ChainTo = zzzInfo.ZzzSkillChainTo,
+                            CoreFrom = zzzInfo.ZzzSkillCoreFrom,
+                            CoreTo = zzzInfo.ZzzSkillCoreTo,
+                        },
+                        AttributeMaterialId = attribute,
+                        ProfessionMaterialId = profession,
+                        BossMaterialId = boss,
+                        WeeklyBossMaterialId = weekly,
+                    };
+
+                    (bool succeed, ImmutableArray<CalculateItem> items) = await zzzCultivationMetadataService
+                        .CalcCustomAvatarPlanAsync(plan)
+                        .ConfigureAwait(false);
+
+                    return (succeed, items, new(true, attribute, profession, boss, weekly, 0U));
+                }
+
+            case CultivateType.CustomZZZWeaponMaterial:
+            case CultivateType.ZZZWeapon:
+                {
+                    uint component = entry.ZzzComponentMaterialId is not 0U ? entry.ZzzComponentMaterialId : InferZzzMaterialFamily(entryView, static id => id / 100 is 1010U);
+
+                    // 真实音擎按元数据里的稀有度选经验/改造表；自定义计划无稀有度，默认 S 级。
+                    string rank = "S";
+                    if (entry.Type is CultivateType.ZZZWeapon
+                        && await GetCurrentMetadataContextAsync().ConfigureAwait(false) is IZZZCultivationMetadataContext zzzContext
+                        && zzzContext.GetZzzWeapon(entry.Id) is { } weaponInfo
+                        && !string.IsNullOrEmpty(weaponInfo.Rarity))
+                    {
+                        rank = weaponInfo.Rarity;
+                    }
+
+                    ZZZCustomMaterialPlanResult.WeaponPlan plan = new()
+                    {
+                        WeaponLevelFrom = zzzInfo.WeaponLevelFrom,
+                        WeaponLevelTo = zzzInfo.WeaponLevelTo,
+                        ProfessionMaterialId = component,
+                        Rank = rank,
+                    };
+
+                    (bool succeed, ImmutableArray<CalculateItem> items) = await zzzCultivationMetadataService
+                        .CalcCustomWeaponPlanAsync(plan)
+                        .ConfigureAwait(false);
+
+                    return (succeed, items, new(true, 0U, 0U, 0U, 0U, component));
+                }
+
+            default:
+                return (false, default, default);
+        }
+    }
+
+    /// <summary>旧版本条目未持久化材料族时，从条目现有材料 id 反推族（同族任一档位即可）。</summary>
+    private static uint InferZzzMaterialFamily(CultivateEntryView entryView, Func<uint, bool> belongsToFamily)
+    {
+        foreach (CultivateItemView item in entryView.Items)
+        {
+            uint itemId = item.Entity.ItemId;
+            if (belongsToFamily(itemId))
+            {
+                return itemId;
+            }
+        }
+
+        return 0U;
     }
 
     [Command("NavigateToPageCommand")]

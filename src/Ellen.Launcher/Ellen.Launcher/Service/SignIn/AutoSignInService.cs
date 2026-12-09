@@ -7,6 +7,7 @@ using Ellen.Launcher.Core.LifeCycle;
 using Ellen.Launcher.Core.Setting;
 using Ellen.Launcher.Factory.ContentDialog;
 using Ellen.Launcher.Service.User;
+using Ellen.Launcher.ViewModel.SignIn;
 using Ellen.Launcher.ViewModel.User;
 using Ellen.Launcher.Web.Hoyolab.Takumi.Event.BbsSignReward;
 using Ellen.Launcher.Web.Response;
@@ -22,6 +23,7 @@ public sealed partial class AutoSignInService : IAutoSignInService
 {
     private readonly IServiceProvider serviceProvider;
     private readonly ITaskContext taskContext;
+    private readonly IMessenger messenger;
 
     private int hasRun;
 
@@ -116,6 +118,13 @@ public sealed partial class AutoSignInService : IAutoSignInService
         {
             // 中途被取消或抛异常也要把已经确认过的角色写回去，下次启动才不会重复签。
             changed = ledger.Save();
+        }
+
+        if (changed)
+        {
+            // 自动签到通常晚于首页签到卡片加载：不通知刷新的话首屏会一直显示「未签到」，
+            // 必须等下次启动重新拉状态才看得到签到结果。
+            messenger.Send(SignInCompletedMessage.Instance);
         }
 
         if (failures.Count is 0)

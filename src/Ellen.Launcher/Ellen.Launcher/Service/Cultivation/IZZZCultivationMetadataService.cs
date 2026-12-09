@@ -1,4 +1,4 @@
-﻿// Copyright (c) DGP Studio. All rights reserved.
+﻿﻿﻿﻿﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Ellen.Launcher.Model.Entity;
@@ -14,15 +14,21 @@ public interface IZZZCultivationMetadataService
 {
     ValueTask<ImmutableArray<ZZZCalculateAvatarBasic>> GetAvatarListAsync(CancellationToken token = default);
 
+    /// <summary>
+    /// 获取代理人基础列表；<paramref name="forceRefresh"/> 为 true 时绕过进程内缓存重新拉取，
+    /// 用于游戏更新后自动纳入新代理人及其新材料。
+    /// </summary>
+    ValueTask<ImmutableArray<ZZZCalculateAvatarBasic>> GetAvatarListAsync(bool forceRefresh, CancellationToken token = default);
+
     ValueTask<(bool Succeed, ImmutableArray<CalculateItem> Items)> CalcAvatarAsync(uint avatarId, CancellationToken token = default);
 
     /// <summary>
-    /// 自定义代理人材料计划：用参考代理人 + 用户模板调云端 avatar_calc，再按所选材料族重映射消耗。
+    /// 代理人材料计划（自定义/真实通用）：按等级、六类技能等级与所选材料族，用内置静态消耗表离线计算。
     /// </summary>
     ValueTask<(bool Succeed, ImmutableArray<CalculateItem> Items)> CalcCustomAvatarPlanAsync(ZZZCustomMaterialPlanResult.AvatarPlan plan, CancellationToken token = default);
 
     /// <summary>
-    /// 自定义音擎材料计划：avatar 消耗置零 + 参考音擎 weapon_info 调云端 avatar_calc，再按所选组件族重映射消耗。
+    /// 音擎材料计划（自定义/真实通用）：按稀有度、等级与所选组件族，用内置静态消耗表离线计算。
     /// </summary>
     ValueTask<(bool Succeed, ImmutableArray<CalculateItem> Items)> CalcCustomWeaponPlanAsync(ZZZCustomMaterialPlanResult.WeaponPlan plan, CancellationToken token = default);
 

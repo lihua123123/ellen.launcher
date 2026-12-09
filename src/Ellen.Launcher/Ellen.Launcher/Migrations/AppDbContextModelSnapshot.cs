@@ -211,6 +211,9 @@ namespace Ellen.Launcher.Migrations
                     b.Property<string>("CustomName")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CustomSelectionJson")
+                        .HasColumnType("TEXT");
+
                     b.Property<uint>("Id")
                         .HasColumnType("INTEGER");
 
@@ -218,6 +221,21 @@ namespace Ellen.Launcher.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzAttributeMaterialId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzBossMaterialId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzComponentMaterialId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzProfessionMaterialId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ZzzWeeklyBossMaterialId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("InnerId");

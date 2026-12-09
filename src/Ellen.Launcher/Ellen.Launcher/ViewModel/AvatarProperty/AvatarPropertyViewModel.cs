@@ -1,4 +1,4 @@
-﻿// Copyright (c) DGP Studio. All rights reserved.
+﻿﻿﻿﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -62,6 +62,10 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
     private bool suppressZZZRoleChanged;
     private bool wasZZZSummaryVisible;
     private int zzzLoadGeneration;
+
+    /// <summary>缓存命中后自动校准新代理人的最小间隔，避免页面来回切换时反复请求游戏记录接口。</summary>
+    private const long ZzzAutoRefreshIntervalMilliseconds = 5 * 60 * 1000;
+    private long lastZzzAutoRefreshTimestamp;
     private ImmutableArray<NameValue<AvatarPropertySortDescriptionKind>>? genshinSortDescriptionKinds;
     private ImmutableArray<NameValue<AvatarPropertySortDescriptionKind>>? zzzSortDescriptionKinds;
     private NameValue<AvatarPropertySortDescriptionKind>? sortDescriptionKind;
@@ -587,10 +591,12 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
                 return;
             }
 
-            // 缓存是持久数据：有缓存就直接显示并停止自动联网，
-            // 只有点击「同步角色信息」才会带 forceRefresh 强制更新。
+            // 缓存是持久数据：有缓存先直接显示；随后做一次轻量校准，
+            // 只拉取代理人基础列表，发现新版本 / 新抽到的代理人时再补拉其详情并合并。
             if (!forceRefresh && cacheApplied)
             {
+                await SetZZZLoadingAsync(false).ConfigureAwait(false);
+                await TryRefreshNewZZZAgentsAsync(userAndUid, role, cache!, loadGeneration).ConfigureAwait(false);
                 return;
             }
 
@@ -740,6 +746,164 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
             {
                 await SetZZZLoadingAsync(false).ConfigureAwait(false);
             }
+        }
+    }
+
+    /// <summary>
+    /// 缓存命中后的轻量自动校准：只请求代理人基础列表，与缓存比对；
+    /// 发现新代理人（新版本上线 / 新抽到）时仅为这些新条目补拉详情与 wiki 素材，合并进列表与缓存。
+    /// 没有新代理人时不触发任何 UI 重建，也不会重复拉取旧代理人的详情。
+    /// </summary>
+    private async ValueTask TryRefreshNewZZZAgentsAsync(UserAndUid userAndUid, ZZZUserGameRole role, ZZZAvatarCache cache, int generation)
+    {
+        long now = Environment.TickCount64;
+        if (now - Interlocked.Read(ref lastZzzAutoRefreshTimestamp) < ZzzAutoRefreshIntervalMilliseconds)
+        {
+            return;
+        }
+
+        Interlocked.Exchange(ref lastZzzAutoRefreshTimestamp, now);
+
+        try
+        {
+            Response<ZZZAvatarListWrapper<ZZZAvatarBasic>>? fetchedResponse = await FetchZZZAgentsWithDeviceFpRetryAsync(userAndUid, role, generation).ConfigureAwait(false);
+            if (fetchedResponse is null || !IsCurrentZZZLoad(generation))
+            {
+                return;
+            }
+
+            if (!ResponseValidator.TryValidateWithoutUINotification(fetchedResponse, scopeContext.ServiceProvider, out ZZZAvatarListWrapper<ZZZAvatarBasic>? basicWrapper))
+            {
+                // 缓存已经展示，校准失败时静默等待下次启动或用户手动同步。
+                return;
+            }
+
+            ZZZAvatarBasic[] basics = [.. basicWrapper.List];
+            HashSet<int> cachedIds = [.. cache.Agents.Select(static agent => agent.Id)];
+            ZZZAvatarBasic[] newAvatars = [.. basics.Where(basic => !cachedIds.Contains(basic.Id))];
+            if (newAvatars.Length is 0)
+            {
+                return;
+            }
+
+            logger.LogInformation("ZZZ avatar auto refresh: {Count} new agent(s) detected for {Uid}.", newAvatars.Length, role.GameUid);
+
+            ConcurrentDictionary<int, string> detailsJson = [];
+            ConcurrentDictionary<uint, ZZZFullAgent> newDetails = [];
+            ConcurrentDictionary<string, ZZZWikiAssetCache> wikiAssets = new(StringComparer.Ordinal);
+            ConcurrentDictionary<int, AvatarView> newViews = [];
+            using SemaphoreSlim gate = new(2);
+            await Task.WhenAll(newAvatars.Select(async basic =>
+            {
+                await gate.WaitAsync(CancellationToken).ConfigureAwait(false);
+                try
+                {
+                    Response<JsonElement> detailResponse = await scopeContext.ZZZGameRecordClient
+                        .GetZZZAgentInfoAsync(userAndUid.User, role.GameUid, role.Region, basic.Id, CancellationToken)
+                        .ConfigureAwait(false);
+
+                    if (detailResponse.ReturnCode is 0 && detailResponse.Data.ValueKind is JsonValueKind.Object)
+                    {
+                        try
+                        {
+                            ZZZAvatarListWrapper<ZZZFullAgent>? wrapper = detailResponse.Data.Deserialize<ZZZAvatarListWrapper<ZZZFullAgent>>();
+                            if (wrapper?.List.FirstOrDefault() is { } fullAgent)
+                            {
+                                ZZZAgentWikiAssets assets = await scopeContext.ZZZCinemaImageService
+                                    .GetAgentAssetsAsync(basic.Name, CancellationToken)
+                                    .ConfigureAwait(false);
+                                SaveWikiAssets(wikiAssets, basic.Name, assets);
+                                detailsJson[basic.Id] = detailResponse.Data.GetRawText();
+                                newDetails[(uint)fullAgent.Id] = fullAgent;
+                                AvatarView fullView = ZZZAvatarViewFactory.Create(fullAgent, assets.SkillIcons);
+                                if (SelectCinemaImage(assets.CinemaImages, fullAgent.Rank) is { } cinema)
+                                {
+                                    fullView.NameCard = cinema;
+                                }
+
+                                newViews[basic.Id] = fullView;
+                                return;
+                            }
+                        }
+                        catch
+                        {
+                            // 单条详情解析失败时退回简略数据。
+                        }
+                    }
+
+                    ZZZAgentWikiAssets basicAssets = await scopeContext.ZZZCinemaImageService
+                        .GetAgentAssetsAsync(basic.Name, CancellationToken)
+                        .ConfigureAwait(false);
+                    SaveWikiAssets(wikiAssets, basic.Name, basicAssets);
+                    AvatarView basicView = ZZZAvatarViewFactory.CreateBasic(basic);
+                    if (SelectCinemaImage(basicAssets.CinemaImages, basic.Rank) is { } basicCinema)
+                    {
+                        basicView.NameCard = basicCinema;
+                    }
+
+                    newViews[basic.Id] = basicView;
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch (Exception ex)
+                {
+                    logger.LogDebug(ex, "Failed to refresh new ZZZ agent {AgentId}.", basic.Id);
+                }
+                finally
+                {
+                    gate.Release();
+                }
+            })).ConfigureAwait(false);
+
+            if (!IsCurrentZZZLoad(generation) || newViews.IsEmpty)
+            {
+                return;
+            }
+
+            Dictionary<uint, ZZZFullAgent> agentDetails = [];
+            AvatarView[] views = new AvatarView[basics.Length];
+            for (int index = 0; index < basics.Length; index++)
+            {
+                ZZZAvatarBasic basic = basics[index];
+                if (newViews.TryGetValue(basic.Id, out AvatarView? newView))
+                {
+                    views[index] = newView;
+                    continue;
+                }
+
+                (AvatarView cachedView, ZZZFullAgent? cachedAgent) = CreateViewFromCache(basic, cache);
+                views[index] = cachedView;
+                if (cachedAgent is not null)
+                {
+                    agentDetails[(uint)cachedAgent.Id] = cachedAgent;
+                }
+            }
+
+            foreach ((uint id, ZZZFullAgent agent) in newDetails)
+            {
+                agentDetails[id] = agent;
+            }
+
+            if (!await ApplyZZZViewsAsync(views, agentDetails, generation).ConfigureAwait(false))
+            {
+                return;
+            }
+
+            await scopeContext.TaskContext.SwitchToBackgroundAsync();
+            if (!IsCurrentZZZLoad(generation))
+            {
+                return;
+            }
+
+            SaveMergedZZZCache(cache, role, basics, detailsJson, wikiAssets);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to auto refresh ZZZ avatar cache for {Uid}.", role.GameUid);
         }
     }
 

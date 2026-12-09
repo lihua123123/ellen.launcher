@@ -233,8 +233,8 @@
                         <ItemsControl ItemTemplate="{StaticResource FlyoutSkillTemplate}" ItemsSource="{Binding Avatar.Skills}"/>
                     </StackPanel>
 
-                    <!--  ZZZ section：绝区零条目（Avatar/Weapon 为 null，与此处互斥显示）  -->
-                    <StackPanel Grid.Row="0" Visibility="{Binding ZzzSkillEdits, Converter={StaticResource EmptyObjectToVisibilityConverter}}">
+                    <!--  ZZZ section：绝区零条目（等级行常显；代理人另有六技能行）  -->
+                    <StackPanel Grid.Row="0" Visibility="{Binding IsZzzEditable}">
                         <Grid
                             Padding="8"
                             ColumnSpacing="6"
@@ -286,6 +286,115 @@
                                 Value="{Binding ZzzLevelTo, Mode=TwoWay}"/>
                         </Grid>
                         <ItemsControl ItemTemplate="{StaticResource ZzzFlyoutSkillEditTemplate}" ItemsSource="{Binding ZzzSkillEdits}"/>
+                    </StackPanel>
+
+                    <!--  原神自定义角色：等级 + A/E/Q 天赋翻面编辑  -->
+                    <StackPanel Grid.Row="0" Visibility="{Binding IsCustomAvatarEditable}">
+                        <Grid
+                            Padding="8"
+                            ColumnSpacing="6"
+                            Style="{ThemeResource GridCardStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto"/>
+                                <ColumnDefinition Width="160"/>
+                                <ColumnDefinition Width="auto"/>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="auto"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0" Width="32" Height="32">
+                                <Ellipse
+                                    Fill="{ThemeResource ControlFillColorDefaultBrush}"
+                                    StrokeThickness="1"
+                                    Stroke="{ThemeResource ControlStrokeColorDefaultBrush}"/>
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="Lv"/>
+                            </Grid>
+                            <TextBlock
+                                Grid.Column="1"
+                                Margin="16,0,0,0"
+                                VerticalAlignment="Center"
+                                Text="等级"/>
+                            <NumberBox
+                                Grid.Column="3"
+                                MinWidth="80"
+                                VerticalAlignment="Center"
+                                Maximum="90"
+                                Minimum="1"
+                                SpinButtonPlacementMode="Inline"
+                                Value="{Binding CustomAvatarLevelFrom, Mode=TwoWay}"/>
+                            <FontIcon
+                                Grid.Column="4"
+                                Margin="4,0"
+                                FontSize="12"
+                                Glyph="&#xEBE7;"/>
+                            <NumberBox
+                                Grid.Column="5"
+                                MinWidth="80"
+                                VerticalAlignment="Center"
+                                Maximum="90"
+                                Minimum="1"
+                                SpinButtonPlacementMode="Inline"
+                                Value="{Binding CustomAvatarLevelTo, Mode=TwoWay}"/>
+                        </Grid>
+                        <ItemsControl ItemTemplate="{StaticResource ZzzFlyoutSkillEditTemplate}" ItemsSource="{Binding CustomSkillEdits}"/>
+                    </StackPanel>
+
+                    <!--  原神自定义武器：等级翻面编辑  -->
+                    <StackPanel Grid.Row="1" Visibility="{Binding IsCustomWeaponEditable}">
+                        <Grid
+                            Padding="8"
+                            ColumnSpacing="6"
+                            Style="{ThemeResource GridCardStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="auto"/>
+                                <ColumnDefinition Width="160"/>
+                                <ColumnDefinition Width="auto"/>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="auto"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0" Width="32" Height="32">
+                                <Ellipse
+                                    Fill="{ThemeResource ControlFillColorDefaultBrush}"
+                                    StrokeThickness="1"
+                                    Stroke="{ThemeResource ControlStrokeColorDefaultBrush}"/>
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="Lv"/>
+                            </Grid>
+                            <TextBlock
+                                Grid.Column="1"
+                                Margin="16,0,0,0"
+                                VerticalAlignment="Center"
+                                Text="等级"/>
+                            <NumberBox
+                                Grid.Column="3"
+                                MinWidth="80"
+                                VerticalAlignment="Center"
+                                Maximum="90"
+                                Minimum="1"
+                                SpinButtonPlacementMode="Inline"
+                                Value="{Binding CustomWeaponLevelFrom, Mode=TwoWay}"/>
+                            <FontIcon
+                                Grid.Column="4"
+                                Margin="4,0"
+                                FontSize="12"
+                                Glyph="&#xEBE7;"/>
+                            <NumberBox
+                                Grid.Column="5"
+                                MinWidth="80"
+                                VerticalAlignment="Center"
+                                Maximum="90"
+                                Minimum="1"
+                                SpinButtonPlacementMode="Inline"
+                                Value="{Binding CustomWeaponLevelTo, Mode=TwoWay}"/>
+                        </Grid>
                     </StackPanel>
 
                     <!--  Weapon section  -->

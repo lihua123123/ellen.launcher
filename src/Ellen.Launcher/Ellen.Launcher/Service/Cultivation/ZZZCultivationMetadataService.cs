@@ -1,4 +1,4 @@
-﻿// Copyright (c) DGP Studio. All rights reserved.
+﻿﻿﻿﻿﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
 using Ellen.Launcher.Model.Entity;
@@ -66,14 +66,24 @@ public sealed partial class ZZZCultivationMetadataService : IZZZCultivationMetad
     [GeneratedConstructor]
     public partial ZZZCultivationMetadataService(IServiceProvider serviceProvider);
 
-    public async ValueTask<ImmutableArray<ZZZCalculateAvatarBasic>> GetAvatarListAsync(CancellationToken token = default)
+    public ValueTask<ImmutableArray<ZZZCalculateAvatarBasic>> GetAvatarListAsync(CancellationToken token = default)
+    {
+        return GetAvatarListAsync(forceRefresh: false, token);
+    }
+
+    /// <summary>
+    /// 获取代理人基础列表。<paramref name="forceRefresh"/> 为 true 时绕过进程内缓存重新拉取：
+    /// 游戏更新后云端列表会新增代理人，长时间运行的进程只有刷新后才能拿到新代理人及其新材料。
+    /// </summary>
+    public async ValueTask<ImmutableArray<ZZZCalculateAvatarBasic>> GetAvatarListAsync(bool forceRefresh, CancellationToken token = default)
     {
         await taskContext.SwitchToBackgroundAsync();
 
         ImmutableArray<ZZZCalculateAvatarBasic> list = default;
         using (await avatarListLock.LockAsync().ConfigureAwait(false))
         {
-            if (avatarListCache is { } cached && !cached.IsDefaultOrEmpty)
+            ImmutableArray<ZZZCalculateAvatarBasic> cached = avatarListCache is { IsDefaultOrEmpty: false } value ? value : default;
+            if (!cached.IsDefaultOrEmpty && !forceRefresh)
             {
                 return cached;
             }
@@ -87,12 +97,12 @@ public sealed partial class ZZZCultivationMetadataService : IZZZCultivationMetad
 
             if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
             {
-                return default;
+                return cached;
             }
 
             if (await GetFirstZZZGameRoleAsync(userAndUid.User, token).ConfigureAwait(false) is not { } role)
             {
-                return default;
+                return cached;
             }
 
             using (IServiceScope scope = serviceScopeFactory.CreateScope())
@@ -105,7 +115,7 @@ public sealed partial class ZZZCultivationMetadataService : IZZZCultivationMetad
 
                 if (list.IsDefaultOrEmpty)
                 {
-                    return default;
+                    return cached;
                 }
 
                 // 条目卡头像与「我的角色」页同源：游戏记录的 role_square_url（横幅图 group_icon_path 仅作回落）。
@@ -221,175 +231,40 @@ public sealed partial class ZZZCultivationMetadataService : IZZZCultivationMetad
     {
         await taskContext.SwitchToBackgroundAsync();
 
-        // 技能顺序（skill_type）：0 普攻 / 1 特殊 / 2 闪避 / 3 连携 / 5 核心 / 6 支援。
-        ZZZAvatarCalcPlan calcPlan = new()
-        {
-            AvatarCurrentLevel = plan.AvatarLevelFrom,
-            AvatarLevel = plan.AvatarLevelTo,
-            Skills =
-            [
-                (0U, plan.Skills.AttackTo, plan.Skills.AttackFrom),
-                (1U, plan.Skills.SpecialTo, plan.Skills.SpecialFrom),
-                (2U, plan.Skills.DodgeTo, plan.Skills.DodgeFrom),
-                (3U, plan.Skills.ChainTo, plan.Skills.ChainFrom),
-                (5U, plan.Skills.CoreTo, plan.Skills.CoreFrom),
-                (6U, plan.Skills.SupportTo, plan.Skills.SupportFrom),
-            ],
-        };
-
-        (bool succeed, Dictionary<uint, ZZZCalculateConsumeItem> merged, ImmutableDictionary<MaterialId, Material> idMaterialMap) =
-            await CalcCustomConsumeAsync(calcPlan, weaponOnly: false, token).ConfigureAwait(false);
-
-        if (!succeed)
+        ImmutableDictionary<MaterialId, Material>? idMaterialMap = await GetMaterialMapAsync().ConfigureAwait(false);
+        if (idMaterialMap is null)
         {
             return default;
         }
 
-        if (merged.Count is 0)
-        {
-            return (true, []);
-        }
-
-        return (true, ZZZCustomPlanCalculator.CalculateAvatarConsumption(idMaterialMap, merged.Values, plan));
+        return (true, ZzzOfflineCalculator.CalculateAvatarConsumption(idMaterialMap, plan));
     }
 
     public async ValueTask<(bool Succeed, ImmutableArray<CalculateItem> Items)> CalcCustomWeaponPlanAsync(ZZZCustomMaterialPlanResult.WeaponPlan plan, CancellationToken token = default)
     {
         await taskContext.SwitchToBackgroundAsync();
 
-        // 参考音擎：任一音擎的组件消耗量只与等级段有关；无缓存音擎时用 14155（placeholder）兜底。
-        uint referenceWeaponId;
+        ImmutableDictionary<MaterialId, Material>? idMaterialMap = await GetMaterialMapAsync().ConfigureAwait(false);
+        if (idMaterialMap is null)
+        {
+            return default;
+        }
+
+        return (true, ZzzOfflineCalculator.CalculateWeaponConsumption(idMaterialMap, plan));
+    }
+
+    /// <summary>取本地已收割的材料元数据字典（离线计算用）；缓存为空时返回 null。</summary>
+    private async ValueTask<ImmutableDictionary<MaterialId, Material>?> GetMaterialMapAsync()
+    {
         using (await harvestedMaterialsLock.LockAsync().ConfigureAwait(false))
         {
             await EnsureMaterialCacheLoadedAsync().ConfigureAwait(false);
-            referenceWeaponId = weapons.Keys.FirstOrDefault();
-        }
-
-        if (referenceWeaponId is 0U)
-        {
-            referenceWeaponId = 14155U;
-        }
-
-        // avatar 消耗置零（current=target=1、技能全 1），只取 weapon_consume。
-        ZZZAvatarCalcPlan calcPlan = new()
-        {
-            AvatarCurrentLevel = 1,
-            AvatarLevel = 1,
-            Skills =
-            [
-                (0U, 1U, 1U),
-                (1U, 1U, 1U),
-                (2U, 1U, 1U),
-                (3U, 1U, 1U),
-                (5U, 1U, 1U),
-                (6U, 1U, 1U),
-            ],
-            Weapon = new ZZZAvatarCalcWeaponPlan
+            if (harvestedMaterials.Count is 0)
             {
-                WeaponId = referenceWeaponId,
-                Level = plan.WeaponLevelTo,
-                InitLevel = plan.WeaponLevelFrom,
-                Promotes = 0U,
-            },
-        };
-
-        (bool succeed, Dictionary<uint, ZZZCalculateConsumeItem> merged, ImmutableDictionary<MaterialId, Material> idMaterialMap) =
-            await CalcCustomConsumeAsync(calcPlan, weaponOnly: true, token).ConfigureAwait(false);
-
-        if (!succeed)
-        {
-            return default;
-        }
-
-        if (merged.Count is 0)
-        {
-            return (true, []);
-        }
-
-        return (true, ZZZCustomPlanCalculator.CalculateWeaponConsumption(idMaterialMap, merged.Values, plan));
-    }
-
-    /// <summary>
-    /// 自定义计划的云端消耗核心：用参考代理人执行 <paramref name="calcPlan"/>，合并（音擎侧只取
-    /// weapon_consume，其余取 avatar_consume + skill_consume）并收割元数据，返回合并消耗与材料字典。
-    /// </summary>
-    private async ValueTask<(bool Succeed, Dictionary<uint, ZZZCalculateConsumeItem> Merged, ImmutableDictionary<MaterialId, Material> IdMaterialMap)> CalcCustomConsumeAsync(ZZZAvatarCalcPlan calcPlan, bool weaponOnly, CancellationToken token = default)
-    {
-        if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
-        {
-            messenger.Send(InfoBarMessage.Warning(SH.MustSelectUserAndUid));
-            return default;
-        }
-
-        if (await GetFirstZZZGameRoleAsync(userAndUid.User, token).ConfigureAwait(false) is not { } role)
-        {
-            messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationZZZNoGameRoleWarning));
-            return default;
-        }
-
-        ImmutableArray<ZZZCalculateAvatarBasic> avatarList = await GetAvatarListAsync(token).ConfigureAwait(false);
-        if (avatarList.IsDefaultOrEmpty)
-        {
-            messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationZZZNoGameRoleWarning));
-            return default;
-        }
-
-        using (IServiceScope scope = serviceScopeFactory.CreateScope())
-        {
-            ZZZCalculateClient calculateClient = scope.ServiceProvider.GetRequiredService<ZZZCalculateClient>();
-
-            // 消耗量只与等级段有关、与代理人无关：用列表里的参考代理人执行计划。
-            Response<ZZZAvatarCalcConsumption> resp = await calculateClient
-                .AvatarCalcAsync(userAndUid.User, role.GameUid, role.Region, avatarList[0].Avatar.Id, calcPlan, token)
-                .ConfigureAwait(false);
-
-            if (!ResponseValidator.TryValidate(resp, scope.ServiceProvider, out ZZZAvatarCalcConsumption? consumption))
-            {
-                return default;
+                return null;
             }
 
-            Dictionary<uint, ZZZCalculateConsumeItem> merged = [];
-            bool harvested = false;
-            ImmutableDictionary<MaterialId, Material> idMaterialMap;
-            using (await harvestedMaterialsLock.LockAsync().ConfigureAwait(false))
-            {
-                await EnsureMaterialCacheLoadedAsync().ConfigureAwait(false);
-
-                if (weaponOnly)
-                {
-                    foreach (ref readonly ZZZCalculateConsumeItem item in consumption.WeaponConsume.AsSpan())
-                    {
-                        MergeConsumeItem(merged, item);
-                    }
-                }
-                else
-                {
-                    foreach (ref readonly ZZZCalculateConsumeItem item in consumption.AvatarConsume.AsSpan())
-                    {
-                        MergeConsumeItem(merged, item);
-                    }
-
-                    foreach (ref readonly ZZZCalculateConsumeItem item in consumption.SkillConsume.AsSpan())
-                    {
-                        MergeConsumeItem(merged, item);
-                    }
-                }
-
-                foreach (ZZZCalculateConsumeItem item in merged.Values)
-                {
-                    harvested |= HarvestMaterial(item);
-                }
-
-                if (harvested)
-                {
-                    SaveMaterialCache();
-                }
-
-                idMaterialMap = ImmutableDictionary.CreateRange(harvestedMaterials.Select(pair => KeyValuePair.Create((MaterialId)pair.Key, pair.Value)));
-            }
-
-            // merged 为空（等级无变化等）也按成功返回，由调用方按空消耗处理。
-            return (true, merged, idMaterialMap);
+            return ImmutableDictionary.CreateRange(harvestedMaterials.Select(pair => KeyValuePair.Create((MaterialId)pair.Key, pair.Value)));
         }
     }
 
@@ -474,7 +349,9 @@ public sealed partial class ZZZCultivationMetadataService : IZZZCultivationMetad
             return;
         }
 
-        ImmutableArray<ZZZCalculateAvatarBasic> avatarList = await GetAvatarListAsync(token).ConfigureAwait(false);
+        // 强制刷新云端代理人列表：游戏更新后新增的代理人及其新材料只有重新拉列表才能被遍历收割，
+        // 否则长时间运行的进程会一直沿用旧列表，新材料永远进不了本地素材缓存。
+        ImmutableArray<ZZZCalculateAvatarBasic> avatarList = await GetAvatarListAsync(forceRefresh: true, token).ConfigureAwait(false);
         if (avatarList.IsDefaultOrEmpty)
         {
             messenger.Send(InfoBarMessage.Warning(SH.ViewModelCultivationZZZNoGameRoleWarning));
@@ -936,7 +813,11 @@ public sealed partial class ZZZCultivationMetadataService : IZZZCultivationMetad
 
     private bool HarvestMaterial(ZZZCalculateConsumeItem item)
     {
-        if (harvestedMaterials.ContainsKey(item.Id))
+        // 已有完整素材（名称 + 图标）时跳过；只有占位/残缺记录才用云端返回补齐，
+        // 这样新版本材料或旧缓存里缺字段的条目都能自动拿到名称与图标。
+        if (harvestedMaterials.TryGetValue(item.Id, out Material? existed)
+            && !string.IsNullOrEmpty(existed.Name)
+            && !string.IsNullOrEmpty(existed.Icon))
         {
             return false;
         }

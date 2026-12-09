@@ -19,4 +19,18 @@ public sealed class InputConsumption
     public required LevelInformation LevelInformation { get; init; }
 
     public required ConsumptionSaveStrategyKind Strategy { get; init; }
+
+    // 原神自定义材料计划所选材料种类（JSON，仅 CustomAvatarMaterial / CustomWeaponMaterial 使用）。
+    public string? CustomSelectionJson { get; init; }
+
+    // 绝区零自定义材料计划所选材料族（仅 CustomZZZAvatarMaterial / CustomZZZWeaponMaterial 使用）。
+    public uint ZzzAttributeMaterialId { get; init; }
+
+    public uint ZzzProfessionMaterialId { get; init; }
+
+    public uint ZzzBossMaterialId { get; init; }
+
+    public uint ZzzWeeklyBossMaterialId { get; init; }
+
+    public uint ZzzComponentMaterialId { get; init; }
 }

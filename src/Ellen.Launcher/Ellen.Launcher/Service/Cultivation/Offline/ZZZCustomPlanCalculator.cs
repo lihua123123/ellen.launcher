@@ -243,5 +243,8 @@ public sealed record ZZZCustomMaterialPlanResult(ZZZCustomMaterialPlanResult.Ava
 
         /// <summary>组件系列（所选系列任一档位 id）。</summary>
         public required uint ProfessionMaterialId { get; init; }
+
+        /// <summary>音擎稀有度（S/A/B），决定经验表与改造消耗；自定义计划默认 S 级。</summary>
+        public string Rank { get; init; } = "S";
     }
 }

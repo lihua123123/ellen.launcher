@@ -66,6 +66,23 @@ public sealed partial class CultivationRepository : ICultivationRepository
         this.Update(entry);
     }
 
+    public void UpdateCultivateEntryZzzMaterialFamilies(
+        Guid entryId,
+        uint attributeMaterialId,
+        uint professionMaterialId,
+        uint bossMaterialId,
+        uint weeklyBossMaterialId,
+        uint componentMaterialId)
+    {
+        CultivateEntry entry = this.Single<CultivateEntry>(e => e.InnerId == entryId);
+        entry.ZzzAttributeMaterialId = attributeMaterialId;
+        entry.ZzzProfessionMaterialId = professionMaterialId;
+        entry.ZzzBossMaterialId = bossMaterialId;
+        entry.ZzzWeeklyBossMaterialId = weeklyBossMaterialId;
+        entry.ZzzComponentMaterialId = componentMaterialId;
+        this.Update(entry);
+    }
+
     public ImmutableArray<CultivateEntry> GetCultivateEntryImmutableArrayByProjectIdAndItemId(Guid projectId, uint itemId)
     {
         return this.ImmutableArray<CultivateEntry>(e => e.ProjectId == projectId && e.Id == itemId);

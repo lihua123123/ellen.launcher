@@ -22,6 +22,14 @@ public sealed partial class CultivateEntryView : Item, IPropertyValuesProvider
     private const string CultivateSkillFallbackNameE = "战技";
     private const string CultivateSkillFallbackNameQ = "爆发";
 
+    // 原神自定义角色条目翻面编辑的技能行名称（无真实天赋图标，与正面文字一致，保存时按名称读回）。
+    public const string GenshinSkillNameA = "普攻";
+    public const string GenshinSkillNameE = "战技";
+    public const string GenshinSkillNameQ = "爆发";
+
+    /// <summary>原神自定义技能等级上限（自定义计划按 1~10 计算）。</summary>
+    private const uint GenshinCustomSkillMaxLevel = 10;
+
     // 绝区零条目六类技能名称（API 无技能图标，正面以占位圆 + 名称展示；翻面保存时按名称读回）。
     public const string ZzzSkillNameAttack = "普攻";
     public const string ZzzSkillNameDodge = "闪避";
@@ -258,6 +266,25 @@ public sealed partial class CultivateEntryView : Item, IPropertyValuesProvider
 
     public IReadOnlyList<ZzzSkillEdit>? ZzzSkillEdits { get; private set; }
 
+    /// <summary>绝区零条目（代理人/音擎，真实或自定义）可翻面编辑等级；代理人另有六技能行。</summary>
+    public bool IsZzzEditable => Type is CultivateType.ZZZAvatar or CultivateType.CustomZZZAvatarMaterial
+        or CultivateType.ZZZWeapon or CultivateType.CustomZZZWeaponMaterial;
+
+    /// <summary>原神自定义材料计划条目（角色/武器）可翻面编辑等级与技能。</summary>
+    public bool IsCustomAvatarEditable => Type is CultivateType.CustomAvatarMaterial;
+
+    public bool IsCustomWeaponEditable => Type is CultivateType.CustomWeaponMaterial;
+
+    public double CustomAvatarLevelFrom { get; set; }
+
+    public double CustomAvatarLevelTo { get; set; }
+
+    public double CustomWeaponLevelFrom { get; set; }
+
+    public double CustomWeaponLevelTo { get; set; }
+
+    public IReadOnlyList<ZzzSkillEdit>? CustomSkillEdits { get; private set; }
+
     public Guid EntryId { get; }
 
     public CultivateType Type { get; }
@@ -350,6 +377,33 @@ public sealed partial class CultivateEntryView : Item, IPropertyValuesProvider
                 new(chainIcon, ZzzSkillNameChain, $"{zzzInfo.ZzzSkillChainFrom}", LevelTargetText(zzzInfo.ZzzSkillChainFrom, zzzInfo.ZzzSkillChainTo)) { PlaceholderIcon = chainIcon is null },
                 new(coreIcon, ZzzSkillNameCore, $"{zzzInfo.ZzzSkillCoreFrom}", LevelTargetText(zzzInfo.ZzzSkillCoreFrom, zzzInfo.ZzzSkillCoreTo)) { PlaceholderIcon = coreIcon is null },
             ];
+        }
+
+        // 绝区零音擎条目（真实/自定义）：只有等级行可编辑，复用同一组 ZzzLevelFrom/To 字段。
+        if (entry.Type is CultivateType.ZZZWeapon or CultivateType.CustomZZZWeaponMaterial && entry.LevelInformation is { } zzzWeaponInfo)
+        {
+            view.ZzzLevelFrom = zzzWeaponInfo.WeaponLevelFrom;
+            view.ZzzLevelTo = zzzWeaponInfo.WeaponLevelTo;
+        }
+
+        // 原神自定义角色条目：翻面编辑角色等级 + A/E/Q 天赋等级。
+        if (entry.Type is CultivateType.CustomAvatarMaterial && entry.LevelInformation is { } customAvatarInfo)
+        {
+            view.CustomAvatarLevelFrom = customAvatarInfo.AvatarLevelFrom;
+            view.CustomAvatarLevelTo = customAvatarInfo.AvatarLevelTo;
+            view.CustomSkillEdits =
+            [
+                new(GenshinSkillNameA, customAvatarInfo.SkillALevelFrom, customAvatarInfo.SkillALevelTo, GenshinCustomSkillMaxLevel),
+                new(GenshinSkillNameE, customAvatarInfo.SkillELevelFrom, customAvatarInfo.SkillELevelTo, GenshinCustomSkillMaxLevel),
+                new(GenshinSkillNameQ, customAvatarInfo.SkillQLevelFrom, customAvatarInfo.SkillQLevelTo, GenshinCustomSkillMaxLevel),
+            ];
+        }
+
+        // 原神自定义武器条目：翻面编辑武器等级。
+        if (entry.Type is CultivateType.CustomWeaponMaterial && entry.LevelInformation is { } customWeaponInfo)
+        {
+            view.CustomWeaponLevelFrom = customWeaponInfo.WeaponLevelFrom;
+            view.CustomWeaponLevelTo = customWeaponInfo.WeaponLevelTo;
         }
 
         if (calculableAvatar is not null && entry.LevelInformation is { } levelInfo)

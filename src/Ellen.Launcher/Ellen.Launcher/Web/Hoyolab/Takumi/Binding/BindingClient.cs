@@ -62,7 +62,7 @@ public sealed partial class BindingClient
     {
         HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
             .SetRequestUri(apiEndpointsFactory.Create(user.IsOversea).UserGameRolesByCookie())
-            .SetUserCookieAndFpHeader(user, CookieType.LToken)
+            .SetUserCookieAndFpHeader(user, CookieType.Cookie)
             .Get();
 
         Response<ListWrapper<UserGameRole>>? resp = await builder
@@ -75,11 +75,16 @@ public sealed partial class BindingClient
     /// <summary>
     /// 按 game_biz 查询角色列表（星穹铁道等启动器里没有角色缓存的游戏用它）。
     /// </summary>
+    /// <remarks>
+    /// 只带 ltoken 的 Cookie 已不再被该接口接受（2026-12-11 实测 retcode -100「登录状态失效」，
+    /// 星铁角色因此为 0，签到 / 便笺 / 兑换码三处会一起没有星铁内容）。
+    /// 必须带 cookie_token + ltoken 这一对（cookie_token 由 stoken 每日刷新，ltoken 可能已过期）。
+    /// </remarks>
     public async ValueTask<Response<ListWrapper<GameRolePayload>>> GetGameRolesByCookieAsync(User user, string gameBiz, CancellationToken token = default)
     {
         HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
             .SetRequestUri(apiEndpointsFactory.Create(user.IsOversea).UserGameRolesByCookieBiz(gameBiz))
-            .SetUserCookieAndFpHeader(user, CookieType.LToken)
+            .SetUserCookieAndFpHeader(user, CookieType.Cookie)
             .Get();
 
         Response<ListWrapper<GameRolePayload>>? resp = await builder
@@ -119,7 +124,7 @@ public sealed partial class BindingClient
     {
         HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
             .SetRequestUri(apiEndpointsFactory.Create(user.IsOversea).UserGameRolesByCookieZZZ())
-            .SetUserCookieAndFpHeader(user, CookieType.LToken)
+            .SetUserCookieAndFpHeader(user, CookieType.Cookie)
             .Get();
 
         Response<ListWrapper<ZZZUserGameRole>>? resp = await builder

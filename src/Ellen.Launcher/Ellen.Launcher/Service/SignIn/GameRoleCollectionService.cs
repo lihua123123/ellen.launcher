@@ -87,6 +87,14 @@ public sealed partial class GameRoleCollectionService : IGameRoleCollectionServi
                 });
             }
         }
+        else
+        {
+            // 星铁角色拿不到时，签到 / 便笺 / 兑换码三处会一起没有星铁内容（静默失败），
+            // 先把上游返回码落盘，排查时先看这条。
+            Bootstrap.WriteStartupErrorLog(
+                new Exception("StarRailRolesUnavailable"),
+                $"GameRoleCollectionService: user={user.InnerId} game_biz={starRailGameBiz} retcode={starRailResponse.ReturnCode} message={starRailResponse.Message}");
+        }
 
         // 绝区零：绑定接口（国服/国际服通用）
         Response<ListWrapper<ZZZUserGameRole>> zenlessZoneZeroResponse = await bindingClient

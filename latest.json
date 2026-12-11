@@ -1,9 +1,9 @@
 {
-  "version": "7.2.1.0",
-  "publishedAt": "2026-12-09T19:01:09+08:00",
-  "pageUrl": "https://github.com/lihua123123/ellen.launcher/releases/tag/v7.2.1.0",
-  "downloadUrl": "https://github.com/lihua123123/ellen.launcher/releases/download/v7.2.1.0/Ellen.Launcher-7.2.1.0-Setup.exe",
-  "sha256": "365CDBD075EFC55D2CBFDF066480E54EE8618DAAB1CADC0495EA7CCA60D036AC",
-  "size": 249246985,
-  "notes": "成就数据更新至 7.2：新增 55 条成就与 2 个成就分类（至冬·冰与苍星的圣都·其之二、浮涌的阴影之地·其之二），分类「浮涌的阴影之地」更名为「浮涌的阴影之地·其之一」；成就表（Achievement/AchievementGoal）改为随在线元数据快照下发，以后补成就改数据即可、无需重装。养成计划（绝区零）：新增自定义材料选择与材料家族规划（晶片/认证章/组件），补齐自定义选材的持久化与恢复，代理人技能等级同步修正。其余：签到与游戏启动路径相关修复。"
+  "version": "7.2.1.1",
+  "publishedAt": "2026-12-11T23:22:34+08:00",
+  "pageUrl": "https://github.com/lihua123123/ellen.launcher/releases/tag/v7.2.1.1",
+  "downloadUrl": "https://github.com/lihua123123/ellen.launcher/releases/download/v7.2.1.1/Ellen.Launcher-7.2.1.1-Setup.exe",
+  "sha256": "DE03D5A6F4E83C8A89CA67C4319903B803442C4C21CE02E34C175B359F4E3EFA",
+  "size": 249251545,
+  "notes": "修复星穹铁道相关内容整体消失：签到、实时便笺、兑换码三处一并恢复。原因是角色查询接口只带 ltoken 已不再被米游社接受（返回登录状态失效），星铁角色查回 0 个，于是签到没有星铁条目、便笺没有星铁列、兑换码没有可兑换角色；现在改为同时携带 cookie_token 与 ltoken。同时修复星铁兑换码全部报 -1048「系统繁忙」：星铁兑换此前打到了非兑换网关的域名，任何兑换码都会被拒绝，现已改为星铁自己的兑换域名（同一批 4.8 前瞻码实测可正常兑换）。另外星铁角色查询失败时会把上游返回码写进启动日志，方便后续排查。"
 }

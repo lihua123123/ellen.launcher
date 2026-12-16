@@ -602,26 +602,6 @@
       "Icon": "Skill_E_Prune_01",
       "CdTime": 18
     },
-    "SpecialSkills": [
-      {
-        "GroupId": 13251,
-        "Proud": {
-          "Descriptions": [],
-          "Parameters": [
-            {
-              "Id": 1325101,
-              "Level": 1,
-              "Parameters": []
-            }
-          ]
-        },
-        "Id": 1325101,
-        "Name": "魔女的前夜礼·寻魔之誓",
-        "Description": "完成<color=#FFD780FF>魔女的课业·辩驳之题</color>后，布伦妮将成为<color=#FFD780FF>魔导</color>角色。队伍中编入至少2名魔导角色时，将获得<color=#FFD780FF>魔导·秘仪</color>效果，使魔导角色获得强化。\n\n<color=#FFD780FF>魔导·秘仪</color>\n队伍中处于「振铃鼓舞」效果影响下的魔导角色对敌人触发任意元素反应后，布伦妮自身的攻击力提高60%，持续5秒；若该角色触发的元素反应为扩散或星扩散反应，则其自身的攻击力还将额外提高30%，持续5秒。",
-        "SpecialEnergyType": 0,
-        "Icon": "UI_Talent_S_Prune_07"
-      }
-    ],
     "Inherents": [
       {
         "GroupId": 13221,

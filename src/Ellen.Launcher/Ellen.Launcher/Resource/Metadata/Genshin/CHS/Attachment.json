@@ -2978,6 +2978,45 @@
             "poise": ""
           }
         ]
+      },
+      {
+        "name": "达妮卡",
+        "weapon": "双手剑",
+        "energy": "60",
+        "skills": [
+          {
+            "name": "普攻",
+            "elementAmount": "弱雷",
+            "attachRule": "3 hits / 2.5 s",
+            "particles": "",
+            "note": "E后，女仆·清扫者",
+            "poise": ""
+          },
+          {
+            "name": "E 释放",
+            "elementAmount": "弱雷",
+            "attachRule": "独立",
+            "particles": "5 个/16 s",
+            "note": "",
+            "poise": ""
+          },
+          {
+            "name": "E 持续",
+            "elementAmount": "弱雷",
+            "attachRule": "独立",
+            "particles": "",
+            "note": "准雷定锚协同",
+            "poise": ""
+          },
+          {
+            "name": "Q",
+            "elementAmount": "弱雷",
+            "attachRule": "独立",
+            "particles": "",
+            "note": "一、三、五段攻击独立挂雷",
+            "poise": ""
+          }
+        ]
       }
     ],
     "ice": [
@@ -4027,6 +4066,77 @@
             "attachRule": "3 hits / 2.5 s",
             "particles": "",
             "note": "",
+            "poise": ""
+          }
+        ]
+      },
+      {
+        "name": "安娜丝塔夏",
+        "weapon": "弓",
+        "energy": "50",
+        "skills": [
+          {
+            "name": "普攻",
+            "elementAmount": "弱冰",
+            "attachRule": "2 hits / 2.5 s",
+            "particles": "",
+            "note": "E 后，圣佑之枪",
+            "poise": ""
+          },
+          {
+            "name": "e/E 释放",
+            "elementAmount": "弱冰",
+            "attachRule": "独立",
+            "particles": "5 个/15 s",
+            "note": "",
+            "poise": ""
+          },
+          {
+            "name": "e",
+            "elementAmount": "弱冰",
+            "attachRule": "1.6 sCD",
+            "particles": "",
+            "note": "苍星圣冕",
+            "poise": ""
+          },
+          {
+            "name": "E 变式一",
+            "elementAmount": "弱冰",
+            "attachRule": "3 hits / 2.5 s",
+            "particles": "",
+            "note": "苍星圣敕·裁灭 一段",
+            "poise": ""
+          },
+          {
+            "name": "E 变式二",
+            "elementAmount": "",
+            "attachRule": "",
+            "particles": "",
+            "note": "苍星圣敕·裁灭 二段",
+            "poise": "0"
+          },
+          {
+            "name": "E 变式三",
+            "elementAmount": "",
+            "attachRule": "",
+            "particles": "",
+            "note": "苍星圣敕·裁灭 三段",
+            "poise": "0"
+          },
+          {
+            "name": "E",
+            "elementAmount": "",
+            "attachRule": "",
+            "particles": "",
+            "note": "「荣耀」加护期间",
+            "poise": "0.25"
+          },
+          {
+            "name": "Q",
+            "elementAmount": "弱冰",
+            "attachRule": "独立",
+            "particles": "",
+            "note": "致新世界",
             "poise": ""
           }
         ]

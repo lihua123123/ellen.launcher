@@ -760,26 +760,6 @@
       "Icon": "Skill_S_PlayerIce_01",
       "CdTime": 15
     },
-    "SpecialSkills": [
-      {
-        "GroupId": 851,
-        "Proud": {
-          "Descriptions": [],
-          "Parameters": [
-            {
-              "Id": 85101,
-              "Level": 1,
-              "Parameters": []
-            }
-          ]
-        },
-        "Id": 85101,
-        "Name": "异邦的层冰",
-        "Description": "从过往的旅途中，汲取全新的力量。每与一种元素进行过共鸣，便会获得额外的{LINK#N10050001}<color=#FFD780FF>强化效果</color>{/LINK}。\n\n此外，队伍中附近的角色造成星超导反应伤害或星扩散反应伤害时，旅行者将获得一层「凝冰之刃」，每2秒至多通过此方式获得1层「凝冰之刃」，至多叠加3层。拥有3层「凝冰之刃」时进行重击，会消耗所有的「凝冰之刃」，转为进行特殊的<color=#FFD780FF>重击·冰凝</color>。\n\n<color=#FFD780FF>重击·冰凝</color>\n·将造成伤害更高的<color=#99FFFFFF>冰元素伤害</color>，伤害提升相当于旅行者攻击力的140%，并使旅行者获得2层{LINK#N10050002}<color=#FFD780FF>寒辉</color>{/LINK}。\n·每15秒至多进行一次<color=#FFD780FF>重击·冰凝</color>。此外，突破天赋「自锐的凛冰」的伤害加成效果对<color=#FFD780FF>重击·冰凝</color>无效。\n{LINK#N11500004}<color=#FFD780FF>辉映·星烁</color>{/LINK}：<color=#FFD780FF>重击·冰凝</color>改为造成视为对应星烁反应伤害的<color=#99FFFFFF>冰元素伤害</color>。",
-        "SpecialEnergyType": 0,
-        "Icon": "UI_Talent_S_PlayerIce_08"
-      }
-    ],
     "Inherents": [
       {
         "GroupId": 821,

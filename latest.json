@@ -1,9 +1,9 @@
 {
-  "version": "7.2.1.1",
-  "publishedAt": "2026-12-11T23:22:34+08:00",
-  "pageUrl": "https://github.com/lihua123123/ellen.launcher/releases/tag/v7.2.1.1",
-  "downloadUrl": "https://github.com/lihua123123/ellen.launcher/releases/download/v7.2.1.1/Ellen.Launcher-7.2.1.1-Setup.exe",
-  "sha256": "DE03D5A6F4E83C8A89CA67C4319903B803442C4C21CE02E34C175B359F4E3EFA",
-  "size": 249251545,
-  "notes": "修复星穹铁道相关内容整体消失：签到、实时便笺、兑换码三处一并恢复。原因是角色查询接口只带 ltoken 已不再被米游社接受（返回登录状态失效），星铁角色查回 0 个，于是签到没有星铁条目、便笺没有星铁列、兑换码没有可兑换角色；现在改为同时携带 cookie_token 与 ltoken。同时修复星铁兑换码全部报 -1048「系统繁忙」：星铁兑换此前打到了非兑换网关的域名，任何兑换码都会被拒绝，现已改为星铁自己的兑换域名（同一批 4.8 前瞻码实测可正常兑换）。另外星铁角色查询失败时会把上游返回码写进启动日志，方便后续排查。"
+  "version": "7.2.0.0",
+  "publishedAt": "2026-12-16T14:44:09+08:00",
+  "pageUrl": "https://github.com/lihua123123/ellen.launcher/releases/tag/v7.2.0.0",
+  "downloadUrl": "https://github.com/lihua123123/ellen.launcher/releases/download/v7.2.0.0/Ellen.Launcher-7.2.0.0-Setup.exe",
+  "sha256": "32ABE1634E96ED72DC310C958833221772E48AD4174873FF33AC8334B417063F",
+  "size": 249257952,
+  "notes": "角色 / 武器 / 圣遗物 / 成就数据更新至 7.3：新增达妮卡、安娜丝塔夏，银昼、春潮、炎烈狮牙，圣遗物「肇史之遗」「遥天奉翠华引」，成就扩充至 1923 条；随包元数据与在线快照同步更新，并纳入最新元素附着 / 产球与伤害公式文档更新。"
 }

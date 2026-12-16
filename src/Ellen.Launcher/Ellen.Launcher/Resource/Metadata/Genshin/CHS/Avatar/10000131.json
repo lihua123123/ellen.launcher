@@ -697,26 +697,6 @@
       "Icon": "Skill_E_Nicole_01",
       "CdTime": 15
     },
-    "SpecialSkills": [
-      {
-        "GroupId": 13151,
-        "Proud": {
-          "Descriptions": [],
-          "Parameters": [
-            {
-              "Id": 1315101,
-              "Level": 1,
-              "Parameters": []
-            }
-          ]
-        },
-        "Id": 1315101,
-        "Name": "魔女的前夜礼·光自暗来",
-        "Description": "完成<color=#FFD780FF>魔女的课业·导引之职…？</color>后，尼可将成为<color=#FFD780FF>魔导</color>角色。队伍中编入至少2名魔导角色时，将获得<color=#FFD780FF>魔导·秘仪</color>效果，使魔导角色获得强化。\n\n<color=#FFD780FF>魔导·秘仪</color>\n魔导角色的<color=#FFD780FF>{LINK#S11315}奥迹造影{/LINK}</color>造成的伤害提升，提升值相当于尼可攻击力的300%。",
-        "SpecialEnergyType": 0,
-        "Icon": "UI_Talent_S_Nicole_07"
-      }
-    ],
     "Inherents": [
       {
         "GroupId": 13121,

@@ -24,7 +24,7 @@
 #define MyAppName "Ellen.Launcher"
 #define MyAppShortName "Ellen.Launcher"
 #ifndef MyAppVersion
-  #define MyAppVersion "7.2.1.1"
+  #define MyAppVersion "7.2.0.0"
 #endif
 #ifndef MyAppVersionSuffix
   #define MyAppVersionSuffix ""

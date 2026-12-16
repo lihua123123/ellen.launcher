@@ -1512,6 +1512,18 @@
     "Icon": "UI_ItemIcon_244"
   },
   {
+    "Rank": 1000401,
+    "MaterialType": 0,
+    "Id": 246,
+    "RankLevel": 4,
+    "ItemType": 1,
+    "Name": "颂愿心向",
+    "Description": "感知到你们对某些装扮的关注后，奇域给予你们的回应…\n可在「奇遇回声」常驻颂愿中进行形录期许。",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_246"
+  },
+  {
     "Rank": 430006,
     "MaterialType": 5,
     "Id": 301,
@@ -1822,6 +1834,18 @@
     "TypeDescription": null,
     "EffectDescription": null,
     "Icon": "UI_ItemIcon_405"
+  },
+  {
+    "Rank": 0,
+    "MaterialType": 0,
+    "Id": 408,
+    "RankLevel": 3,
+    "ItemType": 1,
+    "Name": "庆典氛围",
+    "Description": "参与蒙德与纳塔联合举办的庆典所积累的会场热度。\n「为了治愈战后的疲惫，也是为了商讨未来的方向」…",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_408"
   },
   {
     "Rank": 10,
@@ -5090,6 +5114,18 @@
   {
     "Rank": 0,
     "MaterialType": 7,
+    "Id": 4147,
+    "RankLevel": 5,
+    "ItemType": 2,
+    "Name": "达妮卡",
+    "Description": "至冬宫的宫廷女仆长，行事严谨、战力强悍。",
+    "TypeDescription": "角色解锁",
+    "EffectDescription": null,
+    "Icon": "UI_AvatarIcon_Danica_Card"
+  },
+  {
+    "Rank": 0,
+    "MaterialType": 7,
     "Id": 4148,
     "RankLevel": 4,
     "ItemType": 2,
@@ -5098,6 +5134,18 @@
     "TypeDescription": "角色解锁",
     "EffectDescription": null,
     "Icon": "UI_AvatarIcon_Alyosha_Card"
+  },
+  {
+    "Rank": 0,
+    "MaterialType": 7,
+    "Id": 4149,
+    "RankLevel": 5,
+    "ItemType": 2,
+    "Name": "安娜丝塔夏",
+    "Description": "全至冬的女皇，「愚人众」所效忠的对象，誓要反抗天理的冰之魔神。",
+    "TypeDescription": "角色解锁",
+    "EffectDescription": null,
+    "Icon": "UI_AvatarIcon_Anastasya_Card"
   },
   {
     "Rank": 0,
@@ -5544,6 +5592,18 @@
     "Icon": "UI_ItemIcon_1102"
   },
   {
+    "Rank": 30,
+    "MaterialType": 20,
+    "Id": 5147,
+    "RankLevel": 5,
+    "ItemType": 2,
+    "Name": "达妮卡的命星",
+    "Description": "达妮卡的命之座激活素材",
+    "TypeDescription": "命之座激活",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_1102"
+  },
+  {
     "Rank": 20,
     "MaterialType": 20,
     "Id": 5148,
@@ -5554,6 +5614,18 @@
     "TypeDescription": "命之座激活",
     "EffectDescription": null,
     "Icon": "UI_ItemIcon_1103"
+  },
+  {
+    "Rank": 30,
+    "MaterialType": 20,
+    "Id": 5149,
+    "RankLevel": 5,
+    "ItemType": 2,
+    "Name": "安娜丝塔夏的命星",
+    "Description": "安娜丝塔夏的命之座激活素材",
+    "TypeDescription": "命之座激活",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_1102"
   },
   {
     "Rank": 30,
@@ -7032,6 +7104,18 @@
     "Icon": "UI_ItemIcon_1102"
   },
   {
+    "Rank": 30,
+    "MaterialType": 73,
+    "Id": 6147,
+    "RankLevel": 5,
+    "ItemType": 2,
+    "Name": "达妮卡的命星",
+    "Description": "达妮卡的命之座激活素材",
+    "TypeDescription": "命之座激活",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_1102"
+  },
+  {
     "Rank": 20,
     "MaterialType": 73,
     "Id": 6148,
@@ -7042,6 +7126,18 @@
     "TypeDescription": "命之座激活",
     "EffectDescription": null,
     "Icon": "UI_ItemIcon_1103"
+  },
+  {
+    "Rank": 30,
+    "MaterialType": 73,
+    "Id": 6149,
+    "RankLevel": 5,
+    "ItemType": 2,
+    "Name": "安娜丝塔夏的命星",
+    "Description": "安娜丝塔夏的命之座激活素材",
+    "TypeDescription": "命之座激活",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_1102"
   },
   {
     "Rank": 30,
@@ -39714,7 +39810,7 @@
     "RankLevel": 3,
     "ItemType": 2,
     "Name": "美味的千层蜂蜜糕",
-    "Description": "蜂蜜制成的蛋糕。琥珀色的蜜糕与乳白色的奶霜交替叠着，一层又一层，紧密地贴合在一起，像一部编年史，每一页都是同样精彩又引人致胜的故事。",
+    "Description": "蜂蜜制成的蛋糕。琥珀色的蜜糕与乳白色的奶霜交替叠着，一层又一层，紧密地贴合在一起，像一部编年史，每一页都是同样精彩又引人入胜的故事。",
     "TypeDescription": "食物",
     "EffectDescription": "立即为选中的角色恢复生命值上限的30%，并在之后的30秒内，每5秒恢复790点生命值。",
     "Icon": "UI_ItemIcon_108892"
@@ -40330,6 +40426,126 @@
     "TypeDescription": "食物",
     "EffectDescription": "队伍中所有角色攻击力提高228点，持续300秒。多人游戏时，仅对自己的角色生效。",
     "Icon": "UI_ItemIcon_108911"
+  },
+  {
+    "Rank": 610006,
+    "MaterialType": 1,
+    "Id": 132061,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "「永冬的恩典」",
+    "Description": "安娜丝塔夏的特色料理。整条鱼静卧于晶莹的圆盘之上，表皮烤至金褐，油脂的光泽宛如覆了一层薄冰，像是博物馆里稀世的艺术品一般…能见到它本身就是一份特殊的恩典。",
+    "TypeDescription": "食物",
+    "EffectDescription": "队伍中所有角色防御力提高369点，治疗效果提升14%，持续300秒。多人游戏时，仅对自己的角色生效。",
+    "Icon": "UI_ItemIcon_108918"
+  },
+  {
+    "Rank": 521015,
+    "MaterialType": 1,
+    "Id": 132062,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "「晨间的秩序」",
+    "Description": "达妮卡的特色料理。不管是外表还是口味，都完美得无可挑剔，因为女仆长的词典中，从来不存在「差不多」这三个字——正如至冬宫的桌面上永远拭不出半点尘埃。",
+    "TypeDescription": "食物",
+    "EffectDescription": "队伍中所有角色攻击力提高274点，持续300秒。多人游戏时，仅对自己的角色生效。",
+    "Icon": "UI_ItemIcon_108919"
+  },
+  {
+    "Rank": 611004,
+    "MaterialType": 1,
+    "Id": 132063,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "奇怪的浆果酥酥卷",
+    "Description": "由多种浆果制成的甜点。内馅大概是忘了加糖，酸涩味在咬破面皮的瞬间直冲脑门，突如其来的凛冽酸味让人瞬间清醒，简直就像被浇了一桶冰水。",
+    "TypeDescription": "食物",
+    "EffectDescription": "队伍中所有角色护盾强效提升25%，防御力提高165点，持续300秒。多人游戏时，仅对自己的角色生效。",
+    "Icon": "UI_ItemIcon_108920"
+  },
+  {
+    "Rank": 611004,
+    "MaterialType": 1,
+    "Id": 132064,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "浆果酥酥卷",
+    "Description": "由多种浆果制成的甜点。将黄油揉入面团，反复擀叠、拉伸至半透明，再裹入捣碎的浆果烘烤而成。脱胎于蒙德传统果卷，加入了至冬特色食材，使得风味比寻常果卷多了几分新奇。",
+    "TypeDescription": "食物",
+    "EffectDescription": "队伍中所有角色护盾强效提升30%，防御力提高200点，持续300秒。多人游戏时，仅对自己的角色生效。",
+    "Icon": "UI_ItemIcon_108920"
+  },
+  {
+    "Rank": 611004,
+    "MaterialType": 1,
+    "Id": 132065,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "美味的浆果酥酥卷",
+    "Description": "由多种浆果制成的甜点。层层酥皮薄如蝉翼，轻轻一咬便碎裂开来，露出饱满欲滴的深色浆果馅，吃完后唇齿之间还留有一丝至冬莓果特有的冷冽芬芳，仿佛一阵来自雪原的风拂过了自由的原野。",
+    "TypeDescription": "食物",
+    "EffectDescription": "队伍中所有角色护盾强效提升35%，防御力提高235点，持续300秒。多人游戏时，仅对自己的角色生效。",
+    "Icon": "UI_ItemIcon_108920"
+  },
+  {
+    "Rank": 131099,
+    "MaterialType": 15,
+    "Id": 132066,
+    "RankLevel": 2,
+    "ItemType": 2,
+    "Name": "冰淇淋・安娜丝塔夏",
+    "Description": "以人物印象为参考制作的冰淇淋。晶莹剔透的挂饰，让人想到了至冬的女皇陛下安娜丝塔夏。",
+    "TypeDescription": "食物",
+    "EffectDescription": "好看又好吃，但是几乎没什么用。",
+    "Icon": "UI_ItemIcon_108921"
+  },
+  {
+    "Rank": 131099,
+    "MaterialType": 15,
+    "Id": 132067,
+    "RankLevel": 2,
+    "ItemType": 2,
+    "Name": "冰淇淋・达妮卡",
+    "Description": "以人物印象为参考制作的冰淇淋。嵌于冰块间的船锚，让人想到了恪尽职守的女仆长达妮卡。",
+    "TypeDescription": "食物",
+    "EffectDescription": "好看又好吃，但是几乎没什么用。",
+    "Icon": "UI_ItemIcon_108922"
+  },
+  {
+    "Rank": 221016,
+    "MaterialType": 15,
+    "Id": 132068,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "奇怪的茶会序曲 ·幸运拿铁",
+    "Description": "值得一品的香浓拿铁。拉花大概在注入牛奶的第一秒就宣告失败，如今表面只剩下一团不规则的白色漩涡…趁茶会还没开始，再做一杯吧！",
+    "TypeDescription": "食物",
+    "EffectDescription": "立即为选中的角色恢复生命值上限的26%，并在之后的30秒内，每5秒恢复450点生命值。",
+    "Icon": "UI_ItemIcon_108923"
+  },
+  {
+    "Rank": 221016,
+    "MaterialType": 15,
+    "Id": 132069,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "茶会序曲 ·幸运拿铁",
+    "Description": "值得一品的香浓拿铁。将研磨好的咖啡萃取浓缩，再以打发至绵密的热牛奶缓缓注入。口感顺滑，咖啡与牛奶的比例恰到好处，是享受下午茶时光的不错选择。",
+    "TypeDescription": "食物",
+    "EffectDescription": "立即为选中的角色恢复生命值上限的28%，并在之后的30秒内，每5秒恢复620点生命值。",
+    "Icon": "UI_ItemIcon_108923"
+  },
+  {
+    "Rank": 221016,
+    "MaterialType": 15,
+    "Id": 132070,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "美味的茶会序曲 ·幸运拿铁",
+    "Description": "值得一品的香浓拿铁。轻抿一口，绵密的奶泡率先落在唇上，紧接着是醇厚丝滑的咖啡缓缓漫过舌尖，余韵中带有一丝优雅的回甘。据说喝到它的人一整天都会被好运眷顾。",
+    "TypeDescription": "食物",
+    "EffectDescription": "立即为选中的角色恢复生命值上限的30%，并在之后的30秒内，每5秒恢复790点生命值。",
+    "Icon": "UI_ItemIcon_108923"
   },
   {
     "Rank": 300501,
@@ -43795,6 +44011,30 @@
     "ItemType": 2,
     "Name": "食谱：雪色夜曲",
     "Description": "步骤详实的食谱，记载着「雪色夜曲」的制作方法。",
+    "TypeDescription": "食谱",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_109000"
+  },
+  {
+    "Rank": 300501,
+    "MaterialType": 5,
+    "Id": 109673,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "食谱：浆果酥酥卷",
+    "Description": "步骤详实的食谱，记载着「浆果酥酥卷」的制作方法。",
+    "TypeDescription": "食谱",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_109000"
+  },
+  {
+    "Rank": 300501,
+    "MaterialType": 5,
+    "Id": 109674,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "食谱：茶会序曲 ·幸运拿铁",
+    "Description": "步骤详实的食谱，记载着「茶会序曲 ·幸运拿铁」的制作方法。",
     "TypeDescription": "食谱",
     "EffectDescription": null,
     "Icon": "UI_ItemIcon_109000"
@@ -47412,6 +47652,54 @@
     "Icon": "UI_ItemIcon_113093"
   },
   {
+    "Rank": 11101,
+    "MaterialType": 14,
+    "Id": 113094,
+    "RankLevel": 5,
+    "ItemType": 2,
+    "Name": "光溢幻象的甲胄",
+    "Description": "在压制了永恒超验统辖矩阵后，从其躯壳上脱落的甲胄。\n幻象的甲胄是城墙亦是囚牢，是公义之铠亦是报仇之衣袍。因为它必按人的行为施行报应，如此，人从日落之处必敬畏高天之王的名，从日出之地敬畏天之至理的荣耀。",
+    "TypeDescription": "角色培养素材",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_113094"
+  },
+  {
+    "Rank": 11101,
+    "MaterialType": 14,
+    "Id": 113095,
+    "RankLevel": 5,
+    "ItemType": 2,
+    "Name": "光溢幻象的冠冕",
+    "Description": "在压制了永恒超验统辖矩阵后，从其额顶跌落的冠冕。\n幻象的冠冕是真理亦是谬想，是拯救之盔亦是惑世之光辉。因为它必使王座之上那位的名讳传遍万国，令其权能的命令托住万有，令其在此方天地之中，比任何存在都要尊贵。",
+    "TypeDescription": "角色培养素材",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_113095"
+  },
+  {
+    "Rank": 11101,
+    "MaterialType": 14,
+    "Id": 113096,
+    "RankLevel": 5,
+    "ItemType": 2,
+    "Name": "光溢幻象的根源",
+    "Description": "在压制了永恒超验统辖矩阵后，从其核心浮现的根源。\n幻象的根源是过去亦是未来，是已然模糊的千万年的记忆亦是通往世界尽头的筹谋。因为它明白，那冰冷的怀抱所拥住的一小片天地，如今已比整个宇宙还要重要。",
+    "TypeDescription": "角色培养素材",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_113096"
+  },
+  {
+    "Rank": 11101,
+    "MaterialType": 14,
+    "Id": 113097,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "破损的燧石",
+    "Description": "虽然破损，但是看得出来被精心保存的燧石。\n据说异种合成魔兽多多少少会保留一些生物特性，比如软体的部分会不由自主地搜寻坚硬的材料以形成难以摧毁的外壳，或形似海獭的那部分会天然地保留一枚最喜欢的石块，直到它不得不松开腋下的口袋为止。",
+    "TypeDescription": "角色培养素材",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_113097"
+  },
+  {
     "Rank": 15101,
     "MaterialType": 14,
     "Id": 114001,
@@ -49699,6 +49987,30 @@
     "ItemType": 2,
     "Name": "深秘圣物匣·一等",
     "Description": "收纳圣遗物的圣物匣。愿见者可以感受圣迹。\n\n每个圣物匣中，能获得以下圣遗物套装中的一件：\n·「血红之证」\n·「炉火融炼之心」",
+    "TypeDescription": "圣物匣",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_117003"
+  },
+  {
+    "Rank": 100101,
+    "MaterialType": 24,
+    "Id": 117032,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "深秘圣物匣·二等",
+    "Description": "收纳圣遗物的圣物匣。愿见者可以蒙受祝福。\n\n每个圣物匣中，能获得以下圣遗物套装中的一件：\n·「肇史之遗」\n·「遥天奉翠华引」\n·「战狂」\n·「教官」\n·「流放者」",
+    "TypeDescription": "圣物匣",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_117002"
+  },
+  {
+    "Rank": 100101,
+    "MaterialType": 24,
+    "Id": 117033,
+    "RankLevel": 5,
+    "ItemType": 2,
+    "Name": "深秘圣物匣·一等",
+    "Description": "收纳圣遗物的圣物匣。愿见者可以感受圣迹。\n\n每个圣物匣中，能获得以下圣遗物套装中的一件：\n·「肇史之遗」\n·「遥天奉翠华引」",
     "TypeDescription": "圣物匣",
     "EffectDescription": null,
     "Icon": "UI_ItemIcon_117003"
@@ -58834,6 +59146,30 @@
     "TypeDescription": "任务道具",
     "EffectDescription": null,
     "Icon": "UI_ItemIcon_129003"
+  },
+  {
+    "Rank": 0,
+    "MaterialType": 2,
+    "Id": 129004,
+    "RankLevel": 5,
+    "ItemType": 2,
+    "Name": "「黎明」之前的回忆",
+    "Description": "如安娜丝塔夏女皇所愿，圣土化的危机结束之后，提瓦特的人们迎来了新的「黎明」。\n最初，反抗天理的目标显得那么遥不可及，就像你眼中提瓦特「旅途的终点」那般遥远。可如今看来，二者都并非无法触及，不知不觉间，你们最后的一段道路似乎重叠在了一起。\n这是多么值得铭记的一段时光啊，它应当被确切地记录下来，就连世界的意志也不可染指。尽管它已经深深烙印在你和冰之女皇的记忆中，但冰之女皇认为这还不够…「就稍微再备份一下吧」。",
+    "TypeDescription": "任务道具",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_129004"
+  },
+  {
+    "Rank": 0,
+    "MaterialType": 2,
+    "Id": 129005,
+    "RankLevel": 5,
+    "ItemType": 2,
+    "Name": "成愿宝珠",
+    "Description": "为所有未竟的悲愿施以断除，终于织就了一整个世界的织机，在真愿化现的经纬合拢之时，由其上飘落的余丝凝结而成的璀璨宝珠。宝珠中蕴藏着令新世界萌芽的根本种子，并拥有实现持有者种种愿望的力量。",
+    "TypeDescription": "任务道具",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_129005"
   },
   {
     "Rank": 10,
@@ -70142,6 +70478,102 @@
   {
     "Rank": 10,
     "MaterialType": 2,
+    "Id": 121748,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "便携版《宫廷女仆特训计划》日程表",
+    "Description": "为了方便作为见证官的你随时随地查看日程，达妮卡额外制作了一份便携版的《女仆特训计划》日程表，上面简要记录了主要日程和培训要点。",
+    "TypeDescription": "任务道具",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_121748"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 2,
+    "Id": 121749,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "《宫廷女仆特训计划》",
+    "Description": "",
+    "TypeDescription": "任务道具",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_121748"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 2,
+    "Id": 121750,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "莫罗佐娃的笔记",
+    "Description": "",
+    "TypeDescription": "任务道具",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_121748"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 2,
+    "Id": 121751,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "莫罗佐娃的笔记",
+    "Description": "",
+    "TypeDescription": "任务道具",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_121748"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 2,
+    "Id": 121752,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "莫罗佐娃的笔记",
+    "Description": "",
+    "TypeDescription": "任务道具",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_121748"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 2,
+    "Id": 121753,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "莫罗佐娃的笔记",
+    "Description": "",
+    "TypeDescription": "任务道具",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_121748"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 2,
+    "Id": 121779,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "莫罗佐娃的笔记",
+    "Description": "",
+    "TypeDescription": "任务道具",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_121748"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 2,
+    "Id": 121754,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "别捷尼茨卡娅宫廷家政管理手册",
+    "Description": "一部由别捷尼茨卡娅家族三代女侍增修传世的宫廷典册，从繁复礼仪到家政管理，再到安保与战术应变，记录了至冬宫廷侍者所需的一切技艺。",
+    "TypeDescription": "任务道具",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_121754"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 2,
     "Id": 121755,
     "RankLevel": 2,
     "ItemType": 2,
@@ -70294,6 +70726,42 @@
     "TypeDescription": "任务道具",
     "EffectDescription": null,
     "Icon": "UI_ItemIcon_100003"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 2,
+    "Id": 121777,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "愚人众的来信",
+    "Description": "",
+    "TypeDescription": "任务道具",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_121748"
+  },
+  {
+    "Rank": 430011,
+    "MaterialType": 12,
+    "Id": 121780,
+    "RankLevel": 2,
+    "ItemType": 2,
+    "Name": "特别的冰淇淋保管盒",
+    "Description": "保管着特制冰淇淋的盒子。里面装着的冰淇淋似乎是针对某人定制。无论如何，为了避免冰淇淋融化，还请尽快食用。",
+    "TypeDescription": "消耗品",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_100101"
+  },
+  {
+    "Rank": 430011,
+    "MaterialType": 12,
+    "Id": 121781,
+    "RankLevel": 2,
+    "ItemType": 2,
+    "Name": "特别的冰淇淋保管盒",
+    "Description": "保管着特制冰淇淋的盒子。里面装着的冰淇淋似乎是针对某人定制。无论如何，为了避免冰淇淋融化，还请尽快食用。",
+    "TypeDescription": "消耗品",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_100101"
   },
   {
     "Rank": 287,
@@ -75072,6 +75540,18 @@
     "Icon": "UI_ItemIcon_200129"
   },
   {
+    "Rank": 90,
+    "MaterialType": 14,
+    "Id": 200130,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "沉凝遂晶",
+    "Description": "「炎烈狮牙」专用的精炼道具。\n埋藏在山岩之中的石英，质地坚硬，时常可见锋利的断口，相互敲击时焕生星火。\n最初，人们曾凭借一点星火照亮崎岖的道路、燃起淬炼宝剑的火焰，烧尽此身所负的枷锁。\n漫长的岁月里，最初燃起星火的皆已归于沉寂，而业已升起的焰火，却始终不曾断绝。",
+    "TypeDescription": "精炼材料",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_200130"
+  },
+  {
     "Rank": 0,
     "MaterialType": 28,
     "Id": 200201,
@@ -79513,6 +79993,42 @@
   },
   {
     "Rank": 0,
+    "MaterialType": 19,
+    "Id": 210304,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "安娜丝塔夏·奇迹",
+    "Description": "名片纹饰。\n她的名字是「去而复返」的奇迹。但是正如祝福与诅咒一体两面，奇迹也只是「打破规则」的修辞。",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_NameCardIcon_Anastasya"
+  },
+  {
+    "Rank": 0,
+    "MaterialType": 19,
+    "Id": 210305,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "达妮卡·栖泊",
+    "Description": "名片纹饰。\n达妮卡如今的生活与大海其实没什么缘分。只是…那属于先祖的冰海会在她血脉中汹涌吗？在须弥见过的赤沙之海会带来焦渴吗？枫丹的高海之风会湿润她的额发吗？无穷无尽的人海会让她停驻吗？",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_NameCardIcon_Danica"
+  },
+  {
+    "Rank": 0,
+    "MaterialType": 19,
+    "Id": 210306,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "纪行·留馈",
+    "Description": "名片纹饰。\n总有人会戴上你曾戴的花，总有人会拔出你曾拔出的剑。总有人会在漫长的岁月里回过头，对上你一度遥望未来的湿润的眼。",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_NameCardIcon_Bp55"
+  },
+  {
+    "Rank": 0,
     "MaterialType": 54,
     "Id": 215001,
     "RankLevel": 4,
@@ -81588,6 +82104,18 @@
     "Icon": "UI_ItemIcon_121736"
   },
   {
+    "Rank": 25033,
+    "MaterialType": 0,
+    "Id": 220142,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "达妮卡收到的小礼物",
+    "Description": "内含一枚小巧的发饰，莫罗佐娃把它握在手里许久，才终于鼓起勇气送出。它不算贵重，却有分量——像一枚小小的锚，将少女自小深植于心的敬意，稳稳固定在榜样的发间。",
+    "TypeDescription": "小道具",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_220142"
+  },
+  {
     "Rank": 300201,
     "MaterialType": 5,
     "Id": 221001,
@@ -82438,6 +82966,18 @@
     "TypeDescription": "消耗品",
     "EffectDescription": null,
     "Icon": "UI_ItemIcon_222005"
+  },
+  {
+    "Rank": 410011,
+    "MaterialType": 5,
+    "Id": 222006,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "「极映之霜牖」",
+    "Description": "以臻冰精心雕琢而成、具有折射华美光线功能的至冬造物，是周游壶灵阿嘟从至冬带回的纪念品。\n注视窗面上流转的冰棱与雪花，脑海中似乎就有某种意象浮现而出。借由「外景之能」，方可在壶中洞天构筑静穆而瑰丽的至冬景致…",
+    "TypeDescription": "消耗品",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_222006"
   },
   {
     "Rank": 10,
@@ -85525,6 +86065,102 @@
   },
   {
     "Rank": 10,
+    "MaterialType": 53,
+    "Id": 318221,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "欢快时刻",
+    "Description": "",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_223018"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 53,
+    "Id": 318222,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "端庄仪态",
+    "Description": "",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_223018"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 53,
+    "Id": 318223,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "闲暇时刻",
+    "Description": "",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_223018"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 53,
+    "Id": 318224,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "悠然待战",
+    "Description": "",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_223018"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 53,
+    "Id": 318225,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "轻松锻炼",
+    "Description": "",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_223018"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 53,
+    "Id": 318226,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "闲暇时刻",
+    "Description": "",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_223018"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 53,
+    "Id": 318227,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "翦月环舞",
+    "Description": "",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_223018"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 53,
+    "Id": 318228,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "仙家仪容",
+    "Description": "",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_223018"
+  },
+  {
+    "Rank": 10,
     "MaterialType": 57,
     "Id": 319001,
     "RankLevel": 4,
@@ -87650,6 +88286,18 @@
   {
     "Rank": 10,
     "MaterialType": 43,
+    "Id": 326148,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "莉奈娅",
+    "Description": "「七圣召唤」中，可以获得的牌面，卡牌画面有着特殊的视觉效果，边框则如水晶般璀璨，极具收藏价值。",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Char_Avatar_Linnea_Platinum"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 43,
     "Id": 326500,
     "RankLevel": 4,
     "ItemType": 2,
@@ -89530,6 +90178,18 @@
     "TypeDescription": null,
     "EffectDescription": null,
     "Icon": "UI_Gcg_CardFace_Modify_Talent_Modao_Varka_Platinum"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 43,
+    "Id": 326657,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "大师级的冒险者",
+    "Description": "「七圣召唤」中，可以获得的牌面，卡牌画面有着特殊的视觉效果，边框则如水晶般璀璨，极具收藏价值。",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Modify_Adventurer_Platinum"
   },
   {
     "Rank": 10,
@@ -92042,6 +92702,30 @@
   {
     "Rank": 10,
     "MaterialType": 43,
+    "Id": 328090,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "伊比尼伯龙之眼",
+    "Description": "「七圣召唤」中，可以获得的牌面，卡牌画面有着特殊的视觉效果，边框则如水晶般璀璨，极具收藏价值。",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Assist_Location_YibinibolongZhiyan_Platinum"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 43,
+    "Id": 328091,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "元素幻变：冻结祝佑",
+    "Description": "「七圣召唤」中，可以获得的牌面，卡牌画面有着特殊的视觉效果，边框则如水晶般璀璨，极具收藏价值。",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Event_Resonance_WaterIce_Platinum"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 43,
     "Id": 329000,
     "RankLevel": 4,
     "ItemType": 2,
@@ -93514,6 +94198,18 @@
     "TypeDescription": null,
     "EffectDescription": null,
     "Icon": "UI_Gcg_CardFace_Event_Event_SanWang_Platinum"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 43,
+    "Id": 329123,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "奔月",
+    "Description": "「七圣召唤」中，可以获得的牌面，卡牌画面有着特殊的视觉效果，边框则如水晶般璀璨，极具收藏价值。",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Event_Event_YueqiuWQ_Platinum"
   },
   {
     "Rank": 10,
@@ -95290,6 +95986,18 @@
     "TypeDescription": null,
     "EffectDescription": null,
     "Icon": "UI_Gcg_CardFace_Char_Avatar_Varka"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 42,
+    "Id": 330148,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "莉奈娅",
+    "Description": "「七圣召唤」桌面游戏的卡牌，质地坚韧，其上作为牌面的插画不知道是用什么特殊的方式印刷，看上去十分精致。",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Char_Avatar_Linnea"
   },
   {
     "Rank": 10,
@@ -97174,6 +97882,18 @@
     "TypeDescription": null,
     "EffectDescription": null,
     "Icon": "UI_Gcg_CardFace_Modify_Talent_Modao_Varka"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 42,
+    "Id": 330657,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "大师级的冒险者",
+    "Description": "「七圣召唤」桌面游戏的卡牌，质地坚韧，其上作为牌面的插画不知道是用什么特殊的方式印刷，看上去十分精致。",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Modify_Adventurer"
   },
   {
     "Rank": 10,
@@ -99686,6 +100406,30 @@
   {
     "Rank": 10,
     "MaterialType": 42,
+    "Id": 332090,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "伊比尼伯龙之眼",
+    "Description": "「七圣召唤」桌面游戏的卡牌，质地坚韧，其上作为牌面的插画不知道是用什么特殊的方式印刷，看上去十分精致。",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Assist_Location_YibinibolongZhiyan"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 42,
+    "Id": 332091,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "元素幻变：冻结祝佑",
+    "Description": "「七圣召唤」桌面游戏的卡牌，质地坚韧，其上作为牌面的插画不知道是用什么特殊的方式印刷，看上去十分精致。",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Event_Resonance_WaterIce"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 42,
     "Id": 333000,
     "RankLevel": 3,
     "ItemType": 2,
@@ -101158,6 +101902,18 @@
     "TypeDescription": null,
     "EffectDescription": null,
     "Icon": "UI_Gcg_CardFace_Event_Event_SanWang"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 42,
+    "Id": 333123,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "奔月",
+    "Description": "「七圣召唤」桌面游戏的卡牌，质地坚韧，其上作为牌面的插画不知道是用什么特殊的方式印刷，看上去十分精致。",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Event_Event_YueqiuWQ"
   },
   {
     "Rank": 10,
@@ -102934,6 +103690,18 @@
     "TypeDescription": null,
     "EffectDescription": null,
     "Icon": "UI_Gcg_CardFace_Char_Avatar_Varka_Golden"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 43,
+    "Id": 334148,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "莉奈娅",
+    "Description": "「七圣召唤」中，可以获得的牌面，不知道利用了什么样的印刷方法，在不同的角度观看牌面的牌画时，似乎能够看到牌画中的内容也有些微的不同…",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Char_Avatar_Linnea_Golden"
   },
   {
     "Rank": 10,
@@ -104818,6 +105586,18 @@
     "TypeDescription": null,
     "EffectDescription": null,
     "Icon": "UI_Gcg_CardFace_Modify_Talent_Modao_Varka_Golden"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 43,
+    "Id": 334657,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "大师级的冒险者",
+    "Description": "「七圣召唤」中，可以获得的牌面，不知道利用了什么样的印刷方法，在不同的角度观看牌面的牌画时，似乎能够看到牌画中的内容也有些微的不同…",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Modify_Adventurer_Golden"
   },
   {
     "Rank": 10,
@@ -107330,6 +108110,30 @@
   {
     "Rank": 10,
     "MaterialType": 43,
+    "Id": 336090,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "伊比尼伯龙之眼",
+    "Description": "「七圣召唤」中，可以获得的牌面，不知道利用了什么样的印刷方法，在不同的角度观看牌面的牌画时，似乎能够看到牌画中的内容也有些微的不同…",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Assist_Location_YibinibolongZhiyan_Golden"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 43,
+    "Id": 336091,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "元素幻变：冻结祝佑",
+    "Description": "「七圣召唤」中，可以获得的牌面，不知道利用了什么样的印刷方法，在不同的角度观看牌面的牌画时，似乎能够看到牌画中的内容也有些微的不同…",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Event_Resonance_WaterIce_Golden"
+  },
+  {
+    "Rank": 10,
+    "MaterialType": 43,
     "Id": 337000,
     "RankLevel": 4,
     "ItemType": 2,
@@ -108805,6 +109609,18 @@
   },
   {
     "Rank": 10,
+    "MaterialType": 43,
+    "Id": 337123,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "奔月",
+    "Description": "「七圣召唤」中，可以获得的牌面，不知道利用了什么样的印刷方法，在不同的角度观看牌面的牌画时，似乎能够看到牌画中的内容也有些微的不同…",
+    "TypeDescription": null,
+    "EffectDescription": null,
+    "Icon": "UI_Gcg_CardFace_Event_Event_YueqiuWQ_Golden"
+  },
+  {
+    "Rank": 10,
     "MaterialType": 44,
     "Id": 339000,
     "RankLevel": 3,
@@ -110105,7 +110921,7 @@
     "Id": 341902,
     "RankLevel": 4,
     "ItemType": 2,
-    "Name": "星锋剑",
+    "Name": "星锋剑·源光",
     "Description": "闪映着蓦然辉光的星色长剑，只有旅行者可以装备的特殊兵刃幻形。\n\n「我是万物肇始之刻的空无，我是万物沦没后新诞的荧火。」\n「看啊，我的功业已成。」",
     "TypeDescription": null,
     "EffectDescription": null,
@@ -110117,7 +110933,7 @@
     "Id": 341903,
     "RankLevel": 4,
     "ItemType": 2,
-    "Name": "星锋剑",
+    "Name": "星锋剑·流辉",
     "Description": "闪映着蓦然辉光的星色长剑，旅行者赠予朋友的特殊兵刃幻形。\n\n「但这个世界不会再度燃烧，因为世界之外的正义已经降临。」\n「看啊，今夜星光璀璨。」",
     "TypeDescription": null,
     "EffectDescription": null,
@@ -111427,6 +112243,114 @@
     "ItemType": 2,
     "Name": "新月的谧景",
     "Description": "以「银月之庭」为灵感设计的庭院，整体风格宁静而安详，仿佛遥不可及的梦幻之境。\n月光总能温柔地引导众生，或许，曾有月神的信徒认真思考——怎样的景致，才能将新月引入独属于她的安恬梦乡？\n唯有真正造访「银月之庭」，静心欣赏那里的一花一草，才能知晓答案…\n偏好这套摆设的同伴：哥伦比娅",
+    "TypeDescription": "摆设套装图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Outdoor"
+  },
+  {
+    "Rank": 300301,
+    "MaterialType": 29,
+    "Id": 350112,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "华幕将启的驻留",
+    "Description": "参考科洛列夫茨基剧团后台所布置的舒适空间，配备了柔软的沙发、考究的全身镜与温暖的壁炉，为表演者们提供了理想的候场环境。\n对剧团的演员而言，登台前的准备与舞台上的起舞同样重要。在温暖惬意的空间内，所有浮躁尽数消散，只待步入聚光灯下的那一刻。\n偏好这套摆设的同伴：奥黛塔、沃雅妮莎",
+    "TypeDescription": "摆设套装图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Indoor"
+  },
+  {
+    "Rank": 300301,
+    "MaterialType": 29,
+    "Id": 350113,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "礼仪齐备的款待",
+    "Description": "以老庭院餐厅为蓝本打造的宴饮场合，处处彰显着体面优雅的待客排场。\n柔和的烛火与醇香的热茶将室外的寒气悉数阻隔，无论屋外如何风霜凛冽，只要步入这间宽敞的厅堂，便能立刻融入欢畅的交谈之中。\n偏好这套摆设的同伴：薇斯纳、奥黛塔",
+    "TypeDescription": "摆设套装图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Indoor"
+  },
+  {
+    "Rank": 300301,
+    "MaterialType": 29,
+    "Id": 350114,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "凝驻的沉思",
+    "Description": "参考至冬宫内部装潢布置的办公空间，冷峻沉稳的陈设营造出专注而秩序井然的氛围。\n案前堆叠的卷宗与温馨的灯光在此相伴，执笔者端坐其中，便能在沉静的环境中理清纷繁思绪，作出决断。\n偏好这套摆设的同伴：安娜丝塔夏、达妮卡",
+    "TypeDescription": "摆设套装图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Indoor"
+  },
+  {
+    "Rank": 300301,
+    "MaterialType": 29,
+    "Id": 350115,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "炉火暖照的安居",
+    "Description": "质朴温馨的至冬民居室内布置，虽无奢华装潢，却处处透着踏实耐用的生活智慧。\n温暖的炉火驱散了严冬的寒意，家人们围坐桌旁闲聊，便足以抚慰一整天劳碌的疲惫。\n偏好这套摆设的同伴：阿罗夏、瓦列里",
+    "TypeDescription": "摆设套装图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Indoor"
+  },
+  {
+    "Rank": 300301,
+    "MaterialType": 29,
+    "Id": 350116,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "结霜宏城的一隅",
+    "Description": "至冬堡街头的室外景观，高大坚实的建筑与排列整齐的街灯共同勾勒出整洁有序的城镇风貌。\n暖黄的灯火穿透漫天风雪，为行色匆匆的过客指引归途；若偶逢晴朗无风的午后在此小憩，亦能体会此地难得的从容与惬意。\n偏好这套摆设的同伴：薇斯纳、达妮卡、安娜丝塔夏",
+    "TypeDescription": "摆设套装图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Outdoor"
+  },
+  {
+    "Rank": 300301,
+    "MaterialType": 29,
+    "Id": 350117,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "覆雪的小池",
+    "Description": "充满自然野趣的至冬林间一角，银装素裹的树木与澄净的池水聚在一处，构成了一处纯净的小小天地。\n蓬松的雪团从枝头簌簌落下，池水柔和地泛着清波，此处似乎成为了一个天然的舞台…\n偏好这套摆设的同伴：沃雅妮莎",
+    "TypeDescription": "摆设套装图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Outdoor"
+  },
+  {
+    "Rank": 300301,
+    "MaterialType": 29,
+    "Id": 350118,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "旧忆酿成的佳饮",
+    "Description": "以特普洛绿洲的酿酒厂为蓝本搭建的开阔场地，整体布局保留酿造佳酿的纯粹风貌。\n在一对老夫妇的经营下，这里不仅流淌着清澈醇厚的饮品，更悄悄封存着某人如甘泉般甜美的珍贵时光。\n偏好这套摆设的同伴：米提亚",
+    "TypeDescription": "摆设套装图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Outdoor"
+  },
+  {
+    "Rank": 300301,
+    "MaterialType": 29,
+    "Id": 350119,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "号令如铁的营垒",
+    "Description": "极具实战风格的驻扎场地，各项设施整齐完备，充分满足了军队驻防与调度的需求。\n营地间秩序井然，即使身处条件艰苦的荒野，严明的军纪亦能确保整支队伍时刻保持高昂的斗志。\n偏好这套摆设的同伴：瓦列里、米提亚",
+    "TypeDescription": "摆设套装图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Outdoor"
+  },
+  {
+    "Rank": 300301,
+    "MaterialType": 29,
+    "Id": 350120,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "灯火掩映的归处",
+    "Description": "还原了凝露镇生活风貌的户外区域，按当地习惯错落分布着贩货小铺与稳固房屋，足以满足居民日常劳作与起居所需。\n踏入其中，熟悉的生活气息便扑面而来，风雪带来的寒意悄然消散。对于长久在野外奔波的某人而言，唯有置身于这种亲切的环境里，才能真正感受到属于家的温度。\n偏好这套摆设的同伴：阿罗夏",
     "TypeDescription": "摆设套装图纸",
     "EffectDescription": null,
     "Icon": "UI_ItemIcon_Home_Outdoor"
@@ -128071,6 +128995,306 @@
     "ItemType": 2,
     "Name": "工厂地灯-「稳固照明」",
     "Description": "步骤详实的图纸，记载着「工厂地灯-『稳固照明』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 381351,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "剧院镜子-「菱光瞬影」",
+    "Description": "步骤详实的图纸，记载着「剧院镜子-『菱光瞬影』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 381352,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "餐厅圆桌-「欢语乐宴」",
+    "Description": "步骤详实的图纸，记载着「餐厅圆桌-『欢语乐宴』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 381353,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "宫廷长桌-「长夜静案」",
+    "Description": "步骤详实的图纸，记载着「宫廷长桌-『长夜静案』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 381354,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "宫廷圆桌-「静几留闲」",
+    "Description": "步骤详实的图纸，记载着「宫廷圆桌-『静几留闲』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 382138,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "宫廷座椅-「平稳端直」",
+    "Description": "步骤详实的图纸，记载着「宫廷座椅-『平稳端直』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 382328,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "宫廷地毯-「白羽环纹」",
+    "Description": "步骤详实的图纸，记载着「宫廷地毯-『白羽环纹』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 384527,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "剧院挂画-「回旋霜羽」",
+    "Description": "步骤详实的图纸，记载着「剧院挂画-『回旋霜羽』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 384528,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "剧院壁炉-「融雪暖意」",
+    "Description": "步骤详实的图纸，记载着「剧院壁炉-『融雪暖意』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 384529,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "宫廷挂画-「凝雷成枝」",
+    "Description": "步骤详实的图纸，记载着「宫廷挂画-『凝雷成枝』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 383444,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "剧院摆饰-「霜色折光」",
+    "Description": "步骤详实的图纸，记载着「剧院摆饰-『霜色折光』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 383445,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "餐厅饮品桶-「满溢清芬」",
+    "Description": "步骤详实的图纸，记载着「餐厅饮品桶-『满溢清芬』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 383446,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "餐厅饮品桶-「醇香待引」",
+    "Description": "步骤详实的图纸，记载着「餐厅饮品桶-『醇香待引』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 383447,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "餐厅茶壶-「青瓷凝味」",
+    "Description": "步骤详实的图纸，记载着「餐厅茶壶-『青瓷凝味』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 383448,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "餐厅杯盏-「素棱嵌金」",
+    "Description": "步骤详实的图纸，记载着「餐厅杯盏-『素棱嵌金』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 394854,
+    "RankLevel": 4,
+    "ItemType": 2,
+    "Name": "「缘于解蔽的赠礼」",
+    "Description": "步骤详实的图纸，记载着「『缘于解蔽的赠礼』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 394133,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "城镇栏杆-「屏护」",
+    "Description": "步骤详实的图纸，记载着「城镇栏杆-『屏护』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 391030,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "城镇地板-「支撑」",
+    "Description": "步骤详实的图纸，记载着「城镇地板-『支撑』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 394336,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "金属长桌-「平定重案」",
+    "Description": "步骤详实的图纸，记载着「金属长桌-『平定重案』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 394228,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "金属方凳-「规整收案」",
+    "Description": "步骤详实的图纸，记载着「金属方凳-『规整收案』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 391031,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "金属地板-「列铁如道」",
+    "Description": "步骤详实的图纸，记载着「金属地板-『列铁如道』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 393520,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "金属书架-「置卷归列」",
+    "Description": "步骤详实的图纸，记载着「金属书架-『置卷归列』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 380108,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "「高阁的霜纹饰墙」",
+    "Description": "步骤详实的图纸，记载着「『高阁的霜纹饰墙』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 380308,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "「高阁的规整穹顶」",
+    "Description": "步骤详实的图纸，记载着「『高阁的规整穹顶』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 380208,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "「高阁的严整素石」",
+    "Description": "步骤详实的图纸，记载着「『高阁的严整素石』」的制作方法。\n使用后可进入制作界面查看。",
+    "TypeDescription": "摆设图纸",
+    "EffectDescription": null,
+    "Icon": "UI_ItemIcon_Home_Common"
+  },
+  {
+    "Rank": 300401,
+    "MaterialType": 27,
+    "Id": 380508,
+    "RankLevel": 3,
+    "ItemType": 2,
+    "Name": "「高阁的晶色华彩」",
+    "Description": "步骤详实的图纸，记载着「『高阁的晶色华彩』」的制作方法。\n使用后可进入制作界面查看。",
     "TypeDescription": "摆设图纸",
     "EffectDescription": null,
     "Icon": "UI_ItemIcon_Home_Common"

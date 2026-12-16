@@ -3,20 +3,12 @@
     "Id": 0,
     "Order": 1,
     "Name": "天地万象",
-    "FinishReward": {
-      "Id": 0,
-      "Count": 0
-    },
     "Icon": "UI_AchievementIcon_O001"
   },
   {
     "Id": 17,
     "Order": 2,
     "Name": "心跳的记忆",
-    "FinishReward": {
-      "Id": 0,
-      "Count": 0
-    },
     "Icon": "UI_AchievementIcon_E001"
   },
   {

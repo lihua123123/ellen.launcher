@@ -678,26 +678,6 @@
       "Icon": "Skill_E_Fischl_01",
       "CdTime": 15
     },
-    "SpecialSkills": [
-      {
-        "GroupId": 3151,
-        "Proud": {
-          "Descriptions": [],
-          "Parameters": [
-            {
-              "Id": 315101,
-              "Level": 1,
-              "Parameters": []
-            }
-          ]
-        },
-        "Id": 315101,
-        "Name": "魔女的前夜礼·宵世幻奏",
-        "Description": "完成<color=#FFD780FF>魔女的课业·意外之题</color>后，菲谢尔将成为<color=#FFD780FF>魔导</color>角色。队伍中编入至少2名魔导角色时，将获得<color=#FFD780FF>魔导·秘仪</color>效果，使魔导角色获得强化。\n\n<color=#FFD780FF>魔导·秘仪</color>\n见证无数世界沦入寂灭的夜鸦亲王奥兹华尔多·赫芙那梵茵斯呀，颂唱献给皇女的幽夜七重奏吧，此即为汇聚于因果终结地的灵魂裁灭命运漆黑的深罪之刻——\n此外，奥兹在场上时，队伍中的角色还会获得额外的强化效果：\n·队伍中附近的角色触发超载反应后的10秒内，菲谢尔与队伍中附近的当前场上其他角色的攻击力提升22.5%；\n·队伍中附近的角色触发感电或月感电反应后的10秒内，菲谢尔与队伍中附近的当前场上其他角色元素精通提升90点。",
-        "SpecialEnergyType": 0,
-        "Icon": "UI_Talent_S_Fischl_07"
-      }
-    ],
     "Inherents": [
       {
         "GroupId": 3121,
@@ -801,8 +781,7 @@
         "Id": 316,
         "Name": "永夜之禽",
         "Description": "奥兹的存在时间延长2秒。此外，奥兹会协同当前场上自己的角色一起攻击，造成菲谢尔30%攻击力的<color=#FFACFFFF>雷元素伤害</color>。",
-        "Icon": "UI_Talent_S_Fischl_04",
-        "SpecialDescription": "奥兹的存在时间延长2秒。此外，奥兹会协同当前场上自己的角色一起攻击，造成菲谢尔30%攻击力的<color=#FFACFFFF>雷元素伤害</color>。\n奥兹进行协同攻击后，<color=#FFD780FF>魔女的前夜礼·宵世幻奏</color>中提升攻击力与元素精通的效果提高100%，持续10秒。"
+        "Icon": "UI_Talent_S_Fischl_04"
       }
     ]
   },

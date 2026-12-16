@@ -2,36 +2,46 @@
   "name": "Ellen Wiki · Launcher Metadata",
   "schema": "snap-metadata-compatible",
   "generator": "ellen-wiki/scripts/build-launcher-metadata.mjs",
-  "generatedAt": "2026-11-16T01:05:06.305Z",
+  "generatedAt": "2026-12-16T06:12:36.995Z",
   "locale": "CHS",
   "counts": {
-    "avatar": 123,
-    "weapon": 254,
-    "material": 10673,
-    "attachment": 129
+    "avatar": 125,
+    "weapon": 257,
+    "material": 10775,
+    "attachment": 131
   },
-  "digest": "ed7ed0a094130d52e3ac397c9fa030dd522f71ab1d42ac86356b47e6ace6b2ab",
+  "digest": "fd57f8f1d19f4a85847a8c5006c9ea7773aa2c3985e42427cf4dfd0f74593277",
   "archive": {
     "path": "launcher-metadata.zip",
-    "size": 3242532,
-    "sha256": "7af5d8cd0d48d9aa6005fc546570cdabe7a159215800b305900bba613d41ea31",
-    "entries": 145
+    "size": 3406810,
+    "sha256": "efd2ca45f5651e79e881e3087a3c104af66b49e68ca92c38fb8824702b38067a",
+    "entries": 151
   },
   "files": [
     {
+      "path": "Avatar/10000149.json",
+      "size": 80661,
+      "sha256": "62ebe81726320ea50d28116fce16e18cf396209498dcb3c1d531870ad515e8ed"
+    },
+    {
+      "path": "Avatar/10000147.json",
+      "size": 78371,
+      "sha256": "09582eaef72e09ad69f93fa610f4d0a961d3495cb32361c617ef6205c17b5959"
+    },
+    {
       "path": "Avatar/10000137.json",
-      "size": 74648,
-      "sha256": "1c194465df41618130a93baf59625bc30d4e15d3aa172a67ac696b2aafc3ed2e"
+      "size": 74722,
+      "sha256": "0f1620b548390a33a851ab66cc7fe7c149b9006ac5826e3d862088dc2e3a902e"
     },
     {
       "path": "Avatar/10000136.json",
-      "size": 69673,
-      "sha256": "5b61ce1db4bbc4335c6d7612e6a03242c8f4c0287ac3ae65b8163133590de429"
+      "size": 69747,
+      "sha256": "623d128b3fdf939495367494221461a2a89da8a94646ee511e5c554a22d6d930"
     },
     {
       "path": "Avatar/10000143.json",
       "size": 71754,
-      "sha256": "4bf8a22ea727c2de5cc2bd97e87413e687020736c3149d1d118910806d013da0"
+      "sha256": "60cb6178f045ababbef3dd9dcc880beb09985af6a3121a5cd9bfc448526e0d32"
     },
     {
       "path": "Avatar/10000140.json",
@@ -50,8 +60,8 @@
     },
     {
       "path": "Avatar/10000005.json",
-      "size": 207271,
-      "sha256": "6ed319b1159f4d8c3072a51cf523f46e8646c09ade77a344280e1be83be737c2"
+      "size": 205675,
+      "sha256": "d8923fd6dde3b5db605f2503c3b9adc93538a15992f564e17ad5de47baab240d"
     },
     {
       "path": "Avatar/10000133.json",
@@ -60,18 +70,18 @@
     },
     {
       "path": "Avatar/10000132.json",
-      "size": 64187,
-      "sha256": "160c0c45af98b19be0f1ef3bb9659c90c561a7699d6f83e84fd1dc995ca76840"
+      "size": 63153,
+      "sha256": "1be538cb7b371307441062fee2fc51b0d3be59a57ff1c701fd48d00605175fa2"
     },
     {
       "path": "Avatar/10000131.json",
-      "size": 61569,
-      "sha256": "d7994d6ebedb2f5ec1b654a80948afe2205240665586c261148c6d063ab94748"
+      "size": 60670,
+      "sha256": "f89805ca7fd74bf59809ee854e8ac4395fc1197023bd6a61b2a35d861e090eca"
     },
     {
       "path": "Avatar/10000129.json",
-      "size": 73643,
-      "sha256": "6ef0291eeef6e6cc02c292327ac203b996029c62df373bed02a840af07233fac"
+      "size": 72997,
+      "sha256": "27a7573279e49473d399399f2217a59249948a2b0436955dcb02ddb74028dae8"
     },
     {
       "path": "Avatar/10000130.json",
@@ -80,8 +90,8 @@
     },
     {
       "path": "Avatar/10000128.json",
-      "size": 80136,
-      "sha256": "0a8c2b6b9c003deadad02ca6227cbd4ff97097372eb85ec71b298bbb379a1c4c"
+      "size": 79493,
+      "sha256": "dc01752c3574d17054a316e9224ef0a7a6418e222bdd149bfe12ab3e2bf17acc"
     },
     {
       "path": "Avatar/10000127.json",
@@ -105,8 +115,8 @@
     },
     {
       "path": "Avatar/10000123.json",
-      "size": 72919,
-      "sha256": "12b93591b24cc8f0447fa824a86a7dfa3ccbc1a2a7581098fa770f1837a7e00b"
+      "size": 72029,
+      "sha256": "f7aa0be68edd17870de326f24c2f6d706c4b7a0197d5e600427a0db3eaf94497"
     },
     {
       "path": "Avatar/10000122.json",
@@ -165,8 +175,8 @@
     },
     {
       "path": "Avatar/10000109.json",
-      "size": 68944,
-      "sha256": "7c0f3c8ba028bdabb95cbe0b3de04a8eb6e63f278399774db3471d06d833ee5c"
+      "size": 65225,
+      "sha256": "bad8c410539a1e9e7b9d4719378ff4532ba85295f60f977695ec0f64ad60be67"
     },
     {
       "path": "Avatar/10000108.json",
@@ -180,8 +190,8 @@
     },
     {
       "path": "Avatar/10000106.json",
-      "size": 66356,
-      "sha256": "360c2dcc7f82fa4e5f5121e0d8462eb634a0c42cab7cd116f8d66223a8010e4d"
+      "size": 66753,
+      "sha256": "6f2528e1a120d59f318a9b00eff5d48812c9019fa150ede809a77d8f601f625e"
     },
     {
       "path": "Avatar/10000105.json",
@@ -265,8 +275,8 @@
     },
     {
       "path": "Avatar/10000089.json",
-      "size": 61701,
-      "sha256": "b84dc7b367ad80881cfbdf4b21d988b5384a02b8f3251037b5a288f88782c031"
+      "size": 61956,
+      "sha256": "b9e75bcee33a5ec62ca6f5f012ea583de3f1839f1cba16f652b212558cc0cc73"
     },
     {
       "path": "Avatar/10000088.json",
@@ -280,8 +290,8 @@
     },
     {
       "path": "Avatar/10000086.json",
-      "size": 57510,
-      "sha256": "fa7b35aa5ed3a3c504c9e42d1d81deb4606f7443bf9a413b766275d98cd30e04"
+      "size": 52613,
+      "sha256": "59fef27f8675621a2c6027ddc5906032b7c172a57631a2ddd29856f54e9b7165"
     },
     {
       "path": "Avatar/10000085.json",
@@ -350,8 +360,8 @@
     },
     {
       "path": "Avatar/10000073.json",
-      "size": 52080,
-      "sha256": "dbb1b01d8cd0f0bb89665f9d50517a578f7313f5c2b85c117128cbae2540c33c"
+      "size": 52486,
+      "sha256": "900fcb9186499cc0aa24a7f490eba44c53ad3afe891bec74ddc181c38fe99b87"
     },
     {
       "path": "Avatar/10000072.json",
@@ -360,8 +370,8 @@
     },
     {
       "path": "Avatar/10000071.json",
-      "size": 57148,
-      "sha256": "ee848ac157271c4c2c527041c9aa65dba6e905eb467089ffb21195a6b6e60976"
+      "size": 54171,
+      "sha256": "f2906c064d755d594f76f50b8d9dd265595c328edc5868c22b4e90e6fa534152"
     },
     {
       "path": "Avatar/10000070.json",
@@ -370,8 +380,8 @@
     },
     {
       "path": "Avatar/10000069.json",
-      "size": 52725,
-      "sha256": "c294d080466e485444cdef9a152aaebb78293499a323e9e49c551584ec527287"
+      "size": 52954,
+      "sha256": "3b3f509a5705c99688f363c8977b5f85e890555a2d8d48ae38910c9deb795bf0"
     },
     {
       "path": "Avatar/10000068.json",
@@ -380,8 +390,8 @@
     },
     {
       "path": "Avatar/10000067.json",
-      "size": 47855,
-      "sha256": "486622c557229b47690e7d3a05b7f16ffbdfffbabb0f3c93948c982c9e9f1218"
+      "size": 47962,
+      "sha256": "ad1d68740773e556f1605b3a026ae08b4c2fdc1e2678e05ba49e083265b90a63"
     },
     {
       "path": "Avatar/10000059.json",
@@ -405,8 +415,8 @@
     },
     {
       "path": "Avatar/10000058.json",
-      "size": 51942,
-      "sha256": "2c0f83d3c024958848d2ec7b49e1cd23047b52b7e7319c00782f332a603dbf67"
+      "size": 49627,
+      "sha256": "10e49f3a8a931cc6a4d5653a7fea12cda0284958c0bde4f672839132e2773f4c"
     },
     {
       "path": "Avatar/10000064.json",
@@ -450,8 +460,8 @@
     },
     {
       "path": "Avatar/10000052.json",
-      "size": 53188,
-      "sha256": "9a63d04c1afaf338990c7698da12a8d22c34b486f7697c4a9510554b5795d4d0"
+      "size": 53619,
+      "sha256": "627ad26834b8033e91e989ef0c824164838d4d5c909f96791f29f1bd60d69073"
     },
     {
       "path": "Avatar/10000053.json",
@@ -500,8 +510,8 @@
     },
     {
       "path": "Avatar/10000038.json",
-      "size": 45949,
-      "sha256": "7b10a4158737d44170bfa4978244e068702feaafe29d7d133aed22c17547eb07"
+      "size": 41900,
+      "sha256": "28b3e213e170457800493a479f724a7d07729ed2dda5566e2f5e01c95ca38f31"
     },
     {
       "path": "Avatar/10000037.json",
@@ -515,8 +525,8 @@
     },
     {
       "path": "Avatar/10000039.json",
-      "size": 47307,
-      "sha256": "3165fd680ccd4875b31cf1cda42692bd19a0fc30e1921871845049ae34dde546"
+      "size": 45594,
+      "sha256": "244c3095fd2268238ce3cc3ca7acc95cfda343f03d01132a516ff5ed01cf7c02"
     },
     {
       "path": "Avatar/10000033.json",
@@ -525,13 +535,13 @@
     },
     {
       "path": "Avatar/10000030.json",
-      "size": 48959,
-      "sha256": "59507e089d563519184b39870782de1cab9cec4eed3fe540cff6a48194440f19"
+      "size": 49172,
+      "sha256": "e52be0212f5598388a27e1c162bf79b21004cf93bb05458c415b06eb3c84068e"
     },
     {
       "path": "Avatar/10000043.json",
-      "size": 46305,
-      "sha256": "631375be4bf77c7602a7130db694dd8346a5ff6cdc307c45c568f610e0356e83"
+      "size": 44916,
+      "sha256": "954bc66724580772c0af790e0292f86537e0e838741c91408e2e19f0c8cbb7b4"
     },
     {
       "path": "Avatar/10000042.json",
@@ -540,8 +550,8 @@
     },
     {
       "path": "Avatar/10000041.json",
-      "size": 47750,
-      "sha256": "2df22ef9f976fd6ee72c0665ff78236d676d026494a2be2dee92d227ac91c5dc"
+      "size": 44765,
+      "sha256": "796900020715b4e91df9ff21a3b1d9a4c86b28d227f9914d6fe3d8aa69903183"
     },
     {
       "path": "Avatar/10000036.json",
@@ -550,13 +560,13 @@
     },
     {
       "path": "Avatar/10000035.json",
-      "size": 41573,
-      "sha256": "080ace384112101df409f1b348f607902cd27fed6e01fe75fbed539788b98967"
+      "size": 38949,
+      "sha256": "c79e24ddd66db55ca0cd59ef6ef27a85df305196f1fcfe0f0050fa02ff3de202"
     },
     {
       "path": "Avatar/10000034.json",
-      "size": 47105,
-      "sha256": "e0085f0fb10b40d2178406de9fff5c127fa7ac3ef3d8744c4610b0ac9575541f"
+      "size": 47443,
+      "sha256": "9929980e87e38ca5fe8e1ae622a0bd86d0a4907048ca0b975767ff7a8680ff50"
     },
     {
       "path": "Avatar/10000032.json",
@@ -565,13 +575,13 @@
     },
     {
       "path": "Avatar/10000031.json",
-      "size": 48146,
-      "sha256": "afc20057d8333998d00048512ab99bcb550fdcee97c73627ac808babdd217337"
+      "size": 46434,
+      "sha256": "5350e4460d58c8d9b841605a74210d408756b4a843d67725bee254eb21965244"
     },
     {
       "path": "Avatar/10000029.json",
-      "size": 43161,
-      "sha256": "ba84c7e34bea00360b6c1ae511179bfff8acbfe063897db3ea107129553ec0f1"
+      "size": 40522,
+      "sha256": "9c96613b9de6ea0efcf9a63ed60280f50a91ed8a8e7e9051b738b8107d5e4213"
     },
     {
       "path": "Avatar/10000027.json",
@@ -585,8 +595,8 @@
     },
     {
       "path": "Avatar/10000024.json",
-      "size": 44285,
-      "sha256": "3867a4cb082a51c454f9c241f133983ec08fa2b980b94d45ba0cde8b7e0441e8"
+      "size": 42914,
+      "sha256": "2c7b31f89d72a3de5939627dfcaf29fb8337830d169bc50839201764a5aadf1d"
     },
     {
       "path": "Avatar/10000023.json",
@@ -595,8 +605,8 @@
     },
     {
       "path": "Avatar/10000022.json",
-      "size": 47106,
-      "sha256": "9825cd2727eda9e54d44df2fb955d5ef8fdb91a666b3457cdaf4a3c386dcbc99"
+      "size": 44805,
+      "sha256": "369014888c759c74d4a812f9d43a4e077f0305e2a8f249c9773bf1a0fd4d7ae0"
     },
     {
       "path": "Avatar/10000021.json",
@@ -605,8 +615,8 @@
     },
     {
       "path": "Avatar/10000020.json",
-      "size": 38488,
-      "sha256": "b59d080fc79d74f602b5fd05265eb73c5dfb21cf01798cdd0dca62533a1a0810"
+      "size": 36615,
+      "sha256": "2668dacc62a8f431dbfd544fd54cbf3d93b7d9ec67d911365fc4932d93ed47ce"
     },
     {
       "path": "Avatar/10000016.json",
@@ -630,43 +640,53 @@
     },
     {
       "path": "Avatar/10000003.json",
-      "size": 42923,
-      "sha256": "49f72fbe2845311229f64f31ae54ccdac58ae8a5eb5d6a5319a6cdf923983deb"
+      "size": 43335,
+      "sha256": "cbfe46d00e26ad78834a73ccf101581dd39ea71c675945044fccd6ce79eb60bc"
     },
     {
       "path": "Weapon.json",
-      "size": 588995,
-      "sha256": "c9d875caaf6890a6981522625ad4cd75efafd40c4a2f477d633a7cab54306815"
+      "size": 600470,
+      "sha256": "7090e2bfd8c7292bfdb2ffdc152de9a83fc578422dcfa7153b521695246b7266"
     },
     {
       "path": "Material.json",
-      "size": 4567589,
-      "sha256": "2888075c09d096754eab4c2884e3c639bbf368d42cc4d840dac402dc32bce4a8"
+      "size": 4612864,
+      "sha256": "f1d9cafd89e81497c80b66a731779ac72ade6bbc063ca5eb0a3208135ea8eeb5"
     },
     {
       "path": "AvatarPromote.json",
-      "size": 273891,
-      "sha256": "ef374aace99f8de189ec3533582d43d68f9ee451862996e62b8805b22ba2e433"
+      "size": 278239,
+      "sha256": "4ae87df5ef1dc078316d72e3b2a72752372b4499b97b89de73b5a07b5ce838ed"
     },
     {
       "path": "WeaponPromote.json",
-      "size": 640888,
-      "sha256": "c2a6734f900eba8e84ff2375ea1c9346787705557b18385c9d8c40813e16e731"
+      "size": 648280,
+      "sha256": "070e4a6e213e44c974b857a6a82067576b5ca8093be572b271b4b9a79c4cdc02"
     },
     {
       "path": "HyperLinkName.json",
-      "size": 29624,
-      "sha256": "a963c81ab89291d510bba62528818a8c5e5df20a90b55ce78cc7a761aaafd7a8"
+      "size": 30029,
+      "sha256": "110d830a58ea9caf1c97963b5cd0f9a7c2e5d0560d821e4e31b4305787feb14a"
+    },
+    {
+      "path": "TowerFloor.json",
+      "size": 36254,
+      "sha256": "14c106d47ed56ca719162e6df628b48a44682864ebf9a22116a4dd70b0f6206c"
+    },
+    {
+      "path": "TowerLevel.json",
+      "size": 523995,
+      "sha256": "d4cbd3a6a685819e862d2cf650943c34dc27148e69a1a38f717771c8400b33a5"
     },
     {
       "path": "Attachment.json",
-      "size": 169959,
-      "sha256": "f4211df28f49c9d0eee54d12925bd6f7650ddb578c95c2d301f0dff4b0b5058d"
+      "size": 172948,
+      "sha256": "6472867ff84f7fe4bb875b9abd919eff6b0df0bd2e89b1aa68fbe9d46f6baa02"
     },
     {
       "path": "Assets.json",
-      "size": 12000,
-      "sha256": "111b625c2d0d15a1162bec3c20ec8160f509f0696fec91fef462c29aeb979f8e"
+      "size": 12121,
+      "sha256": "e25e2e99abcc21a49bcdad6a121bf193656c77ca34f1c3c33469a4b2932ad8cf"
     },
     {
       "path": "MonsterCurve.json",
@@ -690,18 +710,28 @@
     },
     {
       "path": "Monster.json",
-      "size": 577248,
-      "sha256": "c0d2c22523ed102e7f0cdd679960cf68873cc7328b45e19a1bff426218b9611d"
+      "size": 577396,
+      "sha256": "489f9e1296de5d322b753f8a21fcea59e2c03072a845a9a2a24a9133af2dd0fb"
+    },
+    {
+      "path": "Achievement.json",
+      "size": 593660,
+      "sha256": "d5e8669ca73b291c8ca62a880af793e7b1e252289923f4cc04a5ec2987aa017a"
+    },
+    {
+      "path": "AchievementGoal.json",
+      "size": 13863,
+      "sha256": "812d49e390efcd7496d2aa404ceb6a38915ca2b5bd56adcac997d2153fb73cb8"
     },
     {
       "path": "Reliquary.json",
-      "size": 322365,
-      "sha256": "12a6c4830ebd4f0d21713b6423dd40812343b52de8c9dd553bac0c9ceb3885a7"
+      "size": 329023,
+      "sha256": "d82f00c9fa5cf560a11102a2eb4c70f2d3022950e063e3e5d42af6a8441c2a7a"
     },
     {
       "path": "ReliquarySet.json",
-      "size": 32698,
-      "sha256": "d3ca2d78891d58c056643088e15ef4066af40e3ea0d385023eb06e763a7f89a2"
+      "size": 33846,
+      "sha256": "dc4c433b2649de0234a02bf0e7f2a61db0062c5022de8fb9e88aca94348b8244"
     },
     {
       "path": "ReliquaryMainAffix.json",
@@ -730,8 +760,8 @@
     },
     {
       "path": "TowerSchedule.json",
-      "size": 62568,
-      "sha256": "223ec2aeddffe91236898f749ddd9d51aeadb4b47664ea18cd44f4469afef8d2"
+      "size": 63727,
+      "sha256": "f921225e75b70811a0ccd4b8b81a3c4e6abab4b8343bd73e870205e216c6a110"
     },
     {
       "path": "RoleCombatSchedule.json",
@@ -753,29 +783,57 @@
   ],
   "supportTables": [
     {
-      "name": "Reliquary.json",
-      "hash": "12a6c4830ebd4f0d21713b6423dd40812343b52de8c9dd553bac0c9ceb3885a7",
-      "size": 322365,
+      "name": "Achievement.json",
+      "hash": "d5e8669ca73b291c8ca62a880af793e7b1e252289923f4cc04a5ec2987aa017a",
+      "size": 593660,
       "schema_version": 1,
-      "generated_at": "2026-11-16T01:05:05.556Z",
+      "generated_at": "2026-12-16T06:12:36.197Z",
       "source": "launcher-bundled",
-      "entries": 890,
+      "entries": 1923,
       "derived": 0,
-      "carried": 890,
+      "carried": 1923,
+      "notes": [
+        "AOG 侧无同构 DTO，按随包表原样下发；更新节奏跟随 Launcher 发版时的表"
+      ]
+    },
+    {
+      "name": "AchievementGoal.json",
+      "hash": "812d49e390efcd7496d2aa404ceb6a38915ca2b5bd56adcac997d2153fb73cb8",
+      "size": 13863,
+      "schema_version": 1,
+      "generated_at": "2026-12-16T06:12:36.197Z",
+      "source": "launcher-bundled",
+      "entries": 75,
+      "derived": 0,
+      "carried": 75,
+      "notes": [
+        "AOG 侧无同构 DTO，按随包表原样下发；更新节奏跟随 Launcher 发版时的表"
+      ]
+    },
+    {
+      "name": "Reliquary.json",
+      "hash": "d82f00c9fa5cf560a11102a2eb4c70f2d3022950e063e3e5d42af6a8441c2a7a",
+      "size": 329023,
+      "schema_version": 1,
+      "generated_at": "2026-12-16T06:12:36.197Z",
+      "source": "launcher-bundled",
+      "entries": 910,
+      "derived": 0,
+      "carried": 910,
       "notes": [
         "AOG 侧无同构 DTO，按随包表原样下发；更新节奏跟随 Launcher 发版时的表"
       ]
     },
     {
       "name": "ReliquarySet.json",
-      "hash": "d3ca2d78891d58c056643088e15ef4066af40e3ea0d385023eb06e763a7f89a2",
-      "size": 32698,
+      "hash": "dc4c433b2649de0234a02bf0e7f2a61db0062c5022de8fb9e88aca94348b8244",
+      "size": 33846,
       "schema_version": 1,
-      "generated_at": "2026-11-16T01:05:05.556Z",
+      "generated_at": "2026-12-16T06:12:36.197Z",
       "source": "launcher-bundled",
-      "entries": 66,
+      "entries": 68,
       "derived": 0,
-      "carried": 66,
+      "carried": 68,
       "notes": [
         "AOG 侧无同构 DTO，按随包表原样下发；更新节奏跟随 Launcher 发版时的表"
       ]
@@ -785,7 +843,7 @@
       "hash": "9491b2739df0f63995378da141685d946fa41de09496eb90ee39dc549e712558",
       "size": 2679,
       "schema_version": 1,
-      "generated_at": "2026-11-16T01:05:05.556Z",
+      "generated_at": "2026-12-16T06:12:36.197Z",
       "source": "launcher-bundled",
       "entries": 66,
       "derived": 0,
@@ -799,7 +857,7 @@
       "hash": "837e31e911b7ef1aa614afaaa1df7f3abd4c205dd5cb3a4f374ae5b4fdabc894",
       "size": 126286,
       "schema_version": 1,
-      "generated_at": "2026-11-16T01:05:05.556Z",
+      "generated_at": "2026-12-16T06:12:36.197Z",
       "source": "launcher-bundled",
       "entries": 101,
       "derived": 0,
@@ -813,7 +871,7 @@
       "hash": "383c486d523ebfa38a6c08007d092339e2e861d1edd85e965ad747f6b73b5509",
       "size": 21621,
       "schema_version": 1,
-      "generated_at": "2026-11-16T01:05:05.556Z",
+      "generated_at": "2026-12-16T06:12:36.197Z",
       "source": "launcher-bundled",
       "entries": 350,
       "derived": 0,
@@ -827,7 +885,7 @@
       "hash": "071244461e66773486c2cbc4121c57ecc8d33048ef884d6e1001c263257d3078",
       "size": 292841,
       "schema_version": 1,
-      "generated_at": "2026-11-16T01:05:05.556Z",
+      "generated_at": "2026-12-16T06:12:36.197Z",
       "source": "launcher-bundled",
       "entries": 284,
       "derived": 0,
@@ -841,7 +899,7 @@
       "hash": "28f38955d43a0586c4d2e410e4bc26b7566fa5cf52a1431b38b29e3a391310cf",
       "size": 189816,
       "schema_version": 1,
-      "generated_at": "2026-11-16T01:05:05.556Z",
+      "generated_at": "2026-12-16T06:12:36.197Z",
       "source": "launcher-bundled",
       "entries": 593,
       "derived": 0,
@@ -852,17 +910,17 @@
     },
     {
       "name": "TowerSchedule.json",
-      "hash": "223ec2aeddffe91236898f749ddd9d51aeadb4b47664ea18cd44f4469afef8d2",
-      "size": 62568,
+      "hash": "f921225e75b70811a0ccd4b8b81a3c4e6abab4b8343bd73e870205e216c6a110",
+      "size": 63727,
       "schema_version": 1,
-      "generated_at": "2026-11-16T01:05:05.556Z",
+      "generated_at": "2026-12-16T06:12:36.197Z",
       "source": "launcher-bundled",
-      "entries": 124,
+      "entries": 126,
       "derived": 0,
-      "carried": 124,
+      "carried": 126,
       "notes": [
         "锚定：123 期与随包同 id 且起止时间一致",
-        "1 期时间不一致，已保留随包值"
+        "3 期时间不一致，已保留随包值"
       ]
     },
     {
@@ -870,7 +928,7 @@
       "hash": "940c5cbe810bbdd593a049bec2d8e618cebe4f83b2ef41e4eec604b1d7083e44",
       "size": 11993,
       "schema_version": 1,
-      "generated_at": "2026-11-16T01:05:05.556Z",
+      "generated_at": "2026-12-16T06:12:36.197Z",
       "source": "launcher-bundled",
       "entries": 32,
       "derived": 0,
@@ -884,14 +942,12 @@
       "hash": "a8a0efb2286e7336f12e6252ddf6fc19fed1c8fa141e142ed387decb660e0772",
       "size": 1783,
       "schema_version": 1,
-      "generated_at": "2026-11-16T01:05:05.556Z",
-      "source": "launcher-bundled+wiki-derived",
+      "generated_at": "2026-12-16T06:12:36.197Z",
+      "source": "launcher-bundled",
       "entries": 13,
-      "derived": 1,
-      "carried": 12,
-      "notes": [
-        "新增期次 5269013"
-      ]
+      "derived": 0,
+      "carried": 13,
+      "notes": []
     }
   ]
 }

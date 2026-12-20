@@ -25,4 +25,6 @@ public sealed class BridgeShareContext
     public required BridgeShareSaveType ShareSaveType { get; init; }
 
     public required IMessenger Messenger { get; init; }
+
+    public CancellationToken Token { get; init; }
 }

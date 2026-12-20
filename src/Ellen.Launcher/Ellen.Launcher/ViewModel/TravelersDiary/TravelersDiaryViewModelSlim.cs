@@ -58,13 +58,16 @@ public sealed partial class TravelersDiaryViewModelSlim : Abstraction.ViewModelS
                     .GetRequiredService<IOverseaSupportFactory<IGameRecordClient>>()
                     .CreateFor(userAndUid);
 
-                Response<Ledger> response = await gameRecordClient.GetLedgerAsync(userAndUid, 0, CancellationToken.None).ConfigureAwait(false);
+                Response<Ledger> response = await gameRecordClient.GetLedgerAsync(userAndUid, 0, CancellationToken).ConfigureAwait(false);
                 if (ResponseValidator.TryValidateWithoutUINotification(response, out Ledger? ledger))
                 {
                     await taskContext.SwitchToMainThreadAsync();
                     Ledger = ledger;
                     IsInitialized = true;
                 }
+            }
+            catch (OperationCanceledException)
+            {
             }
             catch (Exception ex)
             {

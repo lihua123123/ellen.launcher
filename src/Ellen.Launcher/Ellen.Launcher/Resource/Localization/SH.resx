@@ -1557,15 +1557,6 @@
   <data name="ViewDialogUserTitle" xml:space="preserve">
     <value>设置 Cookie</value>
   </data>
-  <data name="ViewExceptionWindowCommentDescription" xml:space="preserve">
-    <value>步骤明确，条理清晰的描述将有助于我们更快的定位问题</value>
-  </data>
-  <data name="ViewExceptionWindowCommentHeader" xml:space="preserve">
-    <value>崩溃发生前您执行了哪些操作？</value>
-  </data>
-  <data name="ViewExceptionWindowStacktraceHeader" xml:space="preserve">
-    <value>调用堆栈</value>
-  </data>
     <data name="ViewFormulasHeader" xml:space="preserve">
     <value>计算公式</value>
   </data>
@@ -4097,5 +4088,23 @@
   </data>
   <data name="ViewRedeemResultUnknown" xml:space="preserve">
     <value>兑换结果未知，请先检查游戏邮件后再重试</value>
+  </data>
+  <data name="ViewModelCultivationSyncAvatarInfoNoChanges" xml:space="preserve">
+    <value>所有角色条目已是最新，无需更新</value>
+  </data>
+  <data name="ViewModelUserPasswordLoginUnsupported" xml:space="preserve">
+    <value>国服暂不支持账密登录，请使用扫码、手机验证码或手动输入 Cookie 登录</value>
+  </data>
+  <data name="ViewModelUserVerificationUnsupported" xml:space="preserve">
+    <value>邮箱验证暂不可用，请前往米游社完成验证后重试</value>
+  </data>
+  <data name="ViewModelUserPasswordLoginVerificationRequired" xml:space="preserve">
+    <value>新设备登录需要短信验证，但验证未完成；请重试验证码，或先在米游社/游戏内完成验证后再登录</value>
+  </data>
+  <data name="ViewDialogUserAccountVerificationSmsTitle" xml:space="preserve">
+    <value>请输入短信验证码</value>
+  </data>
+  <data name="ViewDialogUserAccountVerificationSmsHint" xml:space="preserve">
+    <value>验证码将发送至账号绑定的手机，未收到请点右侧「发送」</value>
   </data>
 </root>

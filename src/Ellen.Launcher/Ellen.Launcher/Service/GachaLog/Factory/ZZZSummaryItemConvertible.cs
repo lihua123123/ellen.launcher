@@ -42,7 +42,7 @@ public sealed class ZZZSummaryItemConvertible : ISummaryItemConvertible
         {
             Id = item.ItemId,
             Name = item.Name ?? info?.Name ?? string.Empty,
-            Icon = info?.IconUri ?? StaticResourcesEndpoints.UIIconNone,
+            Icon = ZZZGachaItemInfo.ResolveIconUri(item.ItemId, info) ?? StaticResourcesEndpoints.UIIconNone,
             Quality = quality,
             IsUp = isUp,
             LastPull = lastPull,

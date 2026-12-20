@@ -2,7 +2,6 @@
 // Licensed under the MIT license.
 
 using CommunityToolkit.Mvvm.ComponentModel;
-using Microsoft.UI.Xaml.Controls;
 using Ellen.Launcher.Core.Logging;
 using Ellen.Launcher.Domain.GameRecord;
 using Ellen.Launcher.Service.Metadata;
@@ -12,7 +11,6 @@ using Ellen.Launcher.Service.RoleCombat;
 using Ellen.Launcher.Service.User;
 using Ellen.Launcher.UI.Xaml.Data;
 using Ellen.Launcher.ViewModel.User;
-using Ellen.Launcher.Web.Upstream.Response;
 using System.Collections.ObjectModel;
 
 namespace Ellen.Launcher.ViewModel.RoleCombat;
@@ -133,12 +131,16 @@ public sealed partial class RoleCombatViewModel : Abstraction.ViewModel, IRecipi
                     using (await EnterCriticalSectionAsync().ConfigureAwait(false))
                     {
                         await roleCombatService
-                            .RefreshRoleCombatAsync(metadataContext, userAndUid)
+                            .RefreshRoleCombatAsync(metadataContext, userAndUid, CancellationToken)
                             .ConfigureAwait(false);
                     }
                 }
                 catch (OperationCanceledException)
                 {
+                }
+                catch (Exception ex)
+                {
+                    messenger.Send(InfoBarMessage.Error(ex));
                 }
 
                 await taskContext.SwitchToMainThreadAsync();

@@ -1549,15 +1549,6 @@ Space Available: {2}</value>
   <data name="ViewDialogUserTitle" xml:space="preserve">
     <value>Set Cookie</value>
   </data>
-  <data name="ViewExceptionWindowCommentDescription" xml:space="preserve">
-    <value>Clear, step-by-step descriptions will help us locate the issue faster</value>
-  </data>
-  <data name="ViewExceptionWindowCommentHeader" xml:space="preserve">
-    <value>What actions did you perform before the crash occurred?</value>
-  </data>
-  <data name="ViewExceptionWindowStacktraceHeader" xml:space="preserve">
-    <value>Call Stack</value>
-  </data>
     <data name="ViewGachaLogHeader" xml:space="preserve">
     <value>Wish History</value>
   </data>
@@ -3531,5 +3522,23 @@ Space Available: {2}</value>
   </data>
   <data name="ViewPageGachaLogPivotZZZWEngine" xml:space="preserve">
     <value>W-Engines / Bangboo</value>
+  </data>
+  <data name="ViewModelCultivationSyncAvatarInfoNoChanges" xml:space="preserve">
+    <value>All character entries are already up to date; nothing to update.</value>
+  </data>
+  <data name="ViewModelUserPasswordLoginUnsupported" xml:space="preserve">
+    <value>Password login is not supported for CN accounts. Please use QR code, SMS code or manual cookie input instead.</value>
+  </data>
+  <data name="ViewModelUserVerificationUnsupported" xml:space="preserve">
+    <value>Email verification is currently unavailable. Complete verification on miHoYo BBS and try again.</value>
+  </data>
+  <data name="ViewModelUserPasswordLoginVerificationRequired" xml:space="preserve">
+    <value>This device requires SMS verification for the first password login, but verification was not completed. Retry the code or complete verification on miHoYo BBS first.</value>
+  </data>
+  <data name="ViewDialogUserAccountVerificationSmsTitle" xml:space="preserve">
+    <value>Enter SMS verification code</value>
+  </data>
+  <data name="ViewDialogUserAccountVerificationSmsHint" xml:space="preserve">
+    <value>The code will be sent to the phone bound to your account; tap Send if you did not receive it.</value>
   </data>
 </root>

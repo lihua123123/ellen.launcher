@@ -20,7 +20,8 @@ public sealed partial class ServerDomainRedirectHandler : DelegatingHandler
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        HttpResponseMessage response = await base.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        HttpRequestSnapshot snapshot = await HttpRequestSnapshot.CaptureAsync(request, cancellationToken).ConfigureAwait(false);
+        HttpResponseMessage response = await base.SendAsync(snapshot.Create(), cancellationToken).ConfigureAwait(false);
 
         int redirectCount = 0;
         while (IsRedirectStatusCode(response.StatusCode) && redirectCount < MaxRedirects)
@@ -28,25 +29,23 @@ public sealed partial class ServerDomainRedirectHandler : DelegatingHandler
             Uri? location = response.Headers.Location;
             if (location is null || !location.IsAbsoluteUri)
             {
-                return response;
+                break;
             }
 
             // Rewrite domain if needed (backup ↔ primary)
             string rewritten = RewriteDomainIfNeeded(location.OriginalString);
             Uri target = rewritten != location.OriginalString ? new Uri(rewritten, UriKind.Absolute) : location;
 
+            HttpStatusCode statusCode = response.StatusCode;
             response.Dispose();
 
             // 301/302/303 → GET + clear body
             // 307/308 → preserve method + body
-            request.RequestUri = target;
-            if (response.StatusCode is not HttpStatusCode.RedirectKeepVerb and not HttpStatusCode.PermanentRedirect)
-            {
-                request.Method = HttpMethod.Get;
-                request.Content = null;
-            }
+            HttpRequestMessage nextRequest = statusCode is HttpStatusCode.RedirectKeepVerb or HttpStatusCode.PermanentRedirect
+                ? snapshot.Create(uri: target)
+                : snapshot.Create(uri: target, method: HttpMethod.Get, includeContent: false);
 
-            response = await base.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            response = await base.SendAsync(nextRequest, cancellationToken).ConfigureAwait(false);
             redirectCount++;
         }
 

@@ -12,7 +12,6 @@ using Ellen.Launcher.Core.Caching;
 using Ellen.Launcher.Core.DataTransfer;
 using Ellen.Launcher.Core.ExceptionService;
 using Ellen.Launcher.Core.Logging;
-using Ellen.Launcher.Core.Threading;
 using Ellen.Launcher.Service.EnemyArchive;
 using Ellen.Launcher.UI.Content;
 using Ellen.Launcher.UI.Xaml.Control.Theme;
@@ -371,7 +370,7 @@ public sealed partial class CachedImage : Microsoft.UI.Xaml.Controls.Control
             ITaskContext taskContext = context.ServiceProvider.GetRequiredService<ITaskContext>();
             await taskContext.SwitchToBackgroundAsync();
 
-            string file = await imageCache.GetFileFromCacheAsync(imageUri, theme).ConfigureAwait(false);
+            string file = await imageCache.GetFileFromCacheAsync(imageUri, theme, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
 
             // CachedName / SourceName 是 DependencyProperty，只能回 UI 线程写。

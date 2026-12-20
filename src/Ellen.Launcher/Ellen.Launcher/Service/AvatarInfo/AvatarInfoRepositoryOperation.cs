@@ -28,7 +28,7 @@ public sealed partial class AvatarInfoRepositoryOperation
     [GeneratedConstructor]
     public partial AvatarInfoRepositoryOperation(IServiceProvider serviceProvider);
 
-    public async ValueTask<ImmutableArray<EntityAvatarInfo>> UpdateDbAvatarInfosAsync(UserAndUid userAndUid, CancellationToken token)
+    public async ValueTask<(ImmutableArray<EntityAvatarInfo> Infos, bool Fetched)> UpdateDbAvatarInfosAsync(UserAndUid userAndUid, CancellationToken token)
     {
         await taskContext.SwitchToBackgroundAsync();
         string uid = userAndUid.Uid.Value;
@@ -55,7 +55,7 @@ public sealed partial class AvatarInfoRepositoryOperation
 
             if (!ResponseValidator.TryValidate(listResponse, serviceProvider, out ListWrapper<Character>? charactersWrapper))
             {
-                return avatarInfoRepository.GetAvatarInfoImmutableArrayByUid(uid);
+                return (avatarInfoRepository.GetAvatarInfoImmutableArrayByUid(uid), false);
             }
 
             ImmutableArray<AvatarId> characterIds = charactersWrapper.List.SelectAsArray(static info => info.Id);
@@ -65,18 +65,23 @@ public sealed partial class AvatarInfoRepositoryOperation
 
             if (!ResponseValidator.TryValidate(detailResponse, serviceProvider, out ListWrapper<DetailedCharacter>? detailsWrapper))
             {
-                return avatarInfoRepository.GetAvatarInfoImmutableArrayByUid(uid);
+                return (avatarInfoRepository.GetAvatarInfoImmutableArrayByUid(uid), false);
             }
 
             // We can't obtain avatar promote level from game record,
             // but we can obtain it from the calculator.
             ImmutableArray<CalculableAvatar> calculableAvatars = await calculateClient.GetAvatarsAsync(userAndUid, token).ConfigureAwait(false);
-            ImmutableDictionary<uint, CalculableAvatar> calculableAvatarMap = calculableAvatars.ToImmutableDictionary(x => x.Id);
+            Dictionary<uint, CalculableAvatar> calculableAvatarMap = [];
+            foreach (CalculableAvatar calculableAvatar in calculableAvatars)
+            {
+                // 接口返回重复 Id 时不能用 ToImmutableDictionary（会抛 ArgumentException 让整次同步崩掉）。
+                calculableAvatarMap.TryAdd(calculableAvatar.Id, calculableAvatar);
+            }
 
             foreach (DetailedCharacter character in detailsWrapper.List)
             {
                 // 旅行者也入库，以便「我的角色」页能展示旅行者的面板
-                CalculableAvatar? calculableAvatar = calculableAvatarMap.GetValueOrDefault(character.Base.Id);
+                _ = calculableAvatarMap.TryGetValue(character.Base.Id, out CalculableAvatar? calculableAvatar);
                 character.Base.PromoteLevel = calculableAvatar?.PromoteLevel ?? 0;
 
                 EntityAvatarInfo? entity = dbInfoMap.GetValueOrDefault(character.Base.Id);
@@ -84,7 +89,7 @@ public sealed partial class AvatarInfoRepositoryOperation
             }
         }
 
-        return avatarInfoRepository.GetAvatarInfoImmutableArrayByUid(uid);
+        return (avatarInfoRepository.GetAvatarInfoImmutableArrayByUid(uid), true);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

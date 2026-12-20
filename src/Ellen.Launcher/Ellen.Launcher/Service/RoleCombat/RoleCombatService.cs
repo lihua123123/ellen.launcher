@@ -67,7 +67,7 @@ public sealed partial class RoleCombatService : IRoleCombatService
         }
     }
 
-    public async ValueTask RefreshRoleCombatAsync(RoleCombatMetadataContext context, UserAndUid userAndUid)
+    public async ValueTask RefreshRoleCombatAsync(RoleCombatMetadataContext context, UserAndUid userAndUid, CancellationToken token = default)
     {
         Web.Hoyolab.Takumi.GameRecord.RoleCombat.RoleCombat? webRoleCombat;
         using (IServiceScope scope = serviceScopeFactory.CreateScope())
@@ -77,7 +77,7 @@ public sealed partial class RoleCombatService : IRoleCombatService
 
             // Request the index first
             Response<PlayerInfo> infoResponse = await gameRecordClient
-                .GetPlayerInfoAsync(userAndUid)
+                .GetPlayerInfoAsync(userAndUid, token)
                 .ConfigureAwait(false);
 
             if (!ResponseValidator.TryValidate(infoResponse, scope.ServiceProvider))
@@ -86,7 +86,7 @@ public sealed partial class RoleCombatService : IRoleCombatService
             }
 
             Response<Web.Hoyolab.Takumi.GameRecord.RoleCombat.RoleCombat> response = await gameRecordClient
-                .GetRoleCombatAsync(userAndUid)
+                .GetRoleCombatAsync(userAndUid, token)
                 .ConfigureAwait(false);
 
             if (!ResponseValidator.TryValidate(response, scope.ServiceProvider, out webRoleCombat))

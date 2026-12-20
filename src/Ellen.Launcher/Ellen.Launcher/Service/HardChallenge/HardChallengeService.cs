@@ -89,7 +89,7 @@ public sealed partial class HardChallengeService : IHardChallengeService
         }
     }
 
-    public async ValueTask RefreshHardChallengeAsync(HardChallengeMetadataContext context, UserAndUid userAndUid)
+    public async ValueTask RefreshHardChallengeAsync(HardChallengeMetadataContext context, UserAndUid userAndUid, CancellationToken token = default)
     {
         Web.Hoyolab.Takumi.GameRecord.HardChallenge.HardChallenge? webHardChallenge;
         using (IServiceScope scope = serviceScopeFactory.CreateScope())
@@ -99,7 +99,7 @@ public sealed partial class HardChallengeService : IHardChallengeService
 
             // Request the index first
             Response<PlayerInfo> infoResponse = await gameRecordClient
-                .GetPlayerInfoAsync(userAndUid)
+                .GetPlayerInfoAsync(userAndUid, token)
                 .ConfigureAwait(false);
 
             if (!ResponseValidator.TryValidate(infoResponse, scope.ServiceProvider))
@@ -108,7 +108,7 @@ public sealed partial class HardChallengeService : IHardChallengeService
             }
 
             Response<Web.Hoyolab.Takumi.GameRecord.HardChallenge.HardChallenge> response = await gameRecordClient
-                .GetHardChallengeAsync(userAndUid)
+                .GetHardChallengeAsync(userAndUid, token)
                 .ConfigureAwait(false);
 
             if (!ResponseValidator.TryValidate(response, scope.ServiceProvider, out webHardChallenge))

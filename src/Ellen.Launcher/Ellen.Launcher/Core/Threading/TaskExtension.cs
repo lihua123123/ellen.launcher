@@ -22,6 +22,7 @@ public static class TaskExtension
             catch (Exception ex)
             {
                 ExceptionHandling.KillProcessOnDbExceptionNoThrow(ex);
+                Bootstrap.WriteStartupErrorLog(ex, "SafeForget");
                 ex.SetSentryMechanism("TaskExtension.SafeForget", handled: true);
                 SentrySdk.CaptureException(ex);
             }
@@ -43,6 +44,7 @@ public static class TaskExtension
             catch (Exception ex)
             {
                 ExceptionHandling.KillProcessOnDbExceptionNoThrow(ex);
+                Bootstrap.WriteStartupErrorLog(ex, "SafeForget");
                 ex.SetSentryMechanism("TaskExtension.SafeForget", handled: true);
                 SentrySdk.CaptureException(ex);
             }

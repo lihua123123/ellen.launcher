@@ -25,11 +25,17 @@ public sealed partial class UserAccountVerificationDialog : ContentDialog, IAigi
 
     private string? ticket;
     private bool isOversea;
+    private string? chineseActionTicket;
+    private string? chineseDeviceFp;
+    private bool chineseSmsMode;
+    private string titleText = SH.ViewDialogUserAccountVerificationTitle;
 
     [GeneratedConstructor(InitializeComponent = true)]
     public partial UserAccountVerificationDialog(IServiceProvider serviceProvider);
 
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string TitleText { get => titleText; set => SetProperty(ref titleText, value); }
 
     public string? Email { get; set => SetProperty(ref field, value); }
 
@@ -58,7 +64,19 @@ public sealed partial class UserAccountVerificationDialog : ContentDialog, IAigi
         using (IServiceScope scope = serviceProvider.CreateScope())
         {
             IPassportClient passportClient = scope.ServiceProvider.GetRequiredService<IOverseaSupportFactory<IPassportClient>>().Create(isOversea);
-            Response<ActionTicketInfo> resp = await passportClient.GetActionTicketInfoAsync(ticket).ConfigureAwait(false);
+            Response<ActionTicketInfo> resp;
+            try
+            {
+                resp = await passportClient.GetActionTicketInfoAsync(ticket).ConfigureAwait(false);
+            }
+            catch (NotSupportedException)
+            {
+                // 国服 PassportClient 的账号验证接口目前是 NotSupportedException 桩，
+                // 直接提示而不是让异常冒到全局异常窗（否则会杀进程）。
+                messenger.Send(InfoBarMessage.Warning(SH.ViewModelUserVerificationUnsupported));
+                return false;
+            }
+
             if (!ResponseValidator.TryValidate(resp, serviceProvider, out ActionTicketInfo? actionTicketInfo))
             {
                 return false;
@@ -75,19 +93,75 @@ public sealed partial class UserAccountVerificationDialog : ContentDialog, IAigi
 
             ArgumentNullException.ThrowIfNull(Captcha);
 
-            Response resp1 = await passportClient.VerifyActionTicketPartlyAsync(ticket, Captcha).ConfigureAwait(false);
-            if (!ResponseValidator.TryValidate(resp1, serviceProvider))
+            try
             {
+                Response resp1 = await passportClient.VerifyActionTicketPartlyAsync(ticket, Captcha).ConfigureAwait(false);
+                if (!ResponseValidator.TryValidate(resp1, serviceProvider))
+                {
+                    return false;
+                }
+
+                Response<ActionTicketInfo> resp2 = await passportClient.GetActionTicketInfoAsync(ticket).ConfigureAwait(false);
+                if (!ResponseValidator.TryValidate(resp2, serviceProvider, out actionTicketInfo))
+                {
+                    return false;
+                }
+
+                return actionTicketInfo.VerifyInfo.Status is VerifyStatus.StatusVerified;
+            }
+            catch (NotSupportedException)
+            {
+                messenger.Send(InfoBarMessage.Warning(SH.ViewModelUserVerificationUnsupported));
                 return false;
             }
+        }
+    }
 
-            Response<ActionTicketInfo> resp2 = await passportClient.GetActionTicketInfoAsync(ticket).ConfigureAwait(false);
-            if (!ResponseValidator.TryValidate(resp2, serviceProvider, out actionTicketInfo))
+    /// <summary>
+    /// 国服新设备登录（-3235）：短信验证码 -> verifyActionTicketPartly -> checkRiskVerified 换取登录结果。
+    /// </summary>
+    public async ValueTask<Response<LoginResult>?> TryValidateChineseAsync(string actionTicket, string verifyTicket, string? deviceFp, CancellationToken token = default)
+    {
+        this.ticket = verifyTicket;
+        this.isOversea = false;
+        this.chineseActionTicket = actionTicket;
+        this.chineseDeviceFp = deviceFp;
+        this.chineseSmsMode = true;
+        TitleText = SH.ViewDialogUserAccountVerificationSmsTitle;
+        Email = SH.ViewDialogUserAccountVerificationSmsHint;
+
+        ContentDialogResult result = await contentDialogFactory.EnqueueAndShowAsync(this).ShowTask.ConfigureAwait(false);
+        if (result is not ContentDialogResult.Primary)
+        {
+            return null;
+        }
+
+        ArgumentNullException.ThrowIfNull(Captcha);
+
+        using (IServiceScope scope = serviceProvider.CreateScope())
+        {
+            IPassportClient passportClient = scope.ServiceProvider.GetRequiredService<IOverseaSupportFactory<IPassportClient>>().Create(false);
+
+            Response verifyResponse = await passportClient
+                .VerifyMobileActionTicketAsync(verifyTicket, Captcha, deviceFp, token)
+                .ConfigureAwait(false);
+
+            if (!ResponseValidator.TryValidate(verifyResponse, serviceProvider))
             {
-                return false;
+                return null;
             }
 
-            return actionTicketInfo.VerifyInfo.Status is VerifyStatus.StatusVerified;
+            Response<LoginResult> loginResponse = await passportClient
+                .CheckRiskVerifiedAsync(actionTicket, deviceFp, token)
+                .ConfigureAwait(false);
+
+            if (!ResponseValidator.TryValidate(loginResponse, serviceProvider, out LoginResult? loginResult)
+                || string.IsNullOrEmpty(loginResult?.Token?.Token))
+            {
+                return null;
+            }
+
+            return loginResponse;
         }
     }
 
@@ -98,20 +172,60 @@ public sealed partial class UserAccountVerificationDialog : ContentDialog, IAigi
 
         ArgumentNullException.ThrowIfNull(ticket);
 
+        if (chineseSmsMode)
+        {
+            using (IServiceScope scope = serviceProvider.CreateScope())
+            {
+                IPassportClient passportClient = scope.ServiceProvider.GetRequiredService<IOverseaSupportFactory<IPassportClient>>().Create(false);
+                try
+                {
+                    (string? rawSession, Response response) = await passportClient
+                        .CreateMobileCaptchaByActionTicketAsync(ticket, Aigis, chineseDeviceFp)
+                        .ConfigureAwait(false);
+
+                    if (await geetestService.TryVerifyAigisSessionAsync(this, rawSession, false).ConfigureAwait(false))
+                    {
+                        (_, response) = await passportClient
+                            .CreateMobileCaptchaByActionTicketAsync(ticket, Aigis, chineseDeviceFp)
+                            .ConfigureAwait(false);
+                    }
+
+                    if (ResponseValidator.TryValidate(response, serviceProvider))
+                    {
+                        messenger.Send(InfoBarMessage.Information(SH.ViewDialogUserAccountVerificationEmailCaptchaSent));
+                        await Task.Delay(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+                    }
+                }
+                catch (NotSupportedException)
+                {
+                    messenger.Send(InfoBarMessage.Warning(SH.ViewModelUserVerificationUnsupported));
+                }
+            }
+
+            return;
+        }
+
         using (IServiceScope scope = serviceProvider.CreateScope())
         {
             IPassportClient passportClient = scope.ServiceProvider.GetRequiredService<IOverseaSupportFactory<IPassportClient>>().Create(isOversea);
-            (string? rawSession, Response response) = await passportClient.CreateEmailCaptchaByActionTicketAsync(ticket, Aigis).ConfigureAwait(false);
-
-            if (await geetestService.TryVerifyAigisSessionAsync(this, rawSession, isOversea).ConfigureAwait(false))
+            try
             {
-                (_, response) = await passportClient.CreateEmailCaptchaByActionTicketAsync(ticket, Aigis).ConfigureAwait(false);
+                (string? rawSession, Response response) = await passportClient.CreateEmailCaptchaByActionTicketAsync(ticket, Aigis).ConfigureAwait(false);
+
+                if (await geetestService.TryVerifyAigisSessionAsync(this, rawSession, isOversea).ConfigureAwait(false))
+                {
+                    (_, response) = await passportClient.CreateEmailCaptchaByActionTicketAsync(ticket, Aigis).ConfigureAwait(false);
+                }
+
+                if (ResponseValidator.TryValidate(response, serviceProvider))
+                {
+                    messenger.Send(InfoBarMessage.Information(SH.ViewDialogUserAccountVerificationEmailCaptchaSent));
+                    await Task.Delay(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+                }
             }
-
-            if (ResponseValidator.TryValidate(response, serviceProvider))
+            catch (NotSupportedException)
             {
-                messenger.Send(InfoBarMessage.Information(SH.ViewDialogUserAccountVerificationEmailCaptchaSent));
-                await Task.Delay(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+                messenger.Send(InfoBarMessage.Warning(SH.ViewModelUserVerificationUnsupported));
             }
         }
     }

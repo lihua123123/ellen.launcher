@@ -45,7 +45,10 @@ public sealed partial class BackpackService : IBackpackService
     public bool RefreshByEmbeddedYae(BackpackArchive archive, PlayerStoreResult storeResult)
     {
         ArgumentNullException.ThrowIfNull(storeResult.StoreBytes);
-        ImmutableArray<BackpackItem> items = PlayerStoreParser.ParseToBackpackItems(storeResult.StoreBytes, archive.InnerId);
+        if (!PlayerStoreParser.TryParseToBackpackItems(storeResult.StoreBytes, archive.InnerId, out ImmutableArray<BackpackItem> items))
+        {
+            return false;
+        }
 
         // Add virtual currency items from player properties
         ImmutableArray<BackpackItem> virtualItems = CreateVirtualItems(archive.InnerId, storeResult.PropMap);

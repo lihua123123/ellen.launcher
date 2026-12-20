@@ -17,7 +17,6 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Security.AccessControl;
 using System.Security.Principal;
-using System.Threading;
 using WinRT;
 
 [assembly: DisableRuntimeMarshalling]
@@ -27,6 +26,9 @@ namespace Ellen.Launcher;
 [SuppressMessage("", "SH001")]
 public static partial class Bootstrap
 {
+    private const long StartupErrorLogMaxBytes = 1024 * 1024;
+    private const long StartupTraceLogMaxBytes = 2 * 1024 * 1024;
+
     private static string LockName => $"ELLEN_LAUNCHER_BOOTSTRAP_LOCK.{InstanceScope.Suffix}";
 
     private static readonly ApplicationInitializationCallback AppInitializationCallback = InitializeApp;
@@ -87,13 +89,52 @@ public static partial class Bootstrap
         {
             string directory = EllenRuntime.DataDirectory;
             Directory.CreateDirectory(directory);
+            string path = Path.Combine(directory, "startup-error.log");
+            RotateLogIfTooLarge(path, StartupErrorLogMaxBytes, Path.Combine(directory, "startup-error.old.log"));
             File.AppendAllText(
-                Path.Combine(directory, "startup-error.log"),
+                path,
                 $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss.fff zzz}] {source}{Environment.NewLine}{exception}{Environment.NewLine}{Environment.NewLine}");
         }
         catch
         {
             // Diagnostics must never make a bad situation worse.
+        }
+    }
+
+    /// <summary>
+    /// 正常的退出/重定向/取证标记：写 <c>startup-trace.log</c> 单行记录，不污染 <c>startup-error.log</c>。
+    /// </summary>
+    public static void WriteStartupTrace(string source, string message)
+    {
+        try
+        {
+            string directory = EllenRuntime.DataDirectory;
+            Directory.CreateDirectory(directory);
+            string path = Path.Combine(directory, "startup-trace.log");
+            RotateLogIfTooLarge(path, StartupTraceLogMaxBytes, Path.Combine(directory, "startup-trace.old.log"));
+            File.AppendAllText(
+                path,
+                $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss.fff zzz}] {source} {message}{Environment.NewLine}");
+        }
+        catch
+        {
+            // Diagnostics must never make a bad situation worse.
+        }
+    }
+
+    private static void RotateLogIfTooLarge(string path, long maxBytes, string archivePath)
+    {
+        try
+        {
+            FileInfo info = new(path);
+            if (info.Exists && info.Length >= maxBytes)
+            {
+                File.Move(path, archivePath, true);
+            }
+        }
+        catch
+        {
+            // 轮转失败继续写原文件。
         }
     }
 
@@ -131,7 +172,7 @@ public static partial class Bootstrap
         if (ToastHelperMarker.IsPending() && TryHandleToastNotificationHelper())
         {
             // 退出取证：本进程是 toast helper（无窗口、快速退出），记录以区分退出来源
-            WriteStartupErrorLog(new Exception("ToastHelperMode"), "MainCore: 以 toast helper 模式运行完毕退出");
+            WriteStartupTrace("ToastHelperMode", "MainCore: 以 toast helper 模式运行完毕退出");
             return;
         }
 
@@ -161,7 +202,7 @@ public static partial class Bootstrap
                 if (PrivateNamedPipeClient.TryLightweightRedirect(args))
                 {
                     // 退出取证：本进程是第二实例，重定向到已运行实例后退出
-                    WriteStartupErrorLog(new Exception("LightweightRedirectExit"), "MainCore: 单实例重定向成功，本实例退出");
+                    WriteStartupTrace("LightweightRedirectExit", "MainCore: 单实例重定向成功，本实例退出");
                     return;
                 }
             }

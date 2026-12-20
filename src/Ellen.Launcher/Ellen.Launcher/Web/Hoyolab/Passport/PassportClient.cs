@@ -261,19 +261,209 @@ public sealed partial class PassportClient : IPassportClient
         return Response.Response.DefaultIfNull(resp);
     }
 
-    public ValueTask<Response<ActionTicketInfo>> GetActionTicketInfoAsync(string ticket, CancellationToken token = default)
+    public async ValueTask<(string? Aigis, string? Verify, Response<LoginResult> Response)> LoginByPasswordAsync(string account, string password, string? deviceFp, string? aigis, string? verify, CancellationToken token = default)
     {
-        return ValueTask.FromException<Response<ActionTicketInfo>>(new NotSupportedException());
+        ArgumentException.ThrowIfNullOrEmpty(account);
+        ArgumentException.ThrowIfNullOrEmpty(password);
+
+        Dictionary<string, string> data = new()
+        {
+            ["account"] = Encrypt(account),
+            ["password"] = Encrypt(password),
+        };
+
+        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
+            .SetRequestUri(apiEndpoints.AccountLoginByPassword())
+            .PostJson(data);
+
+        if (!string.IsNullOrEmpty(deviceFp))
+        {
+            builder.SetHeader("x-rpc-device_fp", deviceFp);
+        }
+
+        if (!string.IsNullOrEmpty(aigis))
+        {
+            builder.SetXrpcAigis(aigis);
+        }
+
+        if (!string.IsNullOrEmpty(verify))
+        {
+            builder.SetXrpcVerify(verify);
+        }
+
+        (HttpResponseHeaders? headers, Response<LoginResult>? resp) = await builder
+            .SendAsync<Response<LoginResult>>(httpClient, token)
+            .ConfigureAwait(false);
+
+        string? rpcAigis = headers?.GetValuesOrDefault("X-Rpc-Aigis")?.SingleOrDefault();
+        string? rpcVerify = headers?.GetValuesOrDefault("X-Rpc-Verify")?.SingleOrDefault();
+        return (rpcAigis, rpcVerify, Response.Response.DefaultIfNull(resp));
     }
 
-    public ValueTask<Response.Response> VerifyActionTicketPartlyAsync(string ticket, string captcha, CancellationToken token = default)
+    public async ValueTask<Response<ActionTicketInfo>> GetActionTicketInfoAsync(string ticket, CancellationToken token = default)
     {
-        return ValueTask.FromException<Response.Response>(new NotSupportedException());
+        ArgumentException.ThrowIfNullOrEmpty(ticket);
+
+        // 国服 verifier 该接口仅接受 GET（POST 会 405），action_ticket / action_type 走查询串。
+        string query = $"action_ticket={Uri.EscapeDataString(ticket)}&action_type=verify_for_component";
+        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
+            .SetRequestUri($"{apiEndpoints.AccountGetActionTicketInfo()}?{query}")
+            .Get();
+
+        await builder.SignDataAsync(DataSignAlgorithmVersion.Gen2, SaltType.PROD, true).ConfigureAwait(false);
+
+        Response<ActionTicketInfo>? resp = await builder
+            .SendAsync<Response<ActionTicketInfo>>(httpClient, token)
+            .ConfigureAwait(false);
+
+        return Response.Response.DefaultIfNull(resp);
     }
 
-    public ValueTask<(string? Aigis, Response.Response Response)> CreateEmailCaptchaByActionTicketAsync(string ticket, string? aigis, CancellationToken token = default)
+    public async ValueTask<Response.Response> VerifyActionTicketPartlyAsync(string ticket, string captcha, CancellationToken token = default)
     {
-        return ValueTask.FromException<(string? Aigis, Response.Response Response)>(new NotSupportedException());
+        ArgumentException.ThrowIfNullOrEmpty(ticket);
+        ArgumentException.ThrowIfNullOrEmpty(captcha);
+
+        Dictionary<string, object> data = new()
+        {
+            ["action_ticket"] = ticket,
+            ["action_type"] = "verify_for_component",
+            ["verify_method"] = 2,
+            ["email_captcha"] = captcha,
+        };
+
+        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
+            .SetRequestUri(apiEndpoints.AccountVerifyActionTicketPartly())
+            .PostJson(data);
+
+        await builder.SignDataAsync(DataSignAlgorithmVersion.Gen2, SaltType.PROD, true).ConfigureAwait(false);
+
+        Response.Response? resp = await builder
+            .SendAsync<Response.Response>(httpClient, token)
+            .ConfigureAwait(false);
+
+        return Response.Response.DefaultIfNull(resp);
+    }
+
+    public async ValueTask<(string? Aigis, Response.Response Response)> CreateEmailCaptchaByActionTicketAsync(string ticket, string? aigis, CancellationToken token = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(ticket);
+
+        Dictionary<string, string> data = new()
+        {
+            ["action_ticket"] = ticket,
+            ["action_type"] = "verify_for_component",
+        };
+
+        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
+            .SetRequestUri(apiEndpoints.AccountCreateEmailCaptchaByActionTicket())
+            .PostJson(data);
+
+        if (!string.IsNullOrEmpty(aigis))
+        {
+            builder.SetXrpcAigis(aigis);
+        }
+
+        await builder.SignDataAsync(DataSignAlgorithmVersion.Gen2, SaltType.PROD, true).ConfigureAwait(false);
+
+        (HttpResponseHeaders? headers, Response.Response? resp) = await builder
+            .SendAsync<Response.Response>(httpClient, token)
+            .ConfigureAwait(false);
+
+        string? rpcAigis = headers?.GetValuesOrDefault("X-Rpc-Aigis")?.SingleOrDefault();
+        return (rpcAigis, Response.Response.DefaultIfNull(resp));
+    }
+
+    public async ValueTask<(string? Aigis, Response.Response Response)> CreateMobileCaptchaByActionTicketAsync(string actionTicket, string? aigis, string? deviceFp, CancellationToken token = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(actionTicket);
+
+        Dictionary<string, string> data = new()
+        {
+            ["action_ticket"] = actionTicket,
+            ["action_type"] = "verify_for_component",
+        };
+
+        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
+            .SetRequestUri(apiEndpoints.AccountCreateMobileCaptchaByActionTicket())
+            .PostJson(data);
+
+        if (!string.IsNullOrEmpty(deviceFp))
+        {
+            builder.SetHeader("x-rpc-device_fp", deviceFp);
+        }
+
+        if (!string.IsNullOrEmpty(aigis))
+        {
+            builder.SetXrpcAigis(aigis);
+        }
+
+        await builder.SignDataAsync(DataSignAlgorithmVersion.Gen2, SaltType.PROD, true).ConfigureAwait(false);
+
+        (HttpResponseHeaders? headers, Response.Response? resp) = await builder
+            .SendAsync<Response.Response>(httpClient, token)
+            .ConfigureAwait(false);
+
+        string? rpcAigis = headers?.GetValuesOrDefault("X-Rpc-Aigis")?.SingleOrDefault();
+        return (rpcAigis, Response.Response.DefaultIfNull(resp));
+    }
+
+    public async ValueTask<Response.Response> VerifyMobileActionTicketAsync(string actionTicket, string captcha, string? deviceFp, CancellationToken token = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(actionTicket);
+        ArgumentException.ThrowIfNullOrEmpty(captcha);
+
+        Dictionary<string, object> data = new()
+        {
+            ["action_ticket"] = actionTicket,
+            ["action_type"] = "verify_for_component",
+            ["verify_method"] = 1,
+            ["mobile_captcha"] = captcha,
+        };
+
+        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
+            .SetRequestUri(apiEndpoints.AccountVerifyMobileActionTicket())
+            .PostJson(data);
+
+        if (!string.IsNullOrEmpty(deviceFp))
+        {
+            builder.SetHeader("x-rpc-device_fp", deviceFp);
+        }
+
+        await builder.SignDataAsync(DataSignAlgorithmVersion.Gen2, SaltType.PROD, true).ConfigureAwait(false);
+
+        Response.Response? resp = await builder
+            .SendAsync<Response.Response>(httpClient, token)
+            .ConfigureAwait(false);
+
+        return Response.Response.DefaultIfNull(resp);
+    }
+
+    public async ValueTask<Response<LoginResult>> CheckRiskVerifiedAsync(string actionTicket, string? deviceFp, CancellationToken token = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(actionTicket);
+
+        Dictionary<string, string> data = new()
+        {
+            ["action_ticket"] = actionTicket,
+        };
+
+        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
+            .SetRequestUri(apiEndpoints.AccountCheckRiskVerified())
+            .PostJson(data);
+
+        if (!string.IsNullOrEmpty(deviceFp))
+        {
+            builder.SetHeader("x-rpc-device_fp", deviceFp);
+        }
+
+        await builder.SignDataAsync(DataSignAlgorithmVersion.Gen2, SaltType.PROD, true).ConfigureAwait(false);
+
+        Response<LoginResult>? resp = await builder
+            .SendAsync<Response<LoginResult>>(httpClient, token)
+            .ConfigureAwait(false);
+
+        return Response.Response.DefaultIfNull(resp);
     }
 
     private static string Encrypt(string source)

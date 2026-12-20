@@ -67,7 +67,7 @@ public sealed partial class SpiralAbyssService : ISpiralAbyssService
         }
     }
 
-    public async ValueTask RefreshSpiralAbyssAsync(SpiralAbyssMetadataContext context, UserAndUid userAndUid)
+    public async ValueTask RefreshSpiralAbyssAsync(SpiralAbyssMetadataContext context, UserAndUid userAndUid, CancellationToken token = default)
     {
         using (IServiceScope scope = serviceScopeFactory.CreateScope())
         {
@@ -77,7 +77,7 @@ public sealed partial class SpiralAbyssService : ISpiralAbyssService
 
             // request the index first
             Response<PlayerInfo> infoResponse = await gameRecordClient
-                .GetPlayerInfoAsync(userAndUid)
+                .GetPlayerInfoAsync(userAndUid, token)
                 .ConfigureAwait(false);
 
             if (!ResponseValidator.TryValidate(infoResponse, messenger))
@@ -85,12 +85,12 @@ public sealed partial class SpiralAbyssService : ISpiralAbyssService
                 return;
             }
 
-            await PrivateRefreshSpiralAbyssAsync(messenger, gameRecordClient, context, userAndUid, ScheduleType.Last).ConfigureAwait(false);
-            await PrivateRefreshSpiralAbyssAsync(messenger, gameRecordClient, context, userAndUid, ScheduleType.Current).ConfigureAwait(false);
+            await PrivateRefreshSpiralAbyssAsync(messenger, gameRecordClient, context, userAndUid, ScheduleType.Last, token).ConfigureAwait(false);
+            await PrivateRefreshSpiralAbyssAsync(messenger, gameRecordClient, context, userAndUid, ScheduleType.Current, token).ConfigureAwait(false);
         }
     }
 
-    private async ValueTask PrivateRefreshSpiralAbyssAsync(IMessenger messenger, IGameRecordClient gameRecordClient, SpiralAbyssMetadataContext context, UserAndUid userAndUid, ScheduleType schedule)
+    private async ValueTask PrivateRefreshSpiralAbyssAsync(IMessenger messenger, IGameRecordClient gameRecordClient, SpiralAbyssMetadataContext context, UserAndUid userAndUid, ScheduleType schedule, CancellationToken token)
     {
         if (!spiralAbyssCollectionCache.TryGetValue(userAndUid.Uid, out ObservableCollection<SpiralAbyssView>? spiralAbysses))
         {
@@ -98,7 +98,7 @@ public sealed partial class SpiralAbyssService : ISpiralAbyssService
         }
 
         Response<Web.Hoyolab.Takumi.GameRecord.SpiralAbyss.SpiralAbyss> response = await gameRecordClient
-            .GetSpiralAbyssAsync(userAndUid, schedule)
+            .GetSpiralAbyssAsync(userAndUid, schedule, token)
             .ConfigureAwait(false);
 
         if (!ResponseValidator.TryValidate(response, messenger, out Web.Hoyolab.Takumi.GameRecord.SpiralAbyss.SpiralAbyss? webSpiralAbyss))

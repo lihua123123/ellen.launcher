@@ -4,7 +4,6 @@
 using Ellen.Launcher.Core.DependencyInjection.Annotation.HttpClient;
 using Ellen.Launcher.Core.IO;
 using Ellen.Launcher.Service.EnemyArchive;
-using Ellen.Launcher.ViewModel.Guide;
 using Ellen.Launcher.Web.Endpoint.Upstream;
 using Ellen.Launcher.Web.Request.Builder;
 using Ellen.Launcher.Web.Request.Builder.Abstraction;
@@ -26,7 +25,7 @@ public sealed partial class ImageCacheDownloadOperation : IImageCacheDownloadOpe
     [GeneratedConstructor]
     public partial ImageCacheDownloadOperation(IServiceProvider serviceProvider);
 
-    public async ValueTask DownloadFileAsync(Uri uri, ValueFile baseFile)
+    public async ValueTask DownloadFileAsync(Uri uri, ValueFile baseFile, CancellationToken token = default)
     {
         /* 敌人图鉴图源的下载单独计数：CachedImage 的失败路径只降级占位图，
            旧实现既不进 metrics 也不进 Sentry（Sentry 默认未启用）—— 见 WikiImageDownloadCounter。 */
@@ -53,9 +52,13 @@ public sealed partial class ImageCacheDownloadOperation : IImageCacheDownloadOpe
                 {
                     try
                     {
-                        await DownloadFileUsingHttpClientAsync(httpClient, candidate, baseFile).ConfigureAwait(false);
+                        await DownloadFileUsingHttpClientAsync(httpClient, candidate, baseFile, token).ConfigureAwait(false);
                         downloaded = true;
                         break;
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw;
                     }
                     catch (Exception ex)
                     {
@@ -103,7 +106,7 @@ public sealed partial class ImageCacheDownloadOperation : IImageCacheDownloadOpe
         }
     }
 
-    private async ValueTask DownloadFileUsingHttpClientAsync(HttpClient httpClient, Uri uri, ValueFile baseFile)
+    private async ValueTask DownloadFileUsingHttpClientAsync(HttpClient httpClient, Uri uri, ValueFile baseFile, CancellationToken token)
     {
         HttpRequestMessageBuilder requestMessageBuilder = httpRequestMessageBuilderFactory
             .Create()
@@ -112,7 +115,7 @@ public sealed partial class ImageCacheDownloadOperation : IImageCacheDownloadOpe
 
         using (HttpRequestMessage requestMessage = requestMessageBuilder.HttpRequestMessage)
         {
-            using (HttpResponseMessage responseMessage = await httpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
+            using (HttpResponseMessage responseMessage = await httpClient.SendAsync(requestMessage, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false))
             {
                 if (!responseMessage.IsSuccessStatusCode)
                 {
@@ -128,7 +131,7 @@ public sealed partial class ImageCacheDownloadOperation : IImageCacheDownloadOpe
                     publicImageCacheException.Throw($"Unexpected content type: {MediaTypeNames.Application.Json}");
                 }
 
-                using (Stream httpStream = await responseMessage.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                using (Stream httpStream = await responseMessage.Content.ReadAsStreamAsync(token).ConfigureAwait(false))
                 {
                     string? directoryName = Path.GetDirectoryName(baseFile);
                     ArgumentException.ThrowIfNullOrEmpty(directoryName);
@@ -157,7 +160,7 @@ public sealed partial class ImageCacheDownloadOperation : IImageCacheDownloadOpe
                     {
                         using (fileStream)
                         {
-                            await httpStream.CopyToAsync(fileStream).ConfigureAwait(false);
+                            await httpStream.CopyToAsync(fileStream, token).ConfigureAwait(false);
                         }
                     }
                     catch (IOException ex)

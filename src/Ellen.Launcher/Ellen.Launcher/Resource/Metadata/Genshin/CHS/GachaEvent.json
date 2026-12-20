@@ -2308,7 +2308,6 @@
     "Version": "3.8",
     "Order": 1,
     "Banner": "https://sdk.hoyoverse.com/upload/ann/2023/06/20/c301ee8566059648d907a4f161144b7d_1372686382424367166.jpg",
-    "Banner2": "",
     "From": "2023-07-05T06:00:00+08:00",
     "To": "2023-07-25T17:59:00+08:00",
     "Type": 301,
@@ -2326,7 +2325,6 @@
     "Version": "3.8",
     "Order": 1,
     "Banner": "https://sdk.hoyoverse.com/upload/ann/2023/06/20/2a24af6b85c4627d0872cc64ec10b3ff_8407076048862972639.jpg",
-    "Banner2": "",
     "From": "2023-07-05T06:00:00+08:00",
     "To": "2023-07-25T17:59:00+08:00",
     "Type": 400,
@@ -2344,7 +2342,6 @@
     "Version": "3.8",
     "Order": 1,
     "Banner": "https://sdk.hoyoverse.com/upload/ann/2023/06/20/5475fd3c1edd5e1cd47f28fcdf8c9578_3660045040175213390.jpg",
-    "Banner2": "",
     "From": "2023-07-05T06:00:00+08:00",
     "To": "2023-07-25T17:59:00+08:00",
     "Type": 302,
@@ -2365,7 +2362,6 @@
     "Version": "3.8",
     "Order": 2,
     "Banner": "https://sdk.hoyoverse.com/upload/ann/2023/07/12/30aab274fd2df321378ffab7a5a0012f_3517934850333158475.jpg",
-    "Banner2": "",
     "From": "2023-07-25T18:00:00+08:00",
     "To": "2023-08-15T14:59:59+08:00",
     "Type": 301,
@@ -2383,7 +2379,6 @@
     "Version": "3.8",
     "Order": 2,
     "Banner": "https://sdk.hoyoverse.com/upload/ann/2023/07/12/f07a8c50719acbbb434fa0578b3c307d_7574112033570653459.jpg",
-    "Banner2": "",
     "From": "2023-07-25T18:00:00+08:00",
     "To": "2023-08-15T14:59:59+08:00",
     "Type": 400,
@@ -2401,7 +2396,6 @@
     "Version": "3.8",
     "Order": 2,
     "Banner": "https://sdk.hoyoverse.com/upload/ann/2023/06/30/b845e703b161320849a3a6bbe6455e47_3546078849261430505.jpg",
-    "Banner2": "",
     "From": "2023-07-25T18:00:00+08:00",
     "To": "2023-08-15T14:59:59+08:00",
     "Type": 302,
@@ -5345,8 +5339,8 @@
     "Name": "呀吼吼博物志",
     "Version": "6.5",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/03/25/91d7dec054f9b125fd8fe3422c616200_1096131082577307525_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/03/25/91d7dec054f9b125fd8fe3422c616200_1096131082577307525_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/03/25/91d7dec054f9b125fd8fe3422c616200_1096131082577307525_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/03/25/91d7dec054f9b125fd8fe3422c616200_1096131082577307525_transformed.jpg",
     "From": "2026-04-08T06:00:00+08:00",
     "To": "2026-04-28T17:59:00+08:00",
     "Type": 301,
@@ -5354,17 +5348,17 @@
       10000130
     ],
     "UpPurpleList": [
-      10000034,
+      10000127,
       10000121,
-      10000127
+      10000034
     ]
   },
   {
     "Name": "饮羽散红",
     "Version": "6.5",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/03/25/92a97d6cfbcc2a0c1249111d94e2612d_4733485681464317629_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/03/25/92a97d6cfbcc2a0c1249111d94e2612d_4733485681464317629_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/03/25/92a97d6cfbcc2a0c1249111d94e2612d_4733485681464317629_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/03/25/92a97d6cfbcc2a0c1249111d94e2612d_4733485681464317629_transformed.jpg",
     "From": "2026-04-08T06:00:00+08:00",
     "To": "2026-04-28T17:59:00+08:00",
     "Type": 400,
@@ -5372,38 +5366,38 @@
       10000104
     ],
     "UpPurpleList": [
-      10000034,
+      10000127,
       10000121,
-      10000127
+      10000034
     ]
   },
   {
     "Name": "神铸赋形",
     "Version": "6.5",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/03/25/638c48116d4835671de729f4b6a9e560_9077595635024466630_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/03/25/638c48116d4835671de729f4b6a9e560_9077595635024466630_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/03/25/638c48116d4835671de729f4b6a9e560_9077595635024466630_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/03/25/638c48116d4835671de729f4b6a9e560_9077595635024466630_transformed.jpg",
     "From": "2026-04-08T06:00:00+08:00",
     "To": "2026-04-28T17:59:00+08:00",
     "Type": 302,
     "UpOrangeList": [
-      15514,
-      15516
+      15516,
+      15514
     ],
     "UpPurpleList": [
+      15430,
       11405,
       12403,
       13401,
-      14409,
-      15430
+      14409
     ]
   },
   {
     "Name": "苍林月祷",
     "Version": "6.5",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/04/14/8034d25eb3f8c453ca387fdc40fcdff5_8256411566276241077_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/04/14/8034d25eb3f8c453ca387fdc40fcdff5_8256411566276241077_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/04/14/8034d25eb3f8c453ca387fdc40fcdff5_8256411566276241077_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/04/14/8034d25eb3f8c453ca387fdc40fcdff5_8256411566276241077_transformed.jpg",
     "From": "2026-04-28T18:00:00+08:00",
     "To": "2026-05-19T14:59:00+08:00",
     "Type": 301,
@@ -5420,8 +5414,8 @@
     "Name": "赤砂的诱言",
     "Version": "6.5",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/04/14/c0d3328713d93757155c0e79e2dfc585_2935894208369955747_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/04/14/c0d3328713d93757155c0e79e2dfc585_2935894208369955747_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/04/14/c0d3328713d93757155c0e79e2dfc585_2935894208369955747_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/04/14/c0d3328713d93757155c0e79e2dfc585_2935894208369955747_transformed.jpg",
     "From": "2026-04-28T18:00:00+08:00",
     "To": "2026-05-19T14:59:00+08:00",
     "Type": 400,
@@ -5438,8 +5432,8 @@
     "Name": "神铸赋形",
     "Version": "6.5",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/04/14/686858c8f1d35c1df9d3bbfff2bf9786_8480989340843877689_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/04/14/686858c8f1d35c1df9d3bbfff2bf9786_8480989340843877689_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/04/14/686858c8f1d35c1df9d3bbfff2bf9786_8480989340843877689_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/04/14/686858c8f1d35c1df9d3bbfff2bf9786_8480989340843877689_transformed.jpg",
     "From": "2026-04-28T18:00:00+08:00",
     "To": "2026-05-19T14:59:00+08:00",
     "Type": 302,
@@ -5448,10 +5442,10 @@
       14521
     ],
     "UpPurpleList": [
+      14434,
       11403,
       12405,
       13407,
-      14434,
       15401
     ]
   },
@@ -5459,58 +5453,58 @@
     "Name": "露景涓然",
     "Version": "6.5",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/04/14/906dd725a134f1848a6ce6365976f2b2_1011682847059388272_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/04/14/906dd725a134f1848a6ce6365976f2b2_1011682847059388272_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/04/14/906dd725a134f1848a6ce6365976f2b2_1011682847059388272_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/04/14/906dd725a134f1848a6ce6365976f2b2_1011682847059388272_transformed.jpg",
     "From": "2026-04-28T18:00:00+08:00",
     "To": "2026-05-19T14:59:00+08:00",
     "Type": 500,
     "UpOrangeList": [
-      10000084,
-      10000091,
-      10000095,
-      10000098,
       10000099,
+      10000098,
+      10000095,
+      10000091,
+      10000084,
       11515,
       12512,
       13513,
-      15512,
-      15513
+      15513,
+      15512
     ],
     "UpPurpleList": [
-      10000083,
-      10000085,
-      10000088,
       10000090,
-      11401,
-      11402,
-      11403,
-      11405,
+      10000088,
+      10000085,
+      10000083,
       11427,
-      12401,
-      12402,
-      12403,
-      12405,
+      11405,
+      11403,
+      11402,
+      11401,
       12427,
-      13401,
-      13407,
+      12405,
+      12403,
+      12402,
+      12401,
       13427,
-      14401,
-      14402,
-      14403,
+      13407,
+      13401,
       14409,
-      15401,
-      15402,
-      15403,
+      14403,
+      14402,
+      14401,
+      15427,
       15405,
-      15427
+      15403,
+      15402,
+      15401
     ]
   },
   {
     "Name": "炽天的默想曲",
     "Version": "6.6",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/05/07/11e4cb4743f8aba6dd8347d236bf3a62_2258743129541424028_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/05/07/11e4cb4743f8aba6dd8347d236bf3a62_2258743129541424028_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/05/07/11e4cb4743f8aba6dd8347d236bf3a62_2258743129541424028_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/05/07/11e4cb4743f8aba6dd8347d236bf3a62_2258743129541424028_transformed.jpg",
     "From": "2026-05-20T06:00:00+08:00",
     "To": "2026-06-09T17:59:00+08:00",
     "Type": 301,
@@ -5518,17 +5512,17 @@
       10000131
     ],
     "UpPurpleList": [
+      10000132,
       10000020,
-      10000031,
-      10000132
+      10000031
     ]
   },
   {
     "Name": "白礜赤成",
     "Version": "6.6",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/05/07/4a160cd3816dbeeeead7354416bb1be5_7165421999479070950_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/05/07/4a160cd3816dbeeeead7354416bb1be5_7165421999479070950_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/05/07/4a160cd3816dbeeeead7354416bb1be5_7165421999479070950_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/05/07/4a160cd3816dbeeeead7354416bb1be5_7165421999479070950_transformed.jpg",
     "From": "2026-05-20T06:00:00+08:00",
     "To": "2026-06-09T17:59:00+08:00",
     "Type": 400,
@@ -5536,37 +5530,38 @@
       10000123
     ],
     "UpPurpleList": [
+      10000132,
       10000020,
-      10000031,
-      10000132
+      10000031
     ]
   },
   {
     "Name": "神铸赋形",
     "Version": "6.6",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/05/07/41cab98498a6ace360ad2d70771810a5_1167046717001320916_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/05/07/41cab98498a6ace360ad2d70771810a5_1167046717001320916_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/05/07/41cab98498a6ace360ad2d70771810a5_1167046717001320916_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/05/07/41cab98498a6ace360ad2d70771810a5_1167046717001320916_transformed.jpg",
     "From": "2026-05-20T06:00:00+08:00",
     "To": "2026-06-09T17:59:00+08:00",
     "Type": 302,
     "UpOrangeList": [
+      14523,
       11518
     ],
     "UpPurpleList": [
       11434,
+      15412,
       12402,
       13401,
-      14402,
-      15412
+      14402
     ]
   },
   {
     "Name": "霜锋夜白",
     "Version": "6.6",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/05/26/c2a3b8cc3cf10224c248a781325ce2e3_5629417702843428147_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/05/26/c2a3b8cc3cf10224c248a781325ce2e3_5629417702843428147_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/05/26/c2a3b8cc3cf10224c248a781325ce2e3_5629417702843428147_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/05/26/c2a3b8cc3cf10224c248a781325ce2e3_5629417702843428147_transformed.jpg",
     "From": "2026-06-09T18:00:00+08:00",
     "To": "2026-06-30T14:59:00+08:00",
     "Type": 301,
@@ -5574,17 +5569,17 @@
       10000129
     ],
     "UpPurpleList": [
+      10000080,
       10000023,
-      10000032,
-      10000080
+      10000032
     ]
   },
   {
     "Name": "宿古的赫炎",
     "Version": "6.6",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/05/26/e92b6dbc10613a757f7c775919ae346c_5720336689852618885_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/05/26/e92b6dbc10613a757f7c775919ae346c_5720336689852618885_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/05/26/e92b6dbc10613a757f7c775919ae346c_5720336689852618885_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/05/26/e92b6dbc10613a757f7c775919ae346c_5720336689852618885_transformed.jpg",
     "From": "2026-06-09T18:00:00+08:00",
     "To": "2026-06-30T14:59:00+08:00",
     "Type": 400,
@@ -5592,38 +5587,38 @@
       10000106
     ],
     "UpPurpleList": [
+      10000080,
       10000023,
-      10000032,
-      10000080
+      10000032
     ]
   },
   {
     "Name": "神铸赋形",
     "Version": "6.6",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/05/26/f648f6212812b4aa1f5fbf53409470a2_3354070259740915076_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/05/26/f648f6212812b4aa1f5fbf53409470a2_3354070259740915076_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/05/26/f648f6212812b4aa1f5fbf53409470a2_3354070259740915076_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/05/26/f648f6212812b4aa1f5fbf53409470a2_3354070259740915076_transformed.jpg",
     "From": "2026-06-09T18:00:00+08:00",
     "To": "2026-06-30T14:59:00+08:00",
     "Type": 302,
     "UpOrangeList": [
-      12514,
-      13517
+      13517,
+      12514
     ],
     "UpPurpleList": [
       11410,
-      12405,
-      13407,
       14410,
-      15410
+      15410,
+      12405,
+      13407
     ]
   },
   {
     "Name": "镜中的茶宴",
     "Version": "6.7",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/06/17/e3291fbde4889a6b5c6f498fe10d3f25_5202897138544319925_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/06/17/e3291fbde4889a6b5c6f498fe10d3f25_5202897138544319925_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/06/17/e3291fbde4889a6b5c6f498fe10d3f25_5202897138544319925_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/06/17/e3291fbde4889a6b5c6f498fe10d3f25_5202897138544319925_transformed.jpg",
     "From": "2026-07-01T06:00:00+08:00",
     "To": "2026-07-21T17:59:00+08:00",
     "Type": 301,
@@ -5640,8 +5635,8 @@
     "Name": "星边夜语",
     "Version": "6.7",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/06/17/224b737812e20929c4485452a2f1e1bc_7347526875978743745_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/06/17/224b737812e20929c4485452a2f1e1bc_7347526875978743745_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/06/17/224b737812e20929c4485452a2f1e1bc_7347526875978743745_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/06/17/224b737812e20929c4485452a2f1e1bc_7347526875978743745_transformed.jpg",
     "From": "2026-07-01T06:00:00+08:00",
     "To": "2026-07-21T17:59:00+08:00",
     "Type": 400,
@@ -5658,8 +5653,8 @@
     "Name": "神铸赋形",
     "Version": "6.7",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/06/17/331e1ba3b0d467685cc70edce96fd72c_5362978686770159579_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/06/17/331e1ba3b0d467685cc70edce96fd72c_5362978686770159579_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/06/17/331e1ba3b0d467685cc70edce96fd72c_5362978686770159579_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/06/17/331e1ba3b0d467685cc70edce96fd72c_5362978686770159579_transformed.jpg",
     "From": "2026-07-01T06:00:00+08:00",
     "To": "2026-07-21T17:59:00+08:00",
     "Type": 302,
@@ -5696,14 +5691,83 @@
       14513,
       14518
     ],
-    "UpPurpleList": []
+    "UpPurpleList": [
+      10000006,
+      10000014,
+      10000015,
+      10000020,
+      10000021,
+      10000023,
+      10000024,
+      10000025,
+      10000027,
+      10000031,
+      10000032,
+      10000034,
+      10000036,
+      10000039,
+      10000043,
+      10000044,
+      10000045,
+      10000048,
+      10000050,
+      10000053,
+      10000055,
+      10000056,
+      10000059,
+      10000061,
+      10000064,
+      10000065,
+      10000067,
+      10000068,
+      10000072,
+      10000074,
+      10000076,
+      10000077,
+      10000080,
+      10000081,
+      10000083,
+      10000085,
+      10000088,
+      10000090,
+      10000092,
+      10000097,
+      10000100,
+      10000105,
+      10000108,
+      10000110,
+      10000113,
+      10000115,
+      10000121,
+      10000124,
+      10000127,
+      10000132,
+      11401,
+      11402,
+      11403,
+      11405,
+      12401,
+      12402,
+      12403,
+      12405,
+      13401,
+      13407,
+      14401,
+      14402,
+      14403,
+      14409,
+      15401,
+      15402,
+      15403,
+      15405
+    ]
   },
   {
     "Name": "伴月同眠",
     "Version": "6.7",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/07/07/c8fb39c62c6a8ec60faab54c67e5f025_4328241174560449438_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/07/07/c8fb39c62c6a8ec60faab54c67e5f025_4328241174560449438_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/07/07/c8fb39c62c6a8ec60faab54c67e5f025_4328241174560449438_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/07/07/c8fb39c62c6a8ec60faab54c67e5f025_4328241174560449438_transformed.jpg",
     "From": "2026-07-21T18:00:00+08:00",
     "To": "2026-08-11T14:59:00+08:00",
     "Type": 301,
@@ -5711,17 +5775,17 @@
       10000125
     ],
     "UpPurpleList": [
-      10000097,
+      10000124,
       10000105,
-      10000124
+      10000097
     ]
   },
   {
     "Name": "影寂天下人",
     "Version": "6.7",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/07/07/5e7a7348730900c4b4cf210f5c061693_2349137515764696348_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/07/07/5e7a7348730900c4b4cf210f5c061693_2349137515764696348_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/07/07/5e7a7348730900c4b4cf210f5c061693_2349137515764696348_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/07/07/5e7a7348730900c4b4cf210f5c061693_2349137515764696348_transformed.jpg",
     "From": "2026-07-21T18:00:00+08:00",
     "To": "2026-08-11T14:59:00+08:00",
     "Type": 400,
@@ -5729,29 +5793,29 @@
       10000052
     ],
     "UpPurpleList": [
-      10000097,
+      10000124,
       10000105,
-      10000124
+      10000097
     ]
   },
   {
     "Name": "神铸赋形",
     "Version": "6.7",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/07/07/d5fdbf8997d440f25848244365596855_6259960005832090377_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/07/07/d5fdbf8997d440f25848244365596855_6259960005832090377_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/07/07/d5fdbf8997d440f25848244365596855_6259960005832090377_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/07/07/d5fdbf8997d440f25848244365596855_6259960005832090377_transformed.jpg",
     "From": "2026-07-21T18:00:00+08:00",
     "To": "2026-08-11T14:59:00+08:00",
     "Type": 302,
     "UpOrangeList": [
-      13509,
-      14522
+      14522,
+      13509
     ],
     "UpPurpleList": [
+      14430,
       11403,
       12402,
       13407,
-      14430,
       15401
     ]
   },
@@ -5759,8 +5823,8 @@
     "Name": "冰绡鹄影",
     "Version": "7.0",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/08/05/4162840e0955f9c39dce2bfd6959509a_5472030932343604302_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/08/05/4162840e0955f9c39dce2bfd6959509a_5472030932343604302_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/08/05/4162840e0955f9c39dce2bfd6959509a_5472030932343604302_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/08/05/4162840e0955f9c39dce2bfd6959509a_5472030932343604302_transformed.jpg",
     "From": "2026-08-12T06:00:00+08:00",
     "To": "2026-09-01T17:59:00+08:00",
     "Type": 301,
@@ -5768,17 +5832,17 @@
       10000150
     ],
     "UpPurpleList": [
+      10000148,
       10000043,
-      10000083,
-      10000148
+      10000083
     ]
   },
   {
     "Name": "炉边烬影",
     "Version": "7.0",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/08/04/63006e3c4f92fb7fa4986657a23f1210_7782385828351251329_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/08/04/63006e3c4f92fb7fa4986657a23f1210_7782385828351251329_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/08/04/63006e3c4f92fb7fa4986657a23f1210_7782385828351251329_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/08/04/63006e3c4f92fb7fa4986657a23f1210_7782385828351251329_transformed.jpg",
     "From": "2026-08-12T06:00:00+08:00",
     "To": "2026-09-01T17:59:00+08:00",
     "Type": 400,
@@ -5786,17 +5850,17 @@
       10000096
     ],
     "UpPurpleList": [
+      10000148,
       10000043,
-      10000083,
-      10000148
+      10000083
     ]
   },
   {
     "Name": "神铸赋形",
     "Version": "7.0",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/08/04/d5e3aec4eeecbaaaeea500ea682b7a7b_2648436946302119594_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/08/04/d5e3aec4eeecbaaaeea500ea682b7a7b_2648436946302119594_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/08/04/d5e3aec4eeecbaaaeea500ea682b7a7b_2648436946302119594_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/08/04/d5e3aec4eeecbaaaeea500ea682b7a7b_2648436946302119594_transformed.jpg",
     "From": "2026-08-12T06:00:00+08:00",
     "To": "2026-09-01T17:59:00+08:00",
     "Type": 302,
@@ -5816,8 +5880,8 @@
     "Name": "孤灯夜访",
     "Version": "7.0",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/08/18/ea633682a29be769b52d32744d6d9b8a_5416475972197875744_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/08/18/ea633682a29be769b52d32744d6d9b8a_5416475972197875744_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/08/18/ea633682a29be769b52d32744d6d9b8a_5416475972197875744_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/08/18/ea633682a29be769b52d32744d6d9b8a_5416475972197875744_transformed.jpg",
     "From": "2026-09-01T18:00:00+08:00",
     "To": "2026-09-22T14:59:00+08:00",
     "Type": 301,
@@ -5825,17 +5889,17 @@
       10000120
     ],
     "UpPurpleList": [
-      10000108,
+      10000121,
       10000110,
-      10000121
+      10000108
     ]
   },
   {
     "Name": "聚星源动",
     "Version": "7.0",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/08/18/1a55332fb785a86c501a69918ea52844_7466642129189982555_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/08/18/1a55332fb785a86c501a69918ea52844_7466642129189982555_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/08/18/1a55332fb785a86c501a69918ea52844_7466642129189982555_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/08/18/1a55332fb785a86c501a69918ea52844_7466642129189982555_transformed.jpg",
     "From": "2026-09-01T18:00:00+08:00",
     "To": "2026-09-22T14:59:00+08:00",
     "Type": 400,
@@ -5843,23 +5907,23 @@
       10000116
     ],
     "UpPurpleList": [
-      10000108,
+      10000121,
       10000110,
-      10000121
+      10000108
     ]
   },
   {
     "Name": "神铸赋形",
     "Version": "7.0",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/08/18/81c378b75443f31b4f94d24462b8e10c_963347245316198726_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/08/18/81c378b75443f31b4f94d24462b8e10c_963347245316198726_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/08/18/81c378b75443f31b4f94d24462b8e10c_963347245316198726_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/08/18/81c378b75443f31b4f94d24462b8e10c_963347245316198726_transformed.jpg",
     "From": "2026-09-01T18:00:00+08:00",
     "To": "2026-09-22T14:59:00+08:00",
     "Type": 302,
     "UpOrangeList": [
-      13515,
-      13516
+      13516,
+      13515
     ],
     "UpPurpleList": [
       11402,
@@ -5873,8 +5937,8 @@
     "Name": "煦风欢舞时",
     "Version": "7.1",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/09/11/1ac93244f05eebd065627a7d7b06c028_4633734522165510386_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/09/11/1ac93244f05eebd065627a7d7b06c028_4633734522165510386_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/09/11/1ac93244f05eebd065627a7d7b06c028_4633734522165510386_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/09/11/1ac93244f05eebd065627a7d7b06c028_4633734522165510386_transformed.jpg",
     "From": "2026-09-23T06:00:00+08:00",
     "To": "2026-10-13T17:59:00+08:00",
     "Type": 301,
@@ -5882,17 +5946,17 @@
       10000143
     ],
     "UpPurpleList": [
-      10000036,
       10000039,
-      10000076
+      10000076,
+      10000036
     ]
   },
   {
     "Name": "涌浪叙歌",
     "Version": "7.1",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/09/11/ed5b6858865abee281e907f4bb311338_2361939764776998707_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/09/11/ed5b6858865abee281e907f4bb311338_2361939764776998707_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/09/11/ed5b6858865abee281e907f4bb311338_2361939764776998707_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/09/11/ed5b6858865abee281e907f4bb311338_2361939764776998707_transformed.jpg",
     "From": "2026-09-23T06:00:00+08:00",
     "To": "2026-10-13T17:59:00+08:00",
     "Type": 400,
@@ -5900,17 +5964,17 @@
       10000140
     ],
     "UpPurpleList": [
-      10000036,
       10000039,
-      10000076
+      10000076,
+      10000036
     ]
   },
   {
     "Name": "神铸赋形",
     "Version": "7.1",
     "Order": 1,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/09/11/b3be26ece1baf3366ea495d364a789d2_4898269335729252786_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/09/11/b3be26ece1baf3366ea495d364a789d2_4898269335729252786_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/09/11/b3be26ece1baf3366ea495d364a789d2_4898269335729252786_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/09/11/b3be26ece1baf3366ea495d364a789d2_4898269335729252786_transformed.jpg",
     "From": "2026-09-23T06:00:00+08:00",
     "To": "2026-10-13T17:59:00+08:00",
     "Type": 302,
@@ -5920,18 +5984,18 @@
     ],
     "UpPurpleList": [
       11437,
-      12401,
-      13401,
       14437,
-      15437
+      15437,
+      12401,
+      13401
     ]
   },
   {
     "Name": "虚星临渡",
     "Version": "7.1",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/09/23/92220da84f2e0fbeb5b6ddfd09b22336_6625910379513968240_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/09/23/92220da84f2e0fbeb5b6ddfd09b22336_6625910379513968240_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/09/23/92220da84f2e0fbeb5b6ddfd09b22336_6625910379513968240_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/09/23/92220da84f2e0fbeb5b6ddfd09b22336_6625910379513968240_transformed.jpg",
     "From": "2026-10-13T18:00:00+08:00",
     "To": "2026-11-03T14:59:00+08:00",
     "Type": 301,
@@ -5939,17 +6003,17 @@
       10000114
     ],
     "UpPurpleList": [
+      10000115,
       10000072,
-      10000080,
-      10000115
+      10000080
     ]
   },
   {
     "Name": "莓色香颂",
     "Version": "7.1",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/09/23/e19bead93ab29bcf630303ba0b444cab_1986922250942047135_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/09/23/e19bead93ab29bcf630303ba0b444cab_1986922250942047135_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/09/23/e19bead93ab29bcf630303ba0b444cab_1986922250942047135_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/09/23/e19bead93ab29bcf630303ba0b444cab_1986922250942047135_transformed.jpg",
     "From": "2026-10-13T18:00:00+08:00",
     "To": "2026-11-03T14:59:00+08:00",
     "Type": 400,
@@ -5957,17 +6021,17 @@
       10000112
     ],
     "UpPurpleList": [
+      10000115,
       10000072,
-      10000080,
-      10000115
+      10000080
     ]
   },
   {
     "Name": "神铸赋形",
     "Version": "7.1",
     "Order": 2,
-    "Banner": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/09/23/c4c3993da57d8a5aadd361f5258b6c81_7399065482636503040_transformed.jpg",
-    "Banner2": "https://sdk-webstatic.mihoyo.com/upload/ann/2026/09/23/c4c3993da57d8a5aadd361f5258b6c81_7399065482636503040_transformed.jpg",
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/09/23/c4c3993da57d8a5aadd361f5258b6c81_7399065482636503040_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/09/23/c4c3993da57d8a5aadd361f5258b6c81_7399065482636503040_transformed.jpg",
     "From": "2026-10-13T18:00:00+08:00",
     "To": "2026-11-03T14:59:00+08:00",
     "Type": 302,
@@ -5981,6 +6045,228 @@
       13407,
       14402,
       15403
+    ]
+  },
+  {
+    "Name": "万序衍盈",
+    "Version": "7.2",
+    "Order": 1,
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/10/29/e7b65420c62ff398875eb880320b5a17_7049181101305483859_transformed.png",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/10/29/e7b65420c62ff398875eb880320b5a17_7049181101305483859_transformed.png",
+    "From": "2026-11-04T06:00:00+08:00",
+    "To": "2026-11-24T17:59:00+08:00",
+    "Type": 301,
+    "UpOrangeList": [
+      10000136
+    ],
+    "UpPurpleList": [
+      10000137,
+      10000088,
+      10000045
+    ]
+  },
+  {
+    "Name": "众水的颂诗",
+    "Version": "7.2",
+    "Order": 1,
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/10/22/044a516ed0c272772dc47a2d263623c4_8279758139993107403_transformed.png",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/10/22/044a516ed0c272772dc47a2d263623c4_8279758139993107403_transformed.png",
+    "From": "2026-11-04T06:00:00+08:00",
+    "To": "2026-11-24T17:59:00+08:00",
+    "Type": 400,
+    "UpOrangeList": [
+      10000089
+    ],
+    "UpPurpleList": [
+      10000137,
+      10000088,
+      10000045
+    ]
+  },
+  {
+    "Name": "神铸赋形",
+    "Version": "7.2",
+    "Order": 1,
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/10/22/1c310d17afae82dd7bb7372cbeaed743_4075456262757058792_transformed.png",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/10/22/1c310d17afae82dd7bb7372cbeaed743_4075456262757058792_transformed.png",
+    "From": "2026-11-04T06:00:00+08:00",
+    "To": "2026-11-24T17:59:00+08:00",
+    "Type": 302,
+    "UpOrangeList": [
+      14525,
+      11513
+    ],
+    "UpPurpleList": [
+      11427,
+      13427,
+      14434,
+      12405,
+      15405
+    ]
+  },
+  {
+    "Name": "华黍由仪",
+    "Version": "7.2",
+    "Order": 2,
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/11/10/13df3bef523ecca69e3c435d060ceaef_6770791872935227474_transformed.png",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/11/10/13df3bef523ecca69e3c435d060ceaef_6770791872935227474_transformed.png",
+    "From": "2026-11-24T18:00:00+08:00",
+    "To": "2026-12-15T14:59:00+08:00",
+    "Type": 301,
+    "UpOrangeList": [
+      10000126
+    ],
+    "UpPurpleList": [
+      10000127,
+      10000121,
+      10000027
+    ]
+  },
+  {
+    "Name": "呀吼吼博物志",
+    "Version": "7.2",
+    "Order": 2,
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/11/10/4256ccd39bdc05a45022d9c6d296b200_4719553220557750630_transformed.png",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/11/10/4256ccd39bdc05a45022d9c6d296b200_4719553220557750630_transformed.png",
+    "From": "2026-11-24T18:00:00+08:00",
+    "To": "2026-12-15T14:59:00+08:00",
+    "Type": 400,
+    "UpOrangeList": [
+      10000130
+    ],
+    "UpPurpleList": [
+      10000127,
+      10000121,
+      10000027
+    ]
+  },
+  {
+    "Name": "神铸赋形",
+    "Version": "7.2",
+    "Order": 2,
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/11/10/cb579498ba97876458fed0e048389b15_7578368260038034536_transformed.png",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/11/10/cb579498ba97876458fed0e048389b15_7578368260038034536_transformed.png",
+    "From": "2026-11-24T18:00:00+08:00",
+    "To": "2026-12-15T14:59:00+08:00",
+    "Type": 302,
+    "UpOrangeList": [
+      11519,
+      15516
+    ],
+    "UpPurpleList": [
+      12427,
+      15427,
+      11403,
+      13407,
+      14409
+    ]
+  },
+  {
+    "Name": "炎天铸名",
+    "Version": "7.2",
+    "Order": 2,
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/11/10/f08a162284444945589b5c867c6291b9_7233332536788565064_transformed.png",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/11/10/f08a162284444945589b5c867c6291b9_7233332536788565064_transformed.png",
+    "From": "2026-11-24T18:00:00+08:00",
+    "To": "2026-12-15T14:59:00+08:00",
+    "Type": 500,
+    "UpOrangeList": [
+      10000111,
+      10000104,
+      10000103,
+      10000102,
+      10000101,
+      14519,
+      15514,
+      11516,
+      14516,
+      12513
+    ],
+    "UpPurpleList": [
+      10000113,
+      10000110,
+      10000105,
+      10000100,
+      15430,
+      14430,
+      13430,
+      12430,
+      11430,
+      15405,
+      15403,
+      15402,
+      15401,
+      14409,
+      14403,
+      14402,
+      14401,
+      13407,
+      13401,
+      12405,
+      12403,
+      12402,
+      12401,
+      11405,
+      11403,
+      11402,
+      11401
+    ]
+  },
+  {
+    "Name": "极夜初晓时",
+    "Version": "7.3",
+    "Order": 1,
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/12/03/73caa5abd12fe6ad6e4b2670516c9132_7490225685927656705_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/12/03/73caa5abd12fe6ad6e4b2670516c9132_7490225685927656705_transformed.jpg",
+    "From": "2026-12-16T06:00:00+08:00",
+    "To": "2027-01-05T17:59:00+08:00",
+    "Type": 301,
+    "UpOrangeList": [
+      10000149
+    ],
+    "UpPurpleList": [
+      10000148,
+      10000074,
+      10000043
+    ]
+  },
+  {
+    "Name": "奉星执仪",
+    "Version": "7.3",
+    "Order": 1,
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/12/03/fe0b65f44955ca025b6884595a9a2340_8667704666267201552_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/12/03/fe0b65f44955ca025b6884595a9a2340_8667704666267201552_transformed.jpg",
+    "From": "2026-12-16T06:00:00+08:00",
+    "To": "2027-01-05T17:59:00+08:00",
+    "Type": 400,
+    "UpOrangeList": [
+      10000147
+    ],
+    "UpPurpleList": [
+      10000148,
+      10000074,
+      10000043
+    ]
+  },
+  {
+    "Name": "神铸赋形",
+    "Version": "7.3",
+    "Order": 1,
+    "Banner": "https://sdk.hoyoverse.com/upload/ann/2026/12/09/db46229af4f63e72a38e9404c2eb16f6_7949064397833704442_transformed.jpg",
+    "Banner2": "https://cnb.cool/DGP-Studio/CurrentBannerWatcher/-/git/raw/main/upload/ann/2026/12/09/db46229af4f63e72a38e9404c2eb16f6_7949064397833704442_transformed.jpg",
+    "From": "2026-12-16T06:00:00+08:00",
+    "To": "2027-01-05T17:59:00+08:00",
+    "Type": 302,
+    "UpOrangeList": [
+      15517,
+      12517
+    ],
+    "UpPurpleList": [
+      15437,
+      11405,
+      12405,
+      13407,
+      14403
     ]
   }
 ]

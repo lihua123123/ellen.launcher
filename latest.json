@@ -1,9 +1,9 @@
 {
-  "version": "7.2.0.0",
-  "publishedAt": "2026-12-16T14:44:09+08:00",
-  "pageUrl": "https://github.com/lihua123123/ellen.launcher/releases/tag/v7.2.0.0",
-  "downloadUrl": "https://github.com/lihua123123/ellen.launcher/releases/download/v7.2.0.0/Ellen.Launcher-7.2.0.0-Setup.exe",
-  "sha256": "32ABE1634E96ED72DC310C958833221772E48AD4174873FF33AC8334B417063F",
-  "size": 249257952,
-  "notes": "角色 / 武器 / 圣遗物 / 成就数据更新至 7.3：新增达妮卡、安娜丝塔夏，银昼、春潮、炎烈狮牙，圣遗物「肇史之遗」「遥天奉翠华引」，成就扩充至 1923 条；随包元数据与在线快照同步更新，并纳入最新元素附着 / 产球与伤害公式文档更新。"
+  "version": "7.3.0.1",
+  "publishedAt": "2026-12-21T01:59:51+08:00",
+  "pageUrl": "https://github.com/lihua123123/ellen.launcher/releases/tag/v7.3.0.1",
+  "downloadUrl": "https://github.com/lihua123123/ellen.launcher/releases/download/v7.3.0.1/Ellen.Launcher-7.3.0.1-Setup.exe",
+  "sha256": "BAEE3100D7CAC34DABA297B0E5ECD3A8581CBCE8460FFFD61F6E0999DB7069E8",
+  "size": 249247461,
+  "notes": "体检与稳定性专项：修复养成计划「同步角色等级与天赋」误报「未获取到角色」，现区分已更新 / 已是最新 / 未获取；恢复国服账密登录并实现新设备短信验证（-3235）与邮箱验证接口；命令与界面未处理异常不再弹窗杀进程，统一写入错误日志并在右下角提示；深境螺旋 / 幻想真境剧诗 / 幽境危战 / 便笺 / 签到 / 旅人日记 / 抽卡等刷新接入取消与 15s 连接超时，重试与重定向不再依赖 HttpRequestMessage 私有字段反射；绝区零抽卡记录改用米游社记录接口（20 条/页，has_more 翻页）并补齐新版本音擎 / 邦布 / 代理人图标；修复 Yae 5.6.1 协议适配、日志体积轮转与正常退出日志分流。"
 }

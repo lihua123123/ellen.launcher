@@ -1138,6 +1138,13 @@
       "type": "wengine"
     },
     {
+      "id": 14166,
+      "name": "星韵流彩",
+      "icon": "https://act-upload.mihoyo.com/nap-obc-indep/2026/11/24/428571341/e8ea2d0d0da4e4056b9ac29dbe759581_4531353682250805541.png",
+      "rarity": 4,
+      "type": "wengine"
+    },
+    {
       "id": 53001,
       "name": "企鹅布",
       "icon": "https://act-webstatic.mihoyo.com/darkmatter/nap/prod_gf_cn/item_icon_uf22fe/7bf1a1b0d0f313c3a211b0918782114a.png",
@@ -1421,6 +1428,13 @@
       "id": 54023,
       "name": "艾瑞儿",
       "icon": "https://act-webstatic.mihoyo.com/darkmatter/nap/prod_gf_cn/item_icon_uf22fe/dfedd483fe8aedf779895ed7c1b9442c.png",
+      "rarity": 4,
+      "type": "bangboo"
+    },
+    {
+      "id": 54024,
+      "name": "梦游布",
+      "icon": "https://act-upload.mihoyo.com/nap-obc-indep/2026/11/24/141353238/c6f0d8aa1e9956d3cf4539c37792113a_232497017663695850.png",
       "rarity": 4,
       "type": "bangboo"
     }

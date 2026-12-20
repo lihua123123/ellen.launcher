@@ -60,7 +60,8 @@ public sealed partial class EnkaClient
                 .SetRequestUri(url)
                 .Get();
 
-            using (HttpResponseMessage response = await httpClient.SendAsync(builder.HttpRequestMessage, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false))
+            using (HttpRequestMessage request = builder.HttpRequestMessage)
+            using (HttpResponseMessage response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false))
             {
                 if (response.IsSuccessStatusCode)
                 {

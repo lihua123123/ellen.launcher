@@ -20,7 +20,7 @@ public sealed partial class GachaLogQueryManualInputProvider : IGachaLogQueryPro
     public partial GachaLogQueryManualInputProvider(IServiceProvider serviceProvider);
 
     /// <inheritdoc/>
-    public async ValueTask<ValueResult<bool, GachaLogQuery>> GetQueryAsync(GachaGameType game)
+    public async ValueTask<ValueResult<bool, GachaLogQuery>> GetQueryAsync(GachaGameType game, CancellationToken token = default)
     {
         GachaLogUrlDialog dialog = await contentDialogFactory.CreateInstanceAsync<GachaLogUrlDialog>(serviceProvider).ConfigureAwait(false);
         if (await dialog.GetInputUrlAsync().ConfigureAwait(false) is not (true, { } url))

@@ -1245,6 +1245,11 @@ public sealed partial class AvatarPropertyViewModel : Abstraction.ViewModel, IRe
         catch (OperationCanceledException)
         {
         }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to refresh avatar summary.");
+            scopeContext.Messenger.Send(InfoBarMessage.Error(ex));
+        }
     }
 
     private void PrivateSortAvatars()

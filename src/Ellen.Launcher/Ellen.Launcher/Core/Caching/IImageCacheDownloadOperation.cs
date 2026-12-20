@@ -7,5 +7,5 @@ namespace Ellen.Launcher.Core.Caching;
 
 public interface IImageCacheDownloadOperation
 {
-    ValueTask DownloadFileAsync(Uri uri, ValueFile baseFile);
+    ValueTask DownloadFileAsync(Uri uri, ValueFile baseFile, CancellationToken token = default);
 }

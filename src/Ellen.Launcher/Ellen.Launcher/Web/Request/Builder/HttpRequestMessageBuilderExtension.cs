@@ -17,7 +17,7 @@ public static class HttpRequestMessageBuilderExtension
     {
         public HttpRequestMessageBuilder Resurrect()
         {
-            builder.HttpRequestMessage.Resurrect();
+            builder.RebuildHttpRequestMessage();
             return builder;
         }
 
@@ -95,6 +95,7 @@ public static class HttpRequestMessageBuilderExtension
         {
             try
             {
+                await builder.CaptureContentAsync(context.RequestAborted).ConfigureAwait(false);
                 context.Request = builder.HttpRequestMessage;
                 context.Response = await context.HttpClient.SendAsync(context.Request, context.CompletionOption, context.RequestAborted).ConfigureAwait(false);
                 context.Response.EnsureSuccessStatusCode();

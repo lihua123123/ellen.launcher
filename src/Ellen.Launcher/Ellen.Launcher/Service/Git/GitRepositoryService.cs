@@ -6,13 +6,10 @@ using LibGit2Sharp;
 using Ellen.Launcher.Core;
 using Ellen.Launcher.Core.IO;
 using Ellen.Launcher.Core.IO.Http.Proxy;
-using Ellen.Launcher.Core.Logging;
 using Ellen.Launcher.Core.Setting;
 using Ellen.Launcher.Service.BackgroundActivity;
 using Ellen.Launcher.Web.Upstream;
-using Ellen.Launcher.Web.Upstream.Response;
 using Ellen.Launcher.Service.FileUnlocker;
-using Ellen.Launcher.Web.Response;
 using System.Collections.Immutable;
 using System.IO;
 
@@ -22,7 +19,7 @@ namespace Ellen.Launcher.Service.Git;
 public sealed partial class GitRepositoryService : IGitRepositoryService
 {
     private const string RepositoryUrlSettingKey = "Ellen::Metadata::RepositoryUrl";
-    private const string DefaultMetadataRepositoryUrl = "https://github.com/SnapHutaoRemasteringProject/Snap.Metadata.git";
+    private const string DefaultMetadataRepositoryUrl = "https://github.com/DGP-Studio/Snap.Metadata.git";
 
     private readonly AsyncKeyedLock<string> repoLock = new();
     private readonly BackgroundActivityOptions backgroundActivityOptions;

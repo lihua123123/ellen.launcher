@@ -49,9 +49,9 @@ public sealed partial class PackageConverter : IPackageConverter
 
         if (context.GameChannelSdk is not null)
         {
-            using (Stream sdkWebStream = await context.HttpClient.GetStreamAsync(context.GameChannelSdk.ChannelSdkPackage.Url).ConfigureAwait(false))
+            using (Stream sdkWebStream = await context.HttpClient.GetStreamAsync(context.GameChannelSdk.ChannelSdkPackage.Url, context.Token).ConfigureAwait(false))
             {
-                await ZipFile.ExtractToDirectoryAsync(sdkWebStream, gameDirectory, true).ConfigureAwait(false);
+                await ZipFile.ExtractToDirectoryAsync(sdkWebStream, gameDirectory, true, context.Token).ConfigureAwait(false);
             }
         }
 
@@ -197,11 +197,11 @@ public sealed partial class PackageConverter : IPackageConverter
             {
                 fileStream.Position = 0;
 
-                using (Stream webStream = await context.HttpClient.GetStreamAsync(sophonChunk.ChunkDownloadUrl).ConfigureAwait(false))
+                using (Stream webStream = await context.HttpClient.GetStreamAsync(sophonChunk.ChunkDownloadUrl, context.Token).ConfigureAwait(false))
                 {
                     using (StreamCopyWorker<PackageConvertStatus> worker = new(webStream, fileStream, (_, totalBytesRead) => new PackageConvertStatus(sophonChunk.AssetChunk.ChunkName, totalBytesRead, sophonChunk.AssetChunk.ChunkSize)))
                     {
-                        await worker.CopyAsync(context.Progress).ConfigureAwait(false);
+                        await worker.CopyAsync(context.Progress, context.Token).ConfigureAwait(false);
 
                         fileStream.Position = 0;
                         string chunkXxh64 = await XxHash64.HashAsync(fileStream).ConfigureAwait(false);
@@ -283,7 +283,7 @@ public sealed partial class PackageConverter : IPackageConverter
 
         SophonManifest sophonManifest = build.Manifests.Single(m => m.MatchingField == "game");
         string manifestDownloadUrl = $"{sophonManifest.ManifestDownload.UrlPrefix}/{sophonManifest.Manifest.Id}";
-        using (Stream rawManifestStream = await context.HttpClient.GetStreamAsync(manifestDownloadUrl).ConfigureAwait(false))
+        using (Stream rawManifestStream = await context.HttpClient.GetStreamAsync(manifestDownloadUrl, context.Token).ConfigureAwait(false))
         {
             using (ZstandardDecompressStream decompressor = new(rawManifestStream))
             {

@@ -1,7 +1,6 @@
 ﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using Microsoft.UI.Xaml.Controls;
 using Ellen.Launcher.Core.Logging;
 using Ellen.Launcher.Domain.GameRecord;
 using Ellen.Launcher.Factory.ContentDialog;
@@ -12,10 +11,8 @@ using Ellen.Launcher.Service.Notification;
 using Ellen.Launcher.Service.SpiralAbyss;
 using Ellen.Launcher.Service.User;
 using Ellen.Launcher.UI.Xaml.Data;
-using Ellen.Launcher.UI.Xaml.View.Dialog;
 using Ellen.Launcher.UI.Xaml.View.Page;
 using Ellen.Launcher.ViewModel.User;
-using Ellen.Launcher.Web.Upstream.Response;
 using System.Collections.ObjectModel;
 
 namespace Ellen.Launcher.ViewModel.SpiralAbyss;
@@ -151,12 +148,16 @@ public sealed partial class SpiralAbyssViewModel : Abstraction.ViewModel, IRecip
                     using (await EnterCriticalSectionAsync().ConfigureAwait(false))
                     {
                         await spiralAbyssService
-                            .RefreshSpiralAbyssAsync(metadataContext, userAndUid)
+                            .RefreshSpiralAbyssAsync(metadataContext, userAndUid, CancellationToken)
                             .ConfigureAwait(false);
                     }
                 }
                 catch (OperationCanceledException)
                 {
+                }
+                catch (Exception ex)
+                {
+                    messenger.Send(InfoBarMessage.Error(ex));
                 }
 
                 await taskContext.SwitchToMainThreadAsync();

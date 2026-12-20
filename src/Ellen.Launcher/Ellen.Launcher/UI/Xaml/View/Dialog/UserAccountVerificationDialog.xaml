@@ -5,7 +5,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:shuxm="using:Ellen.Launcher.UI.Xaml.Markup"
-    Title="{shuxm:ResourceString Name=ViewDialogUserAccountVerificationTitle}"
+    Title="{x:Bind TitleText, Mode=OneWay}"
     CloseButtonText="{shuxm:ResourceString Name=ContentDialogCancelCloseButtonText}"
     DefaultButton="Primary"
     IsPrimaryButtonEnabled="{x:Bind IsLoginEnabled, Mode=OneWay}"

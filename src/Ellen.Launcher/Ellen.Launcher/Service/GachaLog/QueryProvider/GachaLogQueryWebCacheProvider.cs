@@ -54,7 +54,7 @@ public sealed partial class GachaLogQueryWebCacheProvider : IGachaLogQueryProvid
         return string.Empty;
     }
 
-    public async ValueTask<ValueResult<bool, GachaLogQuery>> GetQueryAsync(GachaGameType game)
+    public async ValueTask<ValueResult<bool, GachaLogQuery>> GetQueryAsync(GachaGameType game, CancellationToken token = default)
     {
         if (game is GachaGameType.ZZZ)
         {

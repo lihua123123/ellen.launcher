@@ -76,6 +76,11 @@ public sealed partial class PassportClientOversea : IPassportClient
         return ValueTask.FromException<Response<LoginResult>>(new NotSupportedException());
     }
 
+    public ValueTask<(string? Aigis, string? Verify, Response<LoginResult> Response)> LoginByPasswordAsync(string account, string password, string? deviceFp, string? aigis, string? verify, CancellationToken token = default)
+    {
+        return ValueTask.FromException<(string? Aigis, string? Verify, Response<LoginResult> Response)>(new NotSupportedException());
+    }
+
     public ValueTask<(string? Aigis, Response<MobileCaptcha> Response)> CreateLoginCaptchaAsync(string mobile, string? aigis, CancellationToken token = default)
     {
         return ValueTask.FromException<(string? Aigis, Response<MobileCaptcha> Response)>(new NotSupportedException());
@@ -132,6 +137,21 @@ public sealed partial class PassportClientOversea : IPassportClient
             .ConfigureAwait(false);
 
         return Response.Response.DefaultIfNull(resp);
+    }
+
+    public ValueTask<(string? Aigis, Response.Response Response)> CreateMobileCaptchaByActionTicketAsync(string actionTicket, string? aigis, string? deviceFp, CancellationToken token = default)
+    {
+        return ValueTask.FromException<(string? Aigis, Response.Response Response)>(new NotSupportedException());
+    }
+
+    public ValueTask<Response.Response> VerifyMobileActionTicketAsync(string actionTicket, string captcha, string? deviceFp, CancellationToken token = default)
+    {
+        return ValueTask.FromException<Response.Response>(new NotSupportedException());
+    }
+
+    public ValueTask<Response<LoginResult>> CheckRiskVerifiedAsync(string actionTicket, string? deviceFp, CancellationToken token = default)
+    {
+        return ValueTask.FromException<Response<LoginResult>>(new NotSupportedException());
     }
 
     public async ValueTask<(string? Aigis, Response.Response Response)> CreateEmailCaptchaByActionTicketAsync(string ticket, string? aigis, CancellationToken token = default)

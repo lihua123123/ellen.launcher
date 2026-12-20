@@ -56,6 +56,32 @@ public sealed class ZZZGachaItemInfo
 
     [JsonIgnore]
     public bool IsBangboo => Type is "bangboo";
+
+    /// <summary>
+    /// 绝区零代理人头像的官方静态地址格式（按角色 id 可直接访问，不依赖随包元数据）。
+    /// </summary>
+    private const string AgentAvatarIconUrlFormat = "https://act-webstatic.mihoyo.com/game_record/zzzv2/role_square_avatar/role_square_avatar_{0}.png";
+
+    /// <summary>
+    /// 代理人 id 段（1000–1999）。音擎为 12xxx/13xxx、邦布为 54xxx。
+    /// </summary>
+    public static bool IsAgentId(uint itemId) => itemId is >= 1000 and < 2000;
+
+    public static Uri? AgentIconUriFor(uint itemId)
+    {
+        return IsAgentId(itemId)
+            ? new Uri(string.Format(System.Globalization.CultureInfo.InvariantCulture, AgentAvatarIconUrlFormat, itemId))
+            : null;
+    }
+
+    /// <summary>
+    /// 解析图标：优先随包/远程元数据；元数据滞后（新版本刚上线）的代理人用官方头像地址兜底。
+    /// 音擎 / 邦布的图标 hash 无法推断，保持返回 null，由调用方退回占位图。
+    /// </summary>
+    public static Uri? ResolveIconUri(uint itemId, ZZZGachaItemInfo? info)
+    {
+        return info?.IconUri ?? AgentIconUriFor(itemId);
+    }
 }
 
 /// <summary>

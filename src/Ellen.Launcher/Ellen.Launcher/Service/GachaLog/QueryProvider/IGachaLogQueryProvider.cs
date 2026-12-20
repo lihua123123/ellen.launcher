@@ -7,5 +7,5 @@ namespace Ellen.Launcher.Service.GachaLog.QueryProvider;
 
 public interface IGachaLogQueryProvider
 {
-    ValueTask<ValueResult<bool, GachaLogQuery>> GetQueryAsync(GachaGameType game);
+    ValueTask<ValueResult<bool, GachaLogQuery>> GetQueryAsync(GachaGameType game, CancellationToken token = default);
 }

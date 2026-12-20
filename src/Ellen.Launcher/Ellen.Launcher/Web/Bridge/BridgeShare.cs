@@ -60,7 +60,7 @@ public static class BridgeShare
 
     private static async ValueTask ShareFromImageUrlAsync(BridgeShareContext context, string imageUrl)
     {
-        using (Stream stream = await context.HttpClient.GetStreamAsync(imageUrl).ConfigureAwait(false))
+        using (Stream stream = await context.HttpClient.GetStreamAsync(imageUrl, context.Token).ConfigureAwait(false))
         {
             await PrivateShareAsync(context, stream, static (stream, web) => web.CopyToAsync(stream.AsStreamForWrite())).ConfigureAwait(false);
         }

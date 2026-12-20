@@ -70,7 +70,7 @@ public sealed partial class ImageCache : IImageCache
         return GetFileFromCacheAsync(uri, ElementTheme.Default);
     }
 
-    public async ValueTask<ValueFile> GetFileFromCacheAsync(Uri uri, ElementTheme theme)
+    public async ValueTask<ValueFile> GetFileFromCacheAsync(Uri uri, ElementTheme theme, CancellationToken token = default)
     {
         Debug.Assert(SupportedSchemes.Contains(uri.Scheme), "Unsupported URI scheme");
 
@@ -89,7 +89,7 @@ public sealed partial class ImageCache : IImageCache
 
                         try
                         {
-                            await downloadOperation.DownloadFileAsync(uri, imageCacheFile.DefaultFilePath).ConfigureAwait(false);
+                            await downloadOperation.DownloadFileAsync(uri, imageCacheFile.DefaultFilePath, token).ConfigureAwait(false);
                         }
                         catch (Exception)
                         {

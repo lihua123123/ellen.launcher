@@ -38,6 +38,26 @@ TARGET_PATH = (
 )
 
 
+# 上游（Starward 镜像）尚未收录的新版本物品手工补充。
+# 图标地址取自米游社官方 WIKI 搜索接口（与上游 item_icon 为同一张官方图）。
+SUPPLEMENTS: list[dict] = [
+    {
+        "id": 14166,
+        "name": "星韵流彩",
+        "icon": "https://act-upload.mihoyo.com/nap-obc-indep/2026/11/24/428571341/e8ea2d0d0da4e4056b9ac29dbe759581_4531353682250805541.png",
+        "rarity": 4,
+        "type": "wengine",
+    },
+    {
+        "id": 54024,
+        "name": "梦游布",
+        "icon": "https://act-upload.mihoyo.com/nap-obc-indep/2026/11/24/141353238/c6f0d8aa1e9956d3cf4539c37792113a_232497017663695850.png",
+        "rarity": 4,
+        "type": "bangboo",
+    },
+]
+
+
 def classify(item_id: int, icon: str) -> str:
     if "role_square_avatar" in icon:
         return "agent"
@@ -51,7 +71,7 @@ def fetch_items() -> list[dict]:
     with urllib.request.urlopen(request, timeout=60) as response:
         payload = json.load(response)
 
-    return [
+    items = [
         {
             "id": int(item["id"]),
             "name": item["name"],
@@ -61,6 +81,9 @@ def fetch_items() -> list[dict]:
         }
         for item in payload["data"]["list"]
     ]
+    known = {item["id"] for item in items}
+    items.extend(dict(item) for item in SUPPLEMENTS if item["id"] not in known)
+    return items
 
 
 def build_document(items: list[dict]) -> dict:

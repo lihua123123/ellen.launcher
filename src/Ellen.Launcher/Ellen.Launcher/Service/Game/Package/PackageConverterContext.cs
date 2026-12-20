@@ -72,6 +72,11 @@ public sealed class PackageConverterContext
 
     public required IProgress<PackageConvertStatus> Progress { get; init; }
 
+    /// <summary>
+    /// 可选取消令牌；目前启动流程不提供用户级取消，保留给后续调用方传入。
+    /// </summary>
+    public CancellationToken Token { get; init; }
+
     public BranchWrapper? CurrentBranch { get; init; }
 
     public BranchWrapper? TargetBranch { get; init; }

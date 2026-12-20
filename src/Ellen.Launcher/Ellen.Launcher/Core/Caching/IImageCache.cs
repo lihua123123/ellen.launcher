@@ -12,7 +12,7 @@ public interface IImageCache
 
     ValueTask<ValueFile> GetFileFromCacheAsync(Uri uri);
 
-    ValueTask<ValueFile> GetFileFromCacheAsync(Uri uri, ElementTheme theme);
+    ValueTask<ValueFile> GetFileFromCacheAsync(Uri uri, ElementTheme theme, CancellationToken token = default);
 
     void Remove(Uri uriForCachedItem);
 }

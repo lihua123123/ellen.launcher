@@ -211,12 +211,16 @@ public sealed partial class HardChallengeViewModel : Abstraction.ViewModel, IRec
                     using (await EnterCriticalSectionAsync().ConfigureAwait(false))
                     {
                         await hardChallengeService
-                            .RefreshHardChallengeAsync(metadataContext, userAndUid)
+                            .RefreshHardChallengeAsync(metadataContext, userAndUid, CancellationToken)
                             .ConfigureAwait(false);
                     }
                 }
                 catch (OperationCanceledException)
                 {
+                }
+                catch (Exception ex)
+                {
+                    messenger.Send(InfoBarMessage.Error(ex));
                 }
 
                 await taskContext.SwitchToMainThreadAsync();

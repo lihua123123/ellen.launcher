@@ -31,6 +31,7 @@ public sealed partial class ZZZGachaMetadataService : IZZZGachaMetadataService
     private const string IndexUrl = "https://hoyo-gacha-v1.lgou2w.com/GachaMetadata/v2/index.json";
     private const string DataUrlFormat = "https://hoyo-gacha-v1.lgou2w.com/GachaMetadata/v2/{0}.json";
     private const string BbsSearchUrlFormat = "https://bbs-api.miyoushe.com/post/wapi/searchPosts?keyword={0}&gids=8&size=50&last_id={1}";
+    private const string WikiSearchUrlFormat = "https://act-api-takumi.mihoyo.com/common/blackboard/zzz_wiki/v1/search/content?keyword={0}&app_sn=zzz_wiki&lang=zh-cn&size=5";
     private const string BrowserUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Ellen.Launcher";
 
     private const int BbsMaxPages = 3;
@@ -40,6 +41,10 @@ public sealed partial class ZZZGachaMetadataService : IZZZGachaMetadataService
     private static readonly TimeSpan AnnouncementAttemptInterval = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan CoreRequestTimeout = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan AnnouncementRequestTimeout = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan WikiIconLookupBudget = TimeSpan.FromSeconds(5);
+
+    // 单次刷新最多向 WIKI 查多少个上游缺漏的新物品，避免异常数据导致请求风暴。
+    private const int MaxSupplementLookups = 12;
 
     private static readonly Regex VersionLimitedRegex = new(@"(\d+\.\d+)版本限时频段", RegexOptions.Compiled);
     private static readonly Regex VersionInSubjectRegex = new(@"(\d+\.\d+)版本", RegexOptions.Compiled);
@@ -127,12 +132,44 @@ public sealed partial class ZZZGachaMetadataService : IZZZGachaMetadataService
         }
     }
 
+    private static readonly Lazy<FrozenDictionary<uint, ZZZGachaItemInfo>> BundledItemSupplements = new(LoadBundledItemSupplements);
+
+    private static FrozenDictionary<uint, ZZZGachaItemInfo> LoadBundledItemSupplements()
+    {
+        try
+        {
+            string path = InstalledLocation.GetAbsolutePath("Resource/Metadata/ZZZ/GachaItem.json");
+            if (File.Exists(path))
+            {
+                using FileStream stream = File.OpenRead(path);
+                ZZZGachaItemInfoDataset? dataset = JsonSerializer.Deserialize(stream, ZZZGachaItemInfoJsonContext.Default.ZZZGachaItemInfoDataset);
+                if (dataset is { Items.Count: > 0 })
+                {
+                    return dataset.Items
+                        .GroupBy(static item => item.Id)
+                        .ToFrozenDictionary(static group => group.Key, static group => group.Last());
+                }
+            }
+        }
+        catch
+        {
+            // 随包物品表读取失败只影响补充项，不影响主流程。
+        }
+
+        return FrozenDictionary<uint, ZZZGachaItemInfo>.Empty;
+    }
+
     private static State CreateState(ZZZGachaSnapshot snapshot)
     {
-        FrozenDictionary<uint, ZZZGachaItemInfo> items = snapshot.Items
-            .GroupBy(static item => item.Id)
-            .ToFrozenDictionary(static group => group.Key, static group => group.Last());
-        return new State(snapshot, items);
+        // 先铺随包物品（含手工补充的新版本物品），再用缓存/远程快照覆盖：
+        // 远程元数据补上后自动让位，远程仍缺失时（如刚上线的新邦布）图标也不会丢。
+        Dictionary<uint, ZZZGachaItemInfo> items = new(BundledItemSupplements.Value);
+        foreach (ZZZGachaItemInfo item in snapshot.Items)
+        {
+            items[item.Id] = item;
+        }
+
+        return new State(snapshot, items.ToFrozenDictionary());
     }
 
     private void SetState(ZZZGachaSnapshot snapshot)
@@ -177,6 +214,7 @@ public sealed partial class ZZZGachaMetadataService : IZZZGachaMetadataService
             bool bannersFetched = false;
             List<ZZZGachaItemInfo> items = current.Snapshot.Items;
             List<ZZZGachaBanner> banners = current.Snapshot.Banners;
+            List<ZZZGachaItemInfo> supplementItems = [];
             string latest = current.Snapshot.Latest;
 
             try
@@ -191,12 +229,17 @@ public sealed partial class ZZZGachaMetadataService : IZZZGachaMetadataService
 
             try
             {
-                (banners, latest) = await FetchBannersAsync(items, current.Snapshot, cts.Token).ConfigureAwait(false);
+                (banners, latest, supplementItems) = await FetchBannersAsync(items, current.Snapshot, cts.Token).ConfigureAwait(false);
                 bannersFetched = true;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger.LogWarning(ex, "Failed to fetch ZZZ gacha banner metadata.");
+            }
+
+            if (supplementItems.Count > 0)
+            {
+                items = MergeSupplementItems(items, supplementItems);
             }
 
             if (!itemsFetched && !bannersFetched)
@@ -282,7 +325,7 @@ public sealed partial class ZZZGachaMetadataService : IZZZGachaMetadataService
         return items;
     }
 
-    private async Task<(List<ZZZGachaBanner> Banners, string Latest)> FetchBannersAsync(List<ZZZGachaItemInfo> items, ZZZGachaSnapshot previous, CancellationToken token)
+    private async Task<(List<ZZZGachaBanner> Banners, string Latest, List<ZZZGachaItemInfo> SupplementItems)> FetchBannersAsync(List<ZZZGachaItemInfo> items, ZZZGachaSnapshot previous, CancellationToken token)
     {
         string indexJson = await GetStringAsync(IndexUrl, CoreRequestTimeout, token).ConfigureAwait(false);
         using JsonDocument index = JsonDocument.Parse(indexJson);
@@ -327,6 +370,11 @@ public sealed partial class ZZZGachaMetadataService : IZZZGachaMetadataService
             throw new InvalidOperationException("ZZZ gacha metadata has no banners.");
         }
 
+        // 上游物品表（Starward 镜像）常滞后于新卡池：用 HoYo.Gacha 分类表补齐缺失物品的名称/稀有度，
+        // 再向米游社官方 WIKI 搜同名词条拿官方图标（与 item_icon 同一张图）。
+        List<ZZZGachaItemInfo> supplementItems = await FetchMissingItemSupplementsAsync(napElement, items, token).ConfigureAwait(false);
+        List<ZZZGachaItemInfo> mergedItems = supplementItems.Count > 0 ? MergeSupplementItems(items, supplementItems) : items;
+
         List<BannerRow> rows = [];
         foreach (JsonElement row in bannerElements.EnumerateArray())
         {
@@ -347,7 +395,150 @@ public sealed partial class ZZZGachaMetadataService : IZZZGachaMetadataService
                 row.TryGetProperty("Version", out JsonElement versionElement) ? versionElement.GetString() ?? string.Empty : string.Empty));
         }
 
-        return (BuildBanners(rows, items, previous, null), latest);
+        return (BuildBanners(rows, mergedItems, previous, null), latest, supplementItems);
+    }
+
+    private static List<ZZZGachaItemInfo> MergeSupplementItems(List<ZZZGachaItemInfo> items, List<ZZZGachaItemInfo> supplementItems)
+    {
+        HashSet<uint> known = [.. items.Select(static item => item.Id)];
+        List<ZZZGachaItemInfo> merged = [.. items];
+        foreach (ZZZGachaItemInfo supplement in supplementItems)
+        {
+            if (known.Add(supplement.Id))
+            {
+                merged.Add(supplement);
+            }
+        }
+
+        merged.Sort(static (left, right) => left.Id.CompareTo(right.Id));
+        return merged;
+    }
+
+    private async Task<List<ZZZGachaItemInfo>> FetchMissingItemSupplementsAsync(JsonElement nap, List<ZZZGachaItemInfo> items, CancellationToken token)
+    {
+        List<ZZZGachaItemInfo> supplements = [];
+        if (!nap.TryGetProperty("Categories", out JsonElement categories) || categories.ValueKind is not JsonValueKind.Array)
+        {
+            return supplements;
+        }
+
+        HashSet<uint> known = [.. items.Select(static item => item.Id)];
+        List<(uint Id, int Rarity, string Name, string Type)> missing = [];
+
+        foreach (JsonElement category in categories.EnumerateArray())
+        {
+            if (missing.Count >= MaxSupplementLookups)
+            {
+                break;
+            }
+
+            string categoryName = category.TryGetProperty("Category", out JsonElement categoryElement) ? categoryElement.GetString() ?? string.Empty : string.Empty;
+            string type = categoryName switch
+            {
+                "Character" => "agent",
+                "Weapon" => "wengine",
+                "Bangboo" => "bangboo",
+                _ => string.Empty,
+            };
+
+            if (type.Length is 0
+                || !category.TryGetProperty("Entries", out JsonElement entries)
+                || entries.ValueKind is not JsonValueKind.Array
+                || !category.TryGetProperty("I18n", out JsonElement i18n)
+                || !i18n.TryGetProperty("zh-cn", out JsonElement zh)
+                || !zh.TryGetProperty("Entries", out JsonElement nameEntries)
+                || nameEntries.ValueKind is not JsonValueKind.Array)
+            {
+                continue;
+            }
+
+            string[] names = nameEntries.EnumerateArray().Select(static name => name.GetString() ?? string.Empty).ToArray();
+            int index = 0;
+            foreach (JsonElement entry in entries.EnumerateArray())
+            {
+                int current = index++;
+                if (missing.Count >= MaxSupplementLookups)
+                {
+                    break;
+                }
+
+                if (current >= names.Length
+                    || entry.ValueKind is not JsonValueKind.Array
+                    || entry.GetArrayLength() < 2
+                    || !entry[0].TryGetUInt32(out uint id)
+                    || known.Contains(id))
+                {
+                    continue;
+                }
+
+                string name = names[current];
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    continue;
+                }
+
+                int rarity = entry[1].TryGetInt32(out int parsedRarity) ? parsedRarity : 0;
+                known.Add(id);
+                missing.Add((id, rarity, name, type));
+            }
+        }
+
+        if (missing.Count is 0)
+        {
+            return supplements;
+        }
+
+        using CancellationTokenSource wikiCts = CancellationTokenSource.CreateLinkedTokenSource(token);
+        wikiCts.CancelAfter(WikiIconLookupBudget);
+        Task<ZZZGachaItemInfo?>[] tasks = [.. missing.Select(entry => FetchSupplementItemAsync(entry.Id, entry.Rarity, entry.Name, entry.Type, wikiCts.Token))];
+        ZZZGachaItemInfo?[] results = await Task.WhenAll(tasks).ConfigureAwait(false);
+        foreach (ZZZGachaItemInfo? item in results)
+        {
+            if (item is not null)
+            {
+                supplements.Add(item);
+            }
+        }
+
+        return supplements;
+    }
+
+    private async Task<ZZZGachaItemInfo?> FetchSupplementItemAsync(uint id, int rarity, string name, string type, CancellationToken token)
+    {
+        try
+        {
+            string url = string.Format(CultureInfo.InvariantCulture, WikiSearchUrlFormat, Uri.EscapeDataString(name));
+            string json = await GetStringAsync(url, CoreRequestTimeout, token).ConfigureAwait(false);
+            using JsonDocument document = JsonDocument.Parse(json);
+            if (document.RootElement.TryGetProperty("data", out JsonElement data)
+                && data.TryGetProperty("list", out JsonElement list)
+                && list.ValueKind is JsonValueKind.Array)
+            {
+                foreach (JsonElement item in list.EnumerateArray())
+                {
+                    string title = item.TryGetProperty("title", out JsonElement titleElement) ? titleElement.GetString() ?? string.Empty : string.Empty;
+                    string icon = item.TryGetProperty("icon", out JsonElement iconElement) ? iconElement.GetString() ?? string.Empty : string.Empty;
+                    if (string.Equals(title, name, StringComparison.Ordinal) && icon.Length > 0)
+                    {
+                        return new ZZZGachaItemInfo
+                        {
+                            Id = id,
+                            Name = name,
+                            Icon = icon,
+                            Rarity = rarity,
+                            Type = type,
+                        };
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            // 单个物品图标查不到不影响其它物品，也不影响卡池刷新。
+            logger.LogDebug(ex, "Failed to resolve ZZZ item icon from official wiki: {Name}", name);
+        }
+
+        return null;
     }
 
     private static List<ZZZGachaBanner> BuildBanners(

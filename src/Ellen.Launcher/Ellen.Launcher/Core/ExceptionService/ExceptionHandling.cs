@@ -1,10 +1,10 @@
 ﻿// Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
+using Ellen.Launcher.Service.Notification;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.UI.Xaml;
 using Ellen.Launcher.Factory.Process;
-using Ellen.Launcher.UI.Xaml.View.Window;
 using Ellen.Launcher.Win32;
 using System.Data.Common;
 using System.Diagnostics;
@@ -20,9 +20,37 @@ public sealed partial class ExceptionHandling
     [GeneratedConstructor]
     public partial ExceptionHandling(IServiceProvider serviceProvider);
 
+    private static IServiceProvider? services;
+    private static long lastUnhandledNotificationTick;
+    private static string? lastUnhandledNotificationKey;
+
     public static void Initialize(IServiceProvider serviceProvider, Application app)
     {
+        services = serviceProvider;
         serviceProvider.GetRequiredService<ExceptionHandling>().Attach(app);
+    }
+
+    /// <summary>
+    /// 命令（<see cref="Commands.CommandGuard"/>）里未捕获的异常：记录日志/上报并弹错误提示条，应用继续运行。
+    /// </summary>
+    public static void ReportCommandFailure(Exception exception, string commandName, object? owner)
+    {
+        string source = owner is null
+            ? $"Command.{commandName}"
+            : $"Command.{owner.GetType().Name}.{commandName}";
+
+        try
+        {
+            Bootstrap.WriteStartupErrorLog(exception, source);
+            exception.SetSentryMechanism("Ellen.CommandGuard", handled: true);
+            SentrySdk.CaptureException(exception);
+        }
+        catch
+        {
+            // 记录失败绝不影响后续提示。
+        }
+
+        ShowNonFatalError(exception);
     }
 
     /// <summary>
@@ -69,50 +97,80 @@ public sealed partial class ExceptionHandling
             return;
         }
 
-        Debugger.Break();
-        XamlApplicationLifetime.Exiting = true;
-
-        KillProcessOnDbExceptionNoThrow(e.Exception);
-
-        // https://github.com/getsentry/sentry-dotnet/blob/main/src/Sentry/Integrations/WinUIUnhandledExceptionIntegration.cs
-        exception.SetSentryMechanism("Microsoft.UI.Xaml.UnhandledException", handled: false);
-
-        SentryId id = SentrySdk.CaptureException(e.Exception, scope =>
+        // 数据库异常无法保证数据一致性：沿用原逻辑，提示后退出进程。
+        if (TryGetFatalDatabaseException(exception, out DbException? dbException))
         {
-            if (ExceptionAttachment.TryGetAttachment(e.Exception, out SentryAttachment? attachment))
-            {
-                scope.AddAttachment(attachment);
-            }
-        });
-        SentrySdk.Flush();
-
-        // Handled has to be set to true, the control flow is returned after post
-        e.Handled = true;
-
-        // TODO: Maybe we should close current xaml window because the message pump is still alive.
-        // And user can still interact with the UI without any problems.
-        CapturedException capturedException = new(id, exception);
-
-        if (SynchronizationContext.Current is not { } syncContext)
-        {
-            ProcessFactory.KillCurrent();
+            e.Handled = true;
+            KillProcessOnDbExceptionNoThrow(dbException);
             return;
         }
 
-#pragma warning disable SH007
-        syncContext.Post(static state =>
+        // 其余 UI 异常一律按可恢复处理：记录 + 提示条，不结束进程、不弹关闭即退出的异常报告窗。
+        e.Handled = true;
+
+        try
         {
-            try
+            exception.SetSentryMechanism("Microsoft.UI.Xaml.UnhandledException", handled: true);
+            SentrySdk.CaptureException(exception, scope =>
             {
-                ExceptionWindow.Show(Unsafe.Unbox<CapturedException>(state!));
-            }
-            catch (Exception showException)
+                if (ExceptionAttachment.TryGetAttachment(exception, out SentryAttachment? attachment))
+                {
+                    scope.AddAttachment(attachment);
+                }
+            });
+        }
+        catch
+        {
+            // 遥测失败不影响恢复。
+        }
+
+        ShowUnhandledErrorThrottled(exception);
+    }
+
+    private static bool TryGetFatalDatabaseException(Exception exception, [NotNullWhen(true)] out DbException? dbException)
+    {
+        for (Exception? current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is DbException found)
             {
-                // The report window must never hide the original failure.
-                Bootstrap.WriteStartupErrorLog(showException, "ExceptionWindow.Show");
+                dbException = found;
+                return true;
             }
-        }, capturedException);
-#pragma warning restore SH007
+        }
+
+        dbException = null;
+        return false;
+    }
+
+    private static void ShowUnhandledErrorThrottled(Exception exception)
+    {
+        // 同一异常在 3 秒内反复触发（例如布局/绑定循环）只提示一次，避免刷屏。
+        string key = $"{exception.GetType().FullName}:{exception.Message}";
+        long now = Environment.TickCount64;
+        if (key == lastUnhandledNotificationKey && now - lastUnhandledNotificationTick < 3000)
+        {
+            return;
+        }
+
+        lastUnhandledNotificationKey = key;
+        lastUnhandledNotificationTick = now;
+        ShowNonFatalError(exception);
+    }
+
+    private static void ShowNonFatalError(Exception exception)
+    {
+        try
+        {
+            IServiceProvider provider = services ?? Ioc.Default;
+            if (provider.GetService(typeof(IMessenger)) is IMessenger messenger)
+            {
+                messenger.Send(InfoBarMessage.Error(exception));
+            }
+        }
+        catch
+        {
+            // 提示本身失败不能再抛出。
+        }
     }
 
     private void Attach(Application app)

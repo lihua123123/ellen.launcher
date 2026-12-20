@@ -7,11 +7,9 @@ using Ellen.Launcher.Core.Database;
 using Ellen.Launcher.Core.ExceptionService;
 using Ellen.Launcher.Core.Logging;
 using Ellen.Launcher.Factory.ContentDialog;
-using Ellen.Launcher.Factory.Picker;
 using Ellen.Launcher.Factory.Progress;
 using Ellen.Launcher.Model;
 using Ellen.Launcher.Model.Entity;
-using Ellen.Launcher.Model.InterChange.GachaLog;
 using Ellen.Launcher.Model.Intrinsic;
 using Ellen.Launcher.Model.Metadata.ZZZ;
 using Ellen.Launcher.Service;
@@ -29,11 +27,9 @@ using Ellen.Launcher.Web.Hoyolab.Hk4e.Event.GachaInfo;
 using Ellen.Launcher.Web.Endpoint.Upstream;
 using Ellen.Launcher.Web.Upstream.GachaLog;
 using Ellen.Launcher.Win32.Foundation;
-using Ellen.Launcher.Core.Threading;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
-using System.IO;
 using System.Runtime.InteropServices;
 
 namespace Ellen.Launcher.ViewModel.GachaLog;
@@ -273,7 +269,7 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
     {
         SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh gachalog", "GachaLogViewModel.Command", [("source", "WebCache")]));
 
-        await PrivateRefreshAsync(RefreshOptionKind.WebCache).ConfigureAwait(false);
+        await PrivateRefreshAsync(RefreshOptionKind.WebCache, CancellationToken).ConfigureAwait(false);
     }
 
     [Command("RefreshBySTokenCommand")]
@@ -281,7 +277,7 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
     {
         SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh gachalog", "GachaLogViewModel.Command", [("source", "SToken")]));
 
-        await PrivateRefreshAsync(RefreshOptionKind.SToken).ConfigureAwait(false);
+        await PrivateRefreshAsync(RefreshOptionKind.SToken, CancellationToken).ConfigureAwait(false);
     }
 
     [Command("RefreshByManualInputCommand")]
@@ -289,7 +285,7 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
     {
         SentrySdk.AddBreadcrumb(BreadcrumbFactory2.CreateUI("Refresh gachalog", "GachaLogViewModel.Command", [("source", "Manual Input")]));
 
-        await PrivateRefreshAsync(RefreshOptionKind.ManualInput).ConfigureAwait(false);
+        await PrivateRefreshAsync(RefreshOptionKind.ManualInput, CancellationToken).ConfigureAwait(false);
     }
 
     [Command("SwitchToBeyondModeCommand")]
@@ -351,13 +347,13 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
         IsBeyondEventWishCardVisible = IsBeyondMode && (showEmpty || Statistics.BeyondEventWish.TotalCount > 0);
     }
 
-    private async ValueTask PrivateRefreshAsync(RefreshOptionKind optionKind)
+    private async ValueTask PrivateRefreshAsync(RefreshOptionKind optionKind, CancellationToken token = default)
     {
         GachaLogQuery query;
         using (IServiceScope scope = serviceProvider.CreateScope())
         {
             IGachaLogQueryProvider provider = scope.ServiceProvider.GetRequiredKeyedService<IGachaLogQueryProvider>(optionKind);
-            (bool isOk, query) = await provider.GetQueryAsync(SelectedGame.Value).ConfigureAwait(false);
+            (bool isOk, query) = await provider.GetQueryAsync(SelectedGame.Value, token).ConfigureAwait(false);
 
             if (!isOk)
             {
@@ -658,7 +654,7 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
         {
             Id = item.ItemId,
             Name = item.Name ?? info?.Name ?? string.Empty,
-            Icon = info?.IconUri ?? StaticResourcesEndpoints.UIIconNone,
+            Icon = ZZZGachaItemInfo.ResolveIconUri(item.ItemId, info) ?? StaticResourcesEndpoints.UIIconNone,
             Quality = quality,
             Count = 1,
         };
@@ -831,7 +827,7 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
 
         foreach (uint itemId in banner.Up)
         {
-            if (zzzGachaMetadataService.GetById(itemId) is { } info)
+            if (GetBannerItemInfo(itemId, records) is { } info)
             {
                 orangeUp[itemId] = CreateZZZStatisticsItem(info, QualityType.QUALITY_ORANGE, count: 0);
             }
@@ -839,7 +835,7 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
 
         foreach (uint itemId in banner.UpPurple)
         {
-            if (zzzGachaMetadataService.GetById(itemId) is { } info)
+            if (GetBannerItemInfo(itemId, records) is { } info)
             {
                 purpleUp[itemId] = CreateZZZStatisticsItem(info, QualityType.QUALITY_PURPLE, count: 0);
             }
@@ -928,6 +924,32 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
         };
     }
 
+    /// <summary>
+    /// 卡池 UP 物品信息：元数据滞后时，代理人的图标可由 id 直接拼出、名称取本卡池已抽到的同名记录兜底。
+    /// </summary>
+    private ZZZGachaItemInfo? GetBannerItemInfo(uint itemId, List<GachaItem> records)
+    {
+        if (zzzGachaMetadataService.GetById(itemId) is { } info)
+        {
+            return info;
+        }
+
+        if (ZZZGachaItemInfo.AgentIconUriFor(itemId) is not { } iconUri)
+        {
+            return null;
+        }
+
+        string name = records.FirstOrDefault(item => item.ItemId == itemId)?.Name ?? string.Empty;
+        return new ZZZGachaItemInfo
+        {
+            Id = itemId,
+            Name = name,
+            Icon = iconUri.AbsoluteUri,
+            Rarity = 4,
+            Type = "agent",
+        };
+    }
+
     private static QualityType GetZZZItemQuality(GachaItem item, ZZZGachaItemInfo? info)
     {
         QualityType quality = (QualityType)item.Quality;
@@ -940,7 +962,7 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
         {
             Id = item.ItemId,
             Name = item.Name ?? info?.Name ?? string.Empty,
-            Icon = info?.IconUri ?? StaticResourcesEndpoints.UIIconNone,
+            Icon = ZZZGachaItemInfo.ResolveIconUri(item.ItemId, info) ?? StaticResourcesEndpoints.UIIconNone,
             Quality = quality,
             Count = count,
         };
@@ -952,7 +974,7 @@ public sealed partial class GachaLogViewModel : Abstraction.ViewModel
         {
             Id = info.Id,
             Name = info.Name,
-            Icon = info.IconUri ?? StaticResourcesEndpoints.UIIconNone,
+            Icon = ZZZGachaItemInfo.ResolveIconUri(info.Id, info) ?? StaticResourcesEndpoints.UIIconNone,
             Quality = quality,
             Count = count,
         };

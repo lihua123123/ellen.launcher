@@ -20,7 +20,14 @@ namespace Ellen.Launcher.Service.GachaLog;
 [Service(ServiceLifetime.Singleton, typeof(IGachaEventAutoUpdater))]
 public sealed partial class GachaEventAutoUpdater : IGachaEventAutoUpdater
 {
-    private const string UpstreamUrl = "https://raw.githubusercontent.com/SnapHutaoRemasteringProject/Snap.Metadata/main/Genshin/CHS/GachaEvent.json";
+    /// <summary>
+    /// 上游元数据仓库。DGP-Studio 为正式仓库（7.3 起恢复更新）；SnapHutaoRemasteringProject 停在 7.2，仅作兜底。
+    /// </summary>
+    private static readonly string[] UpstreamUrls =
+    [
+        "https://raw.githubusercontent.com/DGP-Studio/Snap.Metadata/main/Genshin/CHS/GachaEvent.json",
+        "https://raw.githubusercontent.com/SnapHutaoRemasteringProject/Snap.Metadata/main/Genshin/CHS/GachaEvent.json",
+    ];
 
     /// <summary>
     /// 只保留近 <see cref="KeepDays"/> 天的卡池，旧条目继续用随包快照，避免缓存文件无限增长。
@@ -112,9 +119,18 @@ public sealed partial class GachaEventAutoUpdater : IGachaEventAutoUpdater
 
     private static async ValueTask<ImmutableArray<GachaEvent>> FetchRecentAsync(DateTimeOffset now, CancellationToken token)
     {
-        // 先直连（本项目环境下 GitHub 直连可用、系统代理反而超时），失败再退回系统代理。
-        string? json = await TryFetchJsonAsync(DirectClient, token).ConfigureAwait(false)
-            ?? await TryFetchJsonAsync(ProxiedClient, token).ConfigureAwait(false);
+        // 先直连（本项目环境下 GitHub 直连可用、系统代理反而超时），失败再退回系统代理；
+        // 按主源 → 兜底源顺序尝试，避免旧镜像仓库（停在 7.2）让新卡池缺失。
+        string? json = null;
+        foreach (string url in UpstreamUrls)
+        {
+            json = await TryFetchJsonAsync(DirectClient, url, token).ConfigureAwait(false)
+                ?? await TryFetchJsonAsync(ProxiedClient, url, token).ConfigureAwait(false);
+            if (json is not null)
+            {
+                break;
+            }
+        }
 
         if (json is null)
         {
@@ -131,11 +147,11 @@ public sealed partial class GachaEventAutoUpdater : IGachaEventAutoUpdater
         return [.. events.Where(gachaEvent => gachaEvent.To >= cutoff).OrderBy(static gachaEvent => gachaEvent.From)];
     }
 
-    private static async ValueTask<string?> TryFetchJsonAsync(HttpClient client, CancellationToken token)
+    private static async ValueTask<string?> TryFetchJsonAsync(HttpClient client, string url, CancellationToken token)
     {
         try
         {
-            using HttpRequestMessage request = new(HttpMethod.Get, UpstreamUrl);
+            using HttpRequestMessage request = new(HttpMethod.Get, url);
             request.Headers.UserAgent.ParseAdd(EllenRuntime.UserAgent);
             using HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();

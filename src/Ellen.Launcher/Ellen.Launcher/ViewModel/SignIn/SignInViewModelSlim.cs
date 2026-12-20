@@ -4,7 +4,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Ellen.Launcher.Core.Database;
 using Ellen.Launcher.Core.DependencyInjection.Abstraction;
-using Ellen.Launcher.Service.Notification;
 using Ellen.Launcher.Service.SignIn;
 using Ellen.Launcher.Service.User;
 using Ellen.Launcher.Web.Hoyolab.Takumi.Event.BbsSignReward;
@@ -105,10 +104,14 @@ public sealed partial class SignInViewModelSlim : Abstraction.ViewModelSlim, IRe
             HasEntries = entries.Count > 0;
             UpdateSummary();
 
-            await Task.WhenAll(entries.Select(static entry => entry.UpdateAsync())).ConfigureAwait(false);
+            await Task.WhenAll(entries.Select(entry => entry.UpdateAsync(CancellationToken))).ConfigureAwait(false);
 
             await taskContext.SwitchToMainThreadAsync();
             UpdateSummary();
+        }
+        catch (OperationCanceledException)
+        {
+            // 卡片卸载：保留已有状态即可。
         }
         finally
         {
@@ -141,7 +144,7 @@ public sealed partial class SignInViewModelSlim : Abstraction.ViewModelSlim, IRe
             return;
         }
 
-        await Task.WhenAll(entries.Select(static entry => entry.UpdateAsync())).ConfigureAwait(false);
+        await Task.WhenAll(entries.Select(entry => entry.UpdateAsync(CancellationToken))).ConfigureAwait(false);
 
         await taskContext.SwitchToMainThreadAsync();
         UpdateSummary();
@@ -164,11 +167,15 @@ public sealed partial class SignInViewModelSlim : Abstraction.ViewModelSlim, IRe
         {
             foreach (SignInEntry entry in entries.Where(static entry => !entry.IsSign).ToArray())
             {
-                await entry.SignAsync().ConfigureAwait(false);
+                await entry.SignAsync(CancellationToken).ConfigureAwait(false);
 
                 await taskContext.SwitchToMainThreadAsync();
                 UpdateSummary();
             }
+        }
+        catch (OperationCanceledException)
+        {
+            // 卡片卸载：停止剩余签到（已签的保持已签）。
         }
         finally
         {

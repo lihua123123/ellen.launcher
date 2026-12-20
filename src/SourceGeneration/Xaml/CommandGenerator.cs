@@ -95,8 +95,28 @@ internal sealed class CommandGenerator : IIncrementalGenerator
                     continue;
                 }
 
+                // 所有命令统一经由 CommandGuard 执行：取消静默、其余异常记录并弹提示条，不再冒泡到全局未处理异常。
+                bool isAsync = attributedMethod.Method.FullyQualifiedReturnTypeMetadataName.StartsWith("System.Threading.Tasks.Task");
+                string owner = attributedMethod.Method.IsStatic ? "null" : "this";
+                string methodName = attributedMethod.Method.Name;
+                string guardMethod = isAsync ? "RunAsync" : "Run";
+                ImmutableArray<ParameterInfo> parameters = attributedMethod.Method.Parameters;
+
+                ExpressionSyntax executeExpression;
+                if (parameters.Length >= 1)
+                {
+                    string parameterType = ParseTypeName(parameters[0].FullyQualifiedTypeName).ToFullString();
+                    executeExpression = ParseExpression(
+                        $"p => global::Ellen.Launcher.Core.Commands.CommandGuard.{guardMethod}<{parameterType}>({methodName}, p, \"{commandName}\", {owner})");
+                }
+                else
+                {
+                    executeExpression = ParseExpression(
+                        $"() => global::Ellen.Launcher.Core.Commands.CommandGuard.{guardMethod}({methodName}, \"{commandName}\", {owner})");
+                }
+
                 SeparatedSyntaxList<ArgumentSyntax> arguments = SingletonSeparatedList(
-                    Argument(IdentifierName(attributedMethod.Method.Name)));
+                    Argument(executeExpression));
 
                 if (attribute.HasNamedArgument("AllowConcurrentExecutions", true))
                 {

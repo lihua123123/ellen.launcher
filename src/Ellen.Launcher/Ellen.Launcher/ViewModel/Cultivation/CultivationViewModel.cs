@@ -37,7 +37,6 @@ using Ellen.Launcher.Web.Response;
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
-using System.Text.Json;
 using AvatarPromotionDelta = Ellen.Launcher.Web.Hoyolab.Takumi.Event.Calculate.AvatarPromotionDelta;
 using CalculateBatchConsumption = Ellen.Launcher.Web.Hoyolab.Takumi.Event.Calculate.BatchConsumption;
 using CalculateItem = Ellen.Launcher.Web.Hoyolab.Takumi.Event.Calculate.Item;
@@ -820,144 +819,162 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
             return;
         }
 
-        using (await EnterCriticalSectionAsync().ConfigureAwait(false))
+        try
         {
-            ContentDialog progressDialog = await contentDialogFactory
-                .CreateForIndeterminateProgressAsync(SH.ViewModelCultivationSyncAvatarInfoProgress)
-                .ConfigureAwait(false);
-
-            int updated = 0;
-            int skipped = 0;
-
-            using (await contentDialogFactory.BlockAsync(progressDialog).ConfigureAwait(false))
+            using (await EnterCriticalSectionAsync().ConfigureAwait(false))
             {
-                ImmutableArray<CultivateEntryView> entries = [.. CultivateEntries.Source];
-
-                ImmutableArray<Model.Entity.AvatarInfo> avatarInfos = await avatarInfoRepositoryOperation
-                    .UpdateDbAvatarInfosAsync(userAndUid, CancellationToken.None)
+                ContentDialog progressDialog = await contentDialogFactory
+                    .CreateForIndeterminateProgressAsync(SH.ViewModelCultivationSyncAvatarInfoProgress)
                     .ConfigureAwait(false);
 
-                Dictionary<AvatarId, DetailedCharacter> characterMap = [];
-                foreach (ref readonly Model.Entity.AvatarInfo avatarInfo in avatarInfos.AsSpan())
+                int updated = 0;
+                int skipped = 0;
+
+                using (await contentDialogFactory.BlockAsync(progressDialog).ConfigureAwait(false))
                 {
-                    if (avatarInfo.Info2 is { } character)
+                    ImmutableArray<CultivateEntryView> entries = [.. CultivateEntries.Source];
+
+                    (ImmutableArray<Model.Entity.AvatarInfo> avatarInfos, bool fetched) = await avatarInfoRepositoryOperation
+                        .UpdateDbAvatarInfosAsync(userAndUid, CancellationToken)
+                        .ConfigureAwait(false);
+
+                    if (!fetched)
                     {
-                        characterMap[character.Base.Id] = character;
+                        // 拉取/校验失败时 ResponseValidator 已弹错误 InfoBar，保留既有计划不动。
+                        return;
                     }
+
+                    Dictionary<AvatarId, DetailedCharacter> characterMap = [];
+                    foreach (ref readonly Model.Entity.AvatarInfo avatarInfo in avatarInfos.AsSpan())
+                    {
+                        if (avatarInfo.Info2 is { } character)
+                        {
+                            characterMap[character.Base.Id] = character;
+                        }
+                    }
+
+                    if (characterMap.Count is 0)
+                    {
+                        messenger.Send(InfoBarMessage.Information(SH.ViewModelCultivationSyncAvatarInfoNoCharacter));
+                        return;
+                    }
+
+                    foreach (CultivateEntryView entryView in entries)
+                    {
+                        if (entryView.Type is not Model.Entity.Primitive.CultivateType.AvatarAndSkill)
+                        {
+                            continue;
+                        }
+
+                        if (entryView.Entry.LevelInformation is not { } levelInfo)
+                        {
+                            ++skipped;
+                            continue;
+                        }
+
+                        if (!characterMap.TryGetValue(entryView.Id, out DetailedCharacter? character))
+                        {
+                            ++skipped;
+                            continue;
+                        }
+
+                        if (!context.IdAvatarMap.TryGetValue(entryView.Id, out Model.Metadata.Avatar.Avatar? avatar))
+                        {
+                            ++skipped;
+                            continue;
+                        }
+
+                        if (avatar.SkillDepot.CompositeSkillsNoInherents is not [{ } skillA, { } skillE, { } skillQ, ..])
+                        {
+                            ++skipped;
+                            continue;
+                        }
+
+                        if (levelInfo.AvatarLevelTo is 0U || levelInfo.SkillALevelTo is 0U || levelInfo.SkillELevelTo is 0U || levelInfo.SkillQLevelTo is 0U)
+                        {
+                            ++skipped;
+                            continue;
+                        }
+
+                        // The game record skill id matches the metadata proud skill id.
+                        // 用 GroupBy 兜底：接口若返回重复 skill_id 不能让整次同步抛异常。
+                        FrozenDictionary<SkillId, SkillLevel> talents = character.Skills
+                            .GroupBy(static s => s.SkillId)
+                            .ToFrozenDictionary(static g => g.Key, static g => g.First().Level);
+
+                        // 战绩接口的天赋等级是含命座加成的显示值（3 命 +3 元素战技、5 命 +3 元素爆发、
+                        // 达达利亚固有天赋 +1 普攻），养成消耗只认基础等级：用显示值会让「当前 11（8+3）→ 目标 10」
+                        // 显示成降级，材料也算成 0。元数据命座数对不上（旅行者占位）时按无加成处理。
+                        ConstellationExtraLevels.TryCompute(
+                            avatar.SkillDepot,
+                            character.Constellations,
+                            out _,
+                            out FrozenDictionary<SkillId, SkillLevel> extraLevels);
+
+                        if (!talents.TryGetValue(skillA.Id, out SkillLevel talentA)
+                            || !talents.TryGetValue(skillE.Id, out SkillLevel talentE)
+                            || !talents.TryGetValue(skillQ.Id, out SkillLevel talentQ))
+                        {
+                            ++skipped;
+                            continue;
+                        }
+
+                        AvatarPromotionDelta delta = new()
+                        {
+                            AvatarId = avatar.Id,
+                            AvatarLevelCurrent = Math.Min((uint)character.Base.Level, levelInfo.AvatarLevelTo),
+                            AvatarLevelTarget = levelInfo.AvatarLevelTo,
+                            AvatarPromoteLevel = character.Base.PromoteLevel,
+                            SkillList =
+                            [
+                                new PromotionDelta { Id = skillA.GroupId, LevelCurrent = Math.Min(ToBaseTalentLevel(talentA, extraLevels, skillA.Id), levelInfo.SkillALevelTo), LevelTarget = levelInfo.SkillALevelTo },
+                                new PromotionDelta { Id = skillE.GroupId, LevelCurrent = Math.Min(ToBaseTalentLevel(talentE, extraLevels, skillE.Id), levelInfo.SkillELevelTo), LevelTarget = levelInfo.SkillELevelTo },
+                                new PromotionDelta { Id = skillQ.GroupId, LevelCurrent = Math.Min(ToBaseTalentLevel(talentQ, extraLevels, skillQ.Id), levelInfo.SkillQLevelTo), LevelTarget = levelInfo.SkillQLevelTo },
+                            ],
+                        };
+
+                        LevelInformation levelInformation = LevelInformation.From(delta);
+                        if (IsSameLevelInformation(levelInfo, levelInformation))
+                        {
+                            ++skipped;
+                            continue;
+                        }
+
+                        CalculateBatchConsumption batchConsumption = OfflineCalculator.CalculateWikiAvatarConsumption(delta, avatar);
+                        if (batchConsumption.OverallConsume.IsEmpty)
+                        {
+                            ++skipped;
+                            continue;
+                        }
+
+                        InputConsumption input = new()
+                        {
+                            Type = Model.Entity.Primitive.CultivateType.AvatarAndSkill,
+                            ItemId = avatar.Id,
+                            Items = batchConsumption.OverallConsume,
+                            LevelInformation = levelInformation,
+                            Strategy = ConsumptionSaveStrategyKind.OverwriteExisting,
+                        };
+
+                        await cultivationService.SaveConsumptionAsync(input).ConfigureAwait(false);
+                        ++updated;
+                    }
+
+                    await UpdateEntryCollectionAsync(project).ConfigureAwait(false);
                 }
 
-                if (characterMap.Count is 0)
-                {
-                    messenger.Send(InfoBarMessage.Information(SH.ViewModelCultivationSyncAvatarInfoNoCharacter));
-                    return;
-                }
+                InfoBarMessage message = updated > 0
+                    ? InfoBarMessage.Success(SH.FormatViewModelCultivationSyncAvatarInfoCompleted(updated, skipped))
+                    : skipped > 0
+                        ? InfoBarMessage.Information(SH.ViewModelCultivationSyncAvatarInfoNoChanges)
+                        : InfoBarMessage.Information(SH.ViewModelCultivationSyncAvatarInfoNoCharacter);
 
-                foreach (CultivateEntryView entryView in entries)
-                {
-                    if (entryView.Type is not Model.Entity.Primitive.CultivateType.AvatarAndSkill)
-                    {
-                        continue;
-                    }
-
-                    if (entryView.Entry.LevelInformation is not { } levelInfo)
-                    {
-                        ++skipped;
-                        continue;
-                    }
-
-                    if (!characterMap.TryGetValue(entryView.Id, out DetailedCharacter? character))
-                    {
-                        ++skipped;
-                        continue;
-                    }
-
-                    if (!context.IdAvatarMap.TryGetValue(entryView.Id, out Model.Metadata.Avatar.Avatar? avatar))
-                    {
-                        ++skipped;
-                        continue;
-                    }
-
-                    if (avatar.SkillDepot.CompositeSkillsNoInherents is not [{ } skillA, { } skillE, { } skillQ, ..])
-                    {
-                        ++skipped;
-                        continue;
-                    }
-
-                    if (levelInfo.AvatarLevelTo is 0U || levelInfo.SkillALevelTo is 0U || levelInfo.SkillELevelTo is 0U || levelInfo.SkillQLevelTo is 0U)
-                    {
-                        ++skipped;
-                        continue;
-                    }
-
-                    // The game record skill id matches the metadata proud skill id.
-                    FrozenDictionary<SkillId, SkillLevel> talents = character.Skills.ToFrozenDictionary(static s => s.SkillId, static s => s.Level);
-
-                    // 战绩接口的天赋等级是含命座加成的显示值（3 命 +3 元素战技、5 命 +3 元素爆发、
-                    // 达达利亚固有天赋 +1 普攻），养成消耗只认基础等级：用显示值会让「当前 11（8+3）→ 目标 10」
-                    // 显示成降级，材料也算成 0。元数据命座数对不上（旅行者占位）时按无加成处理。
-                    ConstellationExtraLevels.TryCompute(
-                        avatar.SkillDepot,
-                        character.Constellations,
-                        out _,
-                        out FrozenDictionary<SkillId, SkillLevel> extraLevels);
-
-                    if (!talents.TryGetValue(skillA.Id, out SkillLevel talentA)
-                        || !talents.TryGetValue(skillE.Id, out SkillLevel talentE)
-                        || !talents.TryGetValue(skillQ.Id, out SkillLevel talentQ))
-                    {
-                        ++skipped;
-                        continue;
-                    }
-
-                    AvatarPromotionDelta delta = new()
-                    {
-                        AvatarId = avatar.Id,
-                        AvatarLevelCurrent = Math.Min((uint)character.Base.Level, levelInfo.AvatarLevelTo),
-                        AvatarLevelTarget = levelInfo.AvatarLevelTo,
-                        AvatarPromoteLevel = character.Base.PromoteLevel,
-                        SkillList =
-                        [
-                            new PromotionDelta { Id = skillA.GroupId, LevelCurrent = Math.Min(ToBaseTalentLevel(talentA, extraLevels, skillA.Id), levelInfo.SkillALevelTo), LevelTarget = levelInfo.SkillALevelTo },
-                            new PromotionDelta { Id = skillE.GroupId, LevelCurrent = Math.Min(ToBaseTalentLevel(talentE, extraLevels, skillE.Id), levelInfo.SkillELevelTo), LevelTarget = levelInfo.SkillELevelTo },
-                            new PromotionDelta { Id = skillQ.GroupId, LevelCurrent = Math.Min(ToBaseTalentLevel(talentQ, extraLevels, skillQ.Id), levelInfo.SkillQLevelTo), LevelTarget = levelInfo.SkillQLevelTo },
-                        ],
-                    };
-
-                    LevelInformation levelInformation = LevelInformation.From(delta);
-                    if (IsSameLevelInformation(levelInfo, levelInformation))
-                    {
-                        ++skipped;
-                        continue;
-                    }
-
-                    CalculateBatchConsumption batchConsumption = OfflineCalculator.CalculateWikiAvatarConsumption(delta, avatar);
-                    if (batchConsumption.OverallConsume.IsEmpty)
-                    {
-                        ++skipped;
-                        continue;
-                    }
-
-                    InputConsumption input = new()
-                    {
-                        Type = Model.Entity.Primitive.CultivateType.AvatarAndSkill,
-                        ItemId = avatar.Id,
-                        Items = batchConsumption.OverallConsume,
-                        LevelInformation = levelInformation,
-                        Strategy = ConsumptionSaveStrategyKind.OverwriteExisting,
-                    };
-
-                    await cultivationService.SaveConsumptionAsync(input).ConfigureAwait(false);
-                    ++updated;
-                }
-
-                await UpdateEntryCollectionAsync(project).ConfigureAwait(false);
+                messenger.Send(message);
             }
-
-            InfoBarMessage message = updated > 0
-                ? InfoBarMessage.Success(SH.FormatViewModelCultivationSyncAvatarInfoCompleted(updated, skipped))
-                : InfoBarMessage.Information(SH.ViewModelCultivationSyncAvatarInfoNoCharacter);
-
-            messenger.Send(message);
+        }
+        catch (OperationCanceledException)
+        {
+            // 页面卸载/取消：保留计划不动。
         }
     }
 
@@ -967,6 +984,8 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
     /// </summary>
     private async ValueTask SyncZzzAvatarInfoAsync(CultivateProject project)
     {
+        try
+        {
         if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
         {
             messenger.Send(InfoBarMessage.Warning(SH.MustSelectUserAndUid));
@@ -997,7 +1016,7 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
                     && bindingUser is not null
                     && string.IsNullOrEmpty(userAndUid.User.Fingerprint))
                 {
-                    await userFingerprintService.TryInitializeAsync(bindingUser, CancellationToken.None).ConfigureAwait(false);
+                    await userFingerprintService.TryInitializeAsync(bindingUser, CancellationToken).ConfigureAwait(false);
                 }
 
                 if (await GetFirstZZZGameRoleAsync(userAndUid.User).ConfigureAwait(false) is not { } role)
@@ -1011,17 +1030,17 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
                     IZZZGameRecordClient gameRecordClient = scope.ServiceProvider.GetRequiredService<IZZZGameRecordClient>();
 
                     Response<ZZZAvatarListWrapper<ZZZAvatarBasic>> basicResponse = await gameRecordClient
-                        .GetZZZAgentsAsync(userAndUid.User, role.GameUid, role.Region, CancellationToken.None)
+                        .GetZZZAgentsAsync(userAndUid.User, role.GameUid, role.Region, CancellationToken)
                         .ConfigureAwait(false);
 
                     if (basicResponse.ReturnCode is 10041 && !userAndUid.User.IsOversea && bindingUser is not null)
                     {
                         await userFingerprintService
-                            .TryInitializeAsync(bindingUser, CancellationToken.None, forceRefresh: true)
+                            .TryInitializeAsync(bindingUser, CancellationToken, forceRefresh: true)
                             .ConfigureAwait(false);
 
                         basicResponse = await gameRecordClient
-                            .GetZZZAgentsAsync(userAndUid.User, role.GameUid, role.Region, CancellationToken.None)
+                            .GetZZZAgentsAsync(userAndUid.User, role.GameUid, role.Region, CancellationToken)
                             .ConfigureAwait(false);
                     }
 
@@ -1080,7 +1099,7 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
                         }
 
                         fetchedAvatarIds.Add(entryView.Id);
-                        ZZZFullAgent? fullAgent = await FetchAgentDetailAsync(entryView.Id, CancellationToken.None).ConfigureAwait(false);
+                        ZZZFullAgent? fullAgent = await FetchAgentDetailAsync(entryView.Id, CancellationToken).ConfigureAwait(false);
 
                         if (fullAgent?.Weapon is { } weapon && weapon.Id > 0)
                         {
@@ -1142,7 +1161,7 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
                         }
 
                         fetchedAvatarIds.Add(avatarId);
-                        ZZZFullAgent? agentDetail = await FetchAgentDetailAsync(avatarId, CancellationToken.None).ConfigureAwait(false);
+                        ZZZFullAgent? agentDetail = await FetchAgentDetailAsync(avatarId, CancellationToken).ConfigureAwait(false);
 
                         if (agentDetail?.Weapon is { } weapon && weapon.Id > 0)
                         {
@@ -1169,9 +1188,16 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
 
             InfoBarMessage message = updated > 0
                 ? InfoBarMessage.Success(SH.FormatViewModelCultivationSyncAvatarInfoCompleted(updated, skipped))
-                : InfoBarMessage.Information(SH.ViewModelCultivationSyncAvatarInfoNoCharacter);
+                : skipped > 0
+                    ? InfoBarMessage.Information(SH.ViewModelCultivationSyncAvatarInfoNoChanges)
+                    : InfoBarMessage.Information(SH.ViewModelCultivationSyncAvatarInfoNoCharacter);
 
             messenger.Send(message);
+        }
+            }
+        catch (OperationCanceledException)
+        {
+            // 页面卸载/取消：保留计划不动。
         }
     }
 
@@ -1182,7 +1208,7 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
             BindingClient bindingClient = scope.ServiceProvider.GetRequiredService<BindingClient>();
 
             Response<ListWrapper<ZZZUserGameRole>> resp = await bindingClient
-                .GetZZZUserGameRolesAsync(user, CancellationToken.None)
+                .GetZZZUserGameRolesAsync(user, CancellationToken)
                 .ConfigureAwait(false);
 
             if (!ResponseValidator.TryValidate(resp, scope.ServiceProvider, out ListWrapper<ZZZUserGameRole>? list))

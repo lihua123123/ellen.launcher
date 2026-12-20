@@ -5,6 +5,7 @@ using Ellen.Launcher.Core.DependencyInjection.Annotation.HttpClient;
 using Ellen.Launcher.Model.Entity;
 using Ellen.Launcher.Service.Geetest;
 using Ellen.Launcher.Web.Endpoint.Hoyolab;
+using Ellen.Launcher.Web.Hoyolab.Hk4e.Event.GachaInfo;
 using Ellen.Launcher.Web.Hoyolab.DataSigning;
 using Ellen.Launcher.Web.Request.Builder;
 using Ellen.Launcher.Web.Request.Builder.Abstraction;
@@ -105,6 +106,30 @@ public sealed partial class ZZZGameRecordClient : IZZZGameRecordClient
                 response = await builder.SendAsync<Response<Zenless.ZenlessDailyNote>>(httpClient, token).ConfigureAwait(false);
             }
         }
+
+        return Response.Response.DefaultIfNull(response);
+    }
+
+    public async ValueTask<Response<ZZZGachaRecordData>> GetZZZGachaRecordAsync(
+        User user,
+        string uid,
+        string server,
+        GachaType gachaType,
+        long endId = 0,
+        CancellationToken token = default)
+    {
+        IApiEndpoints apiEndpoints = apiEndpointsFactory.Create(user.IsOversea);
+        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory.Create()
+            .SetRequestUri(apiEndpoints.GameRecordZZZGachaRecord(uid, server, (int)gachaType, endId))
+            .SetUserCookieAndFpHeader(user, CookieType.Cookie)
+            .SetReferer(apiEndpoints.WebStaticReferer())
+            .Get();
+
+        await builder.SignDataAsync(DataSignAlgorithmVersion.Gen2, user.IsOversea ? SaltType.OSX4 : SaltType.X4, false).ConfigureAwait(false);
+
+        Response<ZZZGachaRecordData>? response = await builder
+            .SendAsync<Response<ZZZGachaRecordData>>(httpClient, token)
+            .ConfigureAwait(false);
 
         return Response.Response.DefaultIfNull(response);
     }

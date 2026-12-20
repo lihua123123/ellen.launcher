@@ -189,7 +189,19 @@ public sealed partial class UserViewModel : ObservableObject
             UserAccountPasswordDialog dialog = await contentDialogFactory
                 .CreateInstanceAsync<UserAccountPasswordDialog>(scope.ServiceProvider)
                 .ConfigureAwait(false);
-            ValueResult<bool, LoginResult?> result = await dialog.LoginAsync(isOversea).ConfigureAwait(false);
+
+            ValueResult<bool, LoginResult?> result;
+            try
+            {
+                result = await dialog.LoginAsync(isOversea).ConfigureAwait(false);
+            }
+            catch (NotSupportedException)
+            {
+                // 国服账密登录接口未实现（HoyoPlayPassportClient 返回 NotSupportedException），
+                // 不能让异常逃逸到全局 UnhandledException（会弹异常窗并在关闭时杀进程）。
+                messenger.Send(InfoBarMessage.Warning(SH.ViewModelUserPasswordLoginUnsupported));
+                return;
+            }
 
             if (result.TryGetValue(out LoginResult? loginResult))
             {

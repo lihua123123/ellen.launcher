@@ -9,12 +9,15 @@ using Ellen.Launcher.Model.Intrinsic;
 using Ellen.Launcher.Service.GachaLog.Factory;
 using Ellen.Launcher.Service.GachaLog.QueryProvider;
 using Ellen.Launcher.Service.Notification;
+using Ellen.Launcher.Service.User;
 using Ellen.Launcher.ViewModel.GachaLog;
 using Ellen.Launcher.Web.Hoyolab.Hk4e.Event.GachaInfo;
 using Ellen.Launcher.Web.Hoyolab.Nap.Event.GachaRecord;
+using Ellen.Launcher.Web.Hoyolab.Takumi.Binding;
+using Ellen.Launcher.Web.Hoyolab.Takumi.GameRecord.ZZZ;
 using Ellen.Launcher.Web.Response;
-using CommunityToolkit.Mvvm.Messaging;
 using System.Collections.Immutable;
+using System.Globalization;
 
 namespace Ellen.Launcher.Service.GachaLog;
 
@@ -166,6 +169,16 @@ public sealed partial class GachaLogService : IGachaLogService
     private async ValueTask<ValueResult<bool, GachaArchive?>> FetchGachaLogsAsync(GachaLogServiceMetadataContext context, GachaLogQuery query, bool isLazy, IProgress<GachaLogFetchStatus> progress, CancellationToken token)
     {
         GachaGameType game = query.Game;
+
+        // 绝区零优先走米游社抽卡记录接口（每页 20 条、has_more 翻页）；不可用时回退游戏网页 authkey 接口（每页仅 5 条）。
+        if (game is GachaGameType.ZZZ)
+        {
+            if (await TryFetchZZZGachaLogsByGameRecordAsync(context, query, isLazy, progress, token).ConfigureAwait(false) is { } recordResult)
+            {
+                return recordResult;
+            }
+        }
+
         IAdvancedDbCollectionView<GachaArchive> localArchives = await GetArchiveCollectionAsync(game).ConfigureAwait(false);
         GachaLogFetchContext fetchContext = new(gachaLogRepository, context, isLazy, game);
 
@@ -343,5 +356,144 @@ public sealed partial class GachaLogService : IGachaLogService
         }
 
         return new(!fetchContext.Status.AuthKeyTimeout, fetchContext.TargetArchive);
+    }
+
+    /// <summary>
+    /// 米游社绝区零抽卡记录接口（20 条/页，end_id 游标翻页）。
+    /// 返回 <see langword="null"/> 表示接口不可用（未登录/未绑定绝区零角色/第一条请求就失败），由调用方回退 authkey 路径。
+    /// </summary>
+    private async ValueTask<ValueResult<bool, GachaArchive?>?> TryFetchZZZGachaLogsByGameRecordAsync(
+        GachaLogServiceMetadataContext context,
+        GachaLogQuery query,
+        bool isLazy,
+        IProgress<GachaLogFetchStatus> progress,
+        CancellationToken token)
+    {
+        using IServiceScope scope = serviceProvider.CreateScope();
+        IUserService userService = scope.ServiceProvider.GetRequiredService<IUserService>();
+        if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
+        {
+            return null;
+        }
+
+        BindingClient bindingClient = scope.ServiceProvider.GetRequiredService<BindingClient>();
+        Response<ListWrapper<ZZZUserGameRole>> roleResponse = await bindingClient
+            .GetZZZUserGameRolesAsync(userAndUid.User, token)
+            .ConfigureAwait(false);
+
+        if (!ResponseValidator.TryValidateWithoutUINotification(roleResponse, out ListWrapper<ZZZUserGameRole>? roleWrapper)
+            || roleWrapper.List.Length == 0)
+        {
+            return null;
+        }
+
+        ZZZUserGameRole role = roleWrapper.List[0];
+        IZZZGameRecordClient gameRecordClient = scope.ServiceProvider.GetRequiredService<IZZZGameRecordClient>();
+        IAdvancedDbCollectionView<GachaArchive> localArchives = await GetArchiveCollectionAsync(GachaGameType.ZZZ).ConfigureAwait(false);
+        GachaLogFetchContext fetchContext = new(gachaLogRepository, context, isLazy, GachaGameType.ZZZ);
+
+        bool attemptedAnyPage = false;
+
+        foreach (GachaType configType in ZZZGachaLog.QueryTypes)
+        {
+            fetchContext.ResetType(configType, query);
+            long endId = 0;
+            bool completed = false;
+
+            while (!completed)
+            {
+                token.ThrowIfCancellationRequested();
+
+                Response<ZZZGachaRecordData> response = await gameRecordClient
+                    .GetZZZGachaRecordAsync(userAndUid.User, role.GameUid, role.Region, configType, endId, token)
+                    .ConfigureAwait(false);
+
+                if (!ResponseValidator.TryValidateWithoutUINotification(response, out ZZZGachaRecordData? page))
+                {
+                    if (!attemptedAnyPage)
+                    {
+                        // 一次都没成功过：交回 authkey 路径兜底（如未绑定角色 / 无权限 / 风控）。
+                        return null;
+                    }
+
+                    fetchContext.Report(progress, isAuthKeyTimeout: true);
+                    break;
+                }
+
+                attemptedAnyPage = true;
+                fetchContext.ResetCurrentPage();
+                ImmutableArray<ZZZGachaRecordItem> items = page.GachaItemList;
+
+                foreach (ZZZGachaRecordItem record in items)
+                {
+                    GachaLogItem item = ToZZZGachaLogItem(record, role.GameUid, configType);
+                    fetchContext.EnsureArchiveAndEndId(item, localArchives, gachaLogRepository);
+
+                    if (fetchContext.ShouldAddItem(item))
+                    {
+                        fetchContext.AddItem(item);
+                    }
+                    else
+                    {
+                        fetchContext.CompleteCurrentTypeAdding();
+                        break;
+                    }
+                }
+
+                fetchContext.Report(progress);
+
+                long nextEndId = items.Length > 0 ? items[^1].Id : 0;
+                if (fetchContext.CurrentTypeAddingCompleted || !page.HasMore || nextEndId <= 0 || nextEndId == endId)
+                {
+                    completed = true;
+                    break;
+                }
+
+                endId = nextEndId;
+                await Task.Delay(Random.Shared.Next(1000, 2000), token).ConfigureAwait(false);
+            }
+
+            if (fetchContext.Status.AuthKeyTimeout)
+            {
+                break;
+            }
+
+            token.ThrowIfCancellationRequested();
+            fetchContext.SaveItems();
+            await Task.Delay(Random.Shared.Next(1000, 2000), token).ConfigureAwait(false);
+        }
+
+        if (fetchContext.TargetArchive is null && !fetchContext.Status.AuthKeyTimeout)
+        {
+            serviceProvider.GetRequiredService<IMessenger>()
+                .Send(InfoBarMessage.Warning(SH.ServiceGachaLogZZZNoRecordFetched));
+        }
+
+        return new(!fetchContext.Status.AuthKeyTimeout, fetchContext.TargetArchive);
+    }
+
+    private static GachaLogItem ToZZZGachaLogItem(ZZZGachaRecordItem record, string uid, GachaType gachaType)
+    {
+        Ellen.Launcher.Web.Hoyolab.Takumi.GameRecord.DateTime date = record.Date;
+        return new GachaLogItem
+        {
+            Uid = uid,
+            GachaType = gachaType,
+            ItemId = record.ItemId.ToString(CultureInfo.InvariantCulture),
+            Count = 1,
+            Time = new DateTimeOffset(date.Year, date.Month, date.Day, date.Hour, date.Minute, date.Second, TimeSpan.Zero),
+            Name = record.ItemName,
+            Language = "zh-cn",
+            ItemType = record.ItemType,
+
+            // 记录接口给的是 S / A / B；GachaLogItem.RankType 沿用游戏网页接口的 4 / 3 / 2 口径（GachaItem.FromZZZ 据此映射品质）。
+            RankType = record.Rarity switch
+            {
+                "S" => (QualityType)4,
+                "A" => (QualityType)3,
+                _ => (QualityType)2,
+            },
+            Id = record.Id,
+        };
     }
 }

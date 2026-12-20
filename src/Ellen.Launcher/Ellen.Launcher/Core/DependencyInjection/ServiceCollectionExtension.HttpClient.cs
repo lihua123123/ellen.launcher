@@ -37,6 +37,10 @@ public static partial class ServiceCollectionExtension
                             typedHandler.UseProxy = true;
                             typedHandler.Proxy = HttpProxyUsingSystemProxy.Instance;
                             typedHandler.AllowAutoRedirect = false;
+
+                            // 客户端 Timeout 均为无限（由调用方令牌控制），这里兜底 TCP 连接阶段，
+                            // 避免 DNS/连接卡死且调用方没传令牌时请求永远悬挂。
+                            typedHandler.ConnectTimeout = TimeSpan.FromSeconds(15);
                         })
                         .AddHttpMessageHandler<ServerDomainRedirectHandler>()
                         .AddHttpMessageHandler<RetryHttpHandler>();

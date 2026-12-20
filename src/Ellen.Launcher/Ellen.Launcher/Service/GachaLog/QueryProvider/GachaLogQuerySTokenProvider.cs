@@ -22,7 +22,7 @@ public sealed partial class GachaLogQuerySTokenProvider : IGachaLogQueryProvider
     [GeneratedConstructor]
     public partial GachaLogQuerySTokenProvider(IServiceProvider serviceProvider);
 
-    public async ValueTask<ValueResult<bool, GachaLogQuery>> GetQueryAsync(GachaGameType game)
+    public async ValueTask<ValueResult<bool, GachaLogQuery>> GetQueryAsync(GachaGameType game, CancellationToken token = default)
     {
         if (await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false) is not { } userAndUid)
         {
@@ -38,7 +38,7 @@ public sealed partial class GachaLogQuerySTokenProvider : IGachaLogQueryProvider
         if (game is GachaGameType.ZZZ)
         {
             Response<ListWrapper<ZZZUserGameRole>> roleResponse = await bindingClient
-                .GetZZZUserGameRolesAsync(userAndUid.User)
+                .GetZZZUserGameRolesAsync(userAndUid.User, token)
                 .ConfigureAwait(false);
 
             if (!ResponseValidator.TryValidate(roleResponse, messenger, out ListWrapper<ZZZUserGameRole>? roles))
@@ -58,7 +58,7 @@ public sealed partial class GachaLogQuerySTokenProvider : IGachaLogQueryProvider
             data = GenAuthKeyData.CreateForWebViewGacha(userAndUid.Uid);
         }
 
-        Response<GameAuthKey> authKeyResponse = await bindingClient2.GenerateAuthenticationKeyAsync(userAndUid.User, data).ConfigureAwait(false);
+        Response<GameAuthKey> authKeyResponse = await bindingClient2.GenerateAuthenticationKeyAsync(userAndUid.User, data, token).ConfigureAwait(false);
 
         if (!ResponseValidator.TryValidate(authKeyResponse, messenger, out GameAuthKey? authKey))
         {

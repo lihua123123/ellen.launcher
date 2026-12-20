@@ -2,10 +2,10 @@
 Extra:{ "Namespace": "Ellen.Launcher.Web.Endpoint.Hoyolab" }
 "string AccountCreateActionTicket()",https://passport-api.mihoyo.com/account/ma-cn-verifier/app/createActionTicketByToken,
 "string AccountCreateAuthTicketByGameBiz()",https://passport-api.mihoyo.com/account/ma-cn-verifier/app/createAuthTicketByGameBiz,https://sg-public-api.hoyoverse.com/account/ma-verifier/api/createAuthTicketBySToken,
-"string AccountCreateEmailCaptchaByActionTicket()",,https://sg-public-api.hoyoverse.com/account/ma-verifier/api/createEmailCaptchaByActionTicket,
+"string AccountCreateEmailCaptchaByActionTicket()",https://passport-api.mihoyo.com/account/ma-cn-verifier/verifier/createEmailCaptchaByActionTicket,https://sg-public-api.hoyoverse.com/account/ma-verifier/api/createEmailCaptchaByActionTicket,
 "string AccountCreateLoginCaptcha()",https://passport-api.mihoyo.com/account/ma-cn-verifier/verifier/createLoginCaptcha,
 "string AccountCreateQrLogin()",https://passport-api.mihoyo.com/account/ma-cn-passport/app/createQRLogin,
-"string AccountGetActionTicketInfo()",,https://sg-public-api.hoyoverse.com/account/ma-verifier/api/getActionTicketInfo,
+"string AccountGetActionTicketInfo()",https://passport-api.mihoyo.com/account/ma-cn-verifier/verifier/getActionTicketInfo,https://sg-public-api.hoyoverse.com/account/ma-verifier/api/getActionTicketInfo,
 "string AccountGetCookieTokenBySToken()",https://passport-api.mihoyo.com/account/auth/api/getCookieAccountInfoBySToken,https://api-account-os.hoyoverse.com/account/auth/api/getCookieAccountInfoBySToken
 "string AccountGetLTokenBySToken()",https://passport-api.mihoyo.com/account/auth/api/getLTokenBySToken,https://api-account-os.hoyoverse.com/account/auth/api/getLTokenBySToken
 "string AccountExchangeWebToken()",https://passport-api.mihoyo.com/account/ma-cn-session/app/exchange,
@@ -15,7 +15,7 @@ Extra:{ "Namespace": "Ellen.Launcher.Web.Endpoint.Hoyolab" }
 "string AccountLoginByPassword()",https://passport-api.mihoyo.com/account/ma-cn-passport/app/loginByPassword,https://sg-public-api.hoyoverse.com/account/ma-passport/api/appLoginByPassword
 "string AccountLoginByThirdParty()",,https://sg-public-api.hoyoverse.com/account/ma-passport/api/appLoginByThirdParty
 "string AccountQueryQrLoginStatus()",https://passport-api.mihoyo.com/account/ma-cn-passport/app/queryQRLoginStatus,
-"string AccountVerifyActionTicketPartly()",,https://sg-public-api.hoyoverse.com/account/ma-verifier/api/verifyActionTicketPartly,
+"string AccountVerifyActionTicketPartly()",https://passport-api.mihoyo.com/account/ma-cn-verifier/verifier/verifyActionTicketPartly,https://sg-public-api.hoyoverse.com/account/ma-verifier/api/verifyActionTicketPartly,
 "string AccountVerifyLtoken()",https://passport-api-v4.mihoyo.com/account/ma-cn-session/web/verifyLtoken,
 "string ActHoyolabReferer()",,https://act.hoyolab.com/
 "string AnnContent(string languageCode, Ellen.Launcher.Web.Hoyolab.Region region)","https://hk4e-ann-api.mihoyo.com/common/hk4e_cn/announcement/api/getAnnContent?{AnnouncementQuery(languageCode, region)}","https://sg-hk4e-api.hoyoverse.com/common/hk4e_global/announcement/api/getAnnContent?{AnnouncementQuery(languageCode, region)}"
@@ -108,3 +108,7 @@ Extra:{ "Namespace": "Ellen.Launcher.Web.Endpoint.Hoyolab" }
 "string WebStaticReferer()",https://webstatic.mihoyo.com,https://webstatic-sea.mihoyo.com
 "string ZZZCalculateAvatarBasicList(string gameUid, string region)",https://act-api-takumi.mihoyo.com/event/nap_cultivate_tool/avatar_basic_list?uid={gameUid}&region={region},
 "string ZZZCalculateAvatarCalc(string gameUid, string region)",https://act-api-takumi.mihoyo.com/event/nap_cultivate_tool/avatar_calc?uid={gameUid}&region={region},
+"string GameRecordZZZGachaRecord(string uid, string server, int gachaType, long endId)",https://api-takumi-record.mihoyo.com/event/game_record_zzz/api/zzz/gacha_record?uid={uid}&region={server}&gacha_type={gachaType}&end_id={endId},https://sg-act-public-api.hoyolab.com/event/game_record_zzz/api/zzz/gacha_record?uid={uid}&region={server}&gacha_type={gachaType}&end_id={endId}
+"string AccountCreateMobileCaptchaByActionTicket()",https://passport-api.mihoyo.com/account/ma-cn-verifier/verifier/createMobileCaptchaByActionTicket,
+"string AccountVerifyMobileActionTicket()",https://passport-api.mihoyo.com/account/ma-cn-verifier/verifier/verifyActionTicketPartly,
+"string AccountCheckRiskVerified()",https://passport-api.mihoyo.com/account/ma-cn-passport/app/checkRiskVerified,

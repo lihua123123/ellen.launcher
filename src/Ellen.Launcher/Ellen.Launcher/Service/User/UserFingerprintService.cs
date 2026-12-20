@@ -34,10 +34,29 @@ public sealed partial class UserFingerprintService : IUserFingerprintService
             return;
         }
 
+        DeviceFpData data = CreateDeviceFpData(string.IsNullOrEmpty(user.Fingerprint) ? Core.Random.GetLowerHexString(13) : user.Fingerprint);
+
+        using (IServiceScope scope = serviceScopeFactory.CreateScope())
+        {
+            DeviceFpClient deviceFpClient = scope.ServiceProvider.GetRequiredService<DeviceFpClient>();
+            Response<DeviceFpWrapper> response = await deviceFpClient.GetFingerprintAsync(data, token).ConfigureAwait(false);
+
+            ResponseValidator.TryValidate(response, scope.ServiceProvider, out DeviceFpWrapper? wrapper);
+
+            // 刷新失败时保留旧指纹（TryUpdateFingerprint 对空值是 no-op）：
+            // ZZZ 战绩接口强依赖 x-rpc-device_fp，缺失或未注册一律 10041。
+            if (user.TryUpdateFingerprint(wrapper?.DeviceFp))
+            {
+                user.NeedDbUpdateAfterResume = true;
+            }
+        }
+    }
+
+    private static DeviceFpData CreateDeviceFpData(string deviceFp)
+    {
         string device = Core.Random.GetUpperAndNumberString(12);
         string product = Core.Random.GetUpperAndNumberString(6);
 
-        // To anyone who finds this code, please don't fully copy this.
         Dictionary<string, object> extendProperties = new()
         {
             { "proxyStatus", 0 },
@@ -92,10 +111,10 @@ public sealed partial class UserFingerprintService : IUserFingerprintService
             { "gyroscope", "0.030226856x0.014647375x0.010652636" },
             { "batteryStatus", 100 },
             { "hasKeyboard", 0 },
-            { "board", "taro" },
+            { "board", "taro" },
         };
 
-        DeviceFpData data = new()
+        return new DeviceFpData
         {
             DeviceId = Core.Random.GetLowerHexString(16),
             SeedId = $"{Guid.NewGuid()}",
@@ -104,22 +123,16 @@ public sealed partial class UserFingerprintService : IUserFingerprintService
             ExtFields = JsonSerializer.Serialize(extendProperties),
             AppName = "bbs_cn",
             BbsDeviceId = HoyolabOptions.DeviceId36,
-            DeviceFp = string.IsNullOrEmpty(user.Fingerprint) ? Core.Random.GetLowerHexString(13) : user.Fingerprint,
+            DeviceFp = deviceFp,
         };
+    }
 
-        using (IServiceScope scope = serviceScopeFactory.CreateScope())
-        {
-            DeviceFpClient deviceFpClient = scope.ServiceProvider.GetRequiredService<DeviceFpClient>();
-            Response<DeviceFpWrapper> response = await deviceFpClient.GetFingerprintAsync(data, token).ConfigureAwait(false);
-
-            ResponseValidator.TryValidate(response, scope.ServiceProvider, out DeviceFpWrapper? wrapper);
-
-            // 刷新失败时保留旧指纹（TryUpdateFingerprint 对空值是 no-op）：
-            // ZZZ 战绩接口强依赖 x-rpc-device_fp，缺失或未注册一律 10041。
-            if (user.TryUpdateFingerprint(wrapper?.DeviceFp))
-            {
-                user.NeedDbUpdateAfterResume = true;
-            }
-        }
+    public async ValueTask<string?> GetAnonymousFingerprintAsync(CancellationToken token = default)
+    {
+        DeviceFpData data = CreateDeviceFpData(Core.Random.GetLowerHexString(13));
+        using IServiceScope scope = serviceScopeFactory.CreateScope();
+        DeviceFpClient deviceFpClient = scope.ServiceProvider.GetRequiredService<DeviceFpClient>();
+        Response<DeviceFpWrapper> response = await deviceFpClient.GetFingerprintAsync(data, token).ConfigureAwait(false);
+        return ResponseValidator.TryValidate(response, scope.ServiceProvider, out DeviceFpWrapper? wrapper) ? wrapper?.DeviceFp : null;
     }
 }

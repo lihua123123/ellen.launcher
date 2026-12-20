@@ -23,6 +23,11 @@ public static class ViewModelSlimExtension
     {
         FrameworkElement frameworkElement = sender.As<FrameworkElement>();
         frameworkElement.Unloaded -= OnFrameworkElementUnloaded;
-        frameworkElement.DataContext<ViewModelSlim>()?.IsViewUnloaded.Value = true;
+        if (frameworkElement.DataContext<ViewModelSlim>() is { } viewModel)
+        {
+            // 卡片卸载：取消它还在飞的请求，再标记已卸载（防止回调继续改 UI）。
+            viewModel.CancelViewOperations();
+            viewModel.IsViewUnloaded.Value = true;
+        }
     }
 }

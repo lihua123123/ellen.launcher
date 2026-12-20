@@ -13,11 +13,18 @@ namespace Ellen.Launcher.ViewModel.Abstraction;
 
 public abstract partial class ViewModelSlim : ObservableObject
 {
+    private readonly CancellationTokenSource viewCts = new();
+
     [GeneratedConstructor]
     public partial ViewModelSlim(IServiceProvider serviceProvider);
 
     [ObservableProperty]
     public partial bool IsInitialized { get; set; }
+
+    /// <summary>
+    /// 卡片卸载时取消的网络请求令牌（由 <c>InitializeViewModelSlim</c> 在 Unloaded 时触发）。
+    /// </summary>
+    public CancellationToken CancellationToken => viewCts.Token;
 
     public IProperty<bool> IsViewUnloaded { get => field ??= Property.Create(false); }
 
@@ -27,6 +34,17 @@ public abstract partial class ViewModelSlim : ObservableObject
     protected virtual Task LoadAsync()
     {
         return Task.CompletedTask;
+    }
+
+    public void CancelViewOperations()
+    {
+        try
+        {
+            viewCts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
     }
 }
 

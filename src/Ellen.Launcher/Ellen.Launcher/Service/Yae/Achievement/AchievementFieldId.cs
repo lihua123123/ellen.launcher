@@ -6,20 +6,20 @@ namespace Ellen.Launcher.Service.Yae.Achievement;
 public sealed class AchievementFieldId
 {
     [JsonPropertyName("id")]
-    public required int Id { get; init; }
+    public int Id { get; init; }
 
     [JsonPropertyName("status")]
-    public required int Status { get; init; }
+    public int Status { get; init; }
 
     [JsonPropertyName("currentProgress")]
-    public required int CurrentProgress { get; init; }
+    public int CurrentProgress { get; init; }
 
     [JsonPropertyName("totalProgress")]
-    public required int TotalProgress { get; init; }
+    public int TotalProgress { get; init; }
 
     [JsonPropertyName("finishTimestamp")]
-    public required int FinishTimestamp { get; init; }
+    public int FinishTimestamp { get; init; }
 
     [JsonPropertyName("nativeConfig")]
-    public required NativeConfiguration NativeConfig { get; init; }
+    public NativeConfiguration? NativeConfig { get; init; }
 }

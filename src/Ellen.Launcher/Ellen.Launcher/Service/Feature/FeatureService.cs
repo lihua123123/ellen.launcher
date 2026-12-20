@@ -23,27 +23,37 @@ public sealed partial class FeatureService : IFeatureService
     [GeneratedConstructor]
     public partial FeatureService(IServiceProvider serviceProvider);
 
-    public ValueTask<AchievementFieldId?> GetAchievementFieldIdAsync(string tag)
-    {
-        return GetTaggedFeatureAsync<AchievementFieldId>(tag, TimeSpan.FromHours(6));
-    }
+    private static readonly TimeSpan FeatureCacheSlidingExpiration = TimeSpan.FromHours(6);
 
-    private async ValueTask<TFeature?> GetTaggedFeatureAsync<TFeature>(string tag, TimeSpan expiration)
-        where TFeature : class
+    public async ValueTask<AchievementFieldId?> GetAchievementFieldIdAsync(string tag, CancellationToken token = default)
     {
-        string featureName = typeof(TFeature).Name;
-        return await memoryCache.GetOrCreateAsync($"{nameof(FeatureService)}.{featureName}.{tag}", async entry =>
+        string featureName = nameof(AchievementFieldId);
+        string cacheKey = $"{nameof(FeatureService)}.{featureName}.{tag}";
+
+        if (memoryCache.TryGetValue(cacheKey, out AchievementFieldId? cached)
+            && cached?.NativeConfig is { IsValid: true })
         {
-            entry.SetSlidingExpiration(expiration);
-            HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory
-                .Create()
-                .SetRequestUri(ellenEndpointsFactory.Create().Feature($"{featureName}_{tag}"))
-                .Get();
+            return cached;
+        }
 
-            using (HttpClient httpClient = httpClientFactory.CreateClient(nameof(FeatureService)))
+        HttpRequestMessageBuilder builder = httpRequestMessageBuilderFactory
+            .Create()
+            .SetRequestUri(ellenEndpointsFactory.Create().Feature($"{featureName}_{tag}"))
+            .Get();
+
+        using (HttpClient httpClient = httpClientFactory.CreateClient(nameof(FeatureService)))
+        {
+            AchievementFieldId? result = (await builder.SendAsync<AchievementFieldId>(httpClient, token).ConfigureAwait(false)).Body;
+
+            if (result?.NativeConfig is not { IsValid: true })
             {
-                return (await builder.SendAsync<TFeature>(httpClient, CancellationToken.None).ConfigureAwait(false)).Body;
+                // 不缓存失败/无效结果：服务端可能尚未发布该版本的特征配置，稍后重试应重新请求。
+                Bootstrap.WriteStartupTrace("FeatureFetchFailed", $"{featureName}_{tag} body={(result is null ? "null" : "invalid")}");
+                return default;
             }
-        }).ConfigureAwait(false);
+
+            memoryCache.Set(cacheKey, result, new MemoryCacheEntryOptions { SlidingExpiration = FeatureCacheSlidingExpiration });
+            return result;
+        }
     }
 }

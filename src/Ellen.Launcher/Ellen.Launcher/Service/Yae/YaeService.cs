@@ -1,8 +1,8 @@
 // Copyright (c) DGP Studio. All rights reserved.
 // Licensed under the MIT license.
 
-using Google.Protobuf;
 using Microsoft.UI.Xaml.Controls;
+using Google.Protobuf;
 using Ellen.Launcher.Core.LifeCycle.InterProcess.Yae;
 using Ellen.Launcher.Factory.ContentDialog;
 using Ellen.Launcher.Model.InterChange.Achievement;
@@ -58,15 +58,13 @@ public sealed partial class YaeService : IYaeService
                         Identity = GameIdentity.Create(userAndUid, viewModel.GameAccount),
                     };
 
-                    if (!TryGetGameVersion(context, out string? version, out bool isOversea))
+                    if (await GetFeatureAsync(context).ConfigureAwait(false) is not { } feature)
                     {
                         return default;
                     }
 
-                    AchievementFieldId? fieldId = await featureService.GetAchievementFieldIdAsync(version).ConfigureAwait(false);
-                    ArgumentNullException.ThrowIfNull(fieldId);
-
-                    TargetNativeConfiguration config = TargetNativeConfiguration.Create(fieldId.NativeConfig, isOversea);
+                    AchievementFieldId fieldId = feature.FieldId;
+                    TargetNativeConfiguration config = feature.Config;
                     YaeDataRequest request = YaeDataRequest.CreateForAchievement(config.AchievementCmdId);
                     await new YaeLaunchExecutionInvoker(config, receiver, request).InvokeAsync(context).ConfigureAwait(false);
 
@@ -119,15 +117,12 @@ public sealed partial class YaeService : IYaeService
                         Identity = GameIdentity.Create(userAndUid, viewModel.GameAccount),
                     };
 
-                    if (!TryGetGameVersion(context, out string? version, out bool isOversea))
+                    if (await GetFeatureAsync(context).ConfigureAwait(false) is not { } feature)
                     {
                         return default;
                     }
 
-                    AchievementFieldId? fieldId = await featureService.GetAchievementFieldIdAsync(version).ConfigureAwait(false);
-                    ArgumentNullException.ThrowIfNull(fieldId);
-
-                    config = TargetNativeConfiguration.Create(fieldId.NativeConfig, isOversea);
+                    config = feature.Config;
                     YaeDataRequest request = YaeDataRequest.CreateForPlayerStore(config.StoreCmdId, withPlayerProps: true);
                     await new YaeLaunchExecutionInvoker(config, receiver, request).InvokeAsync(context).ConfigureAwait(false);
                 }
@@ -171,65 +166,6 @@ public sealed partial class YaeService : IYaeService
         }
     }
 
-    public async ValueTask<ByteString?> GetPlayerStoreBytesAsync(IViewModelSupportLaunchExecution viewModel)
-    {
-        ContentDialog dialog = await contentDialogFactory
-            .CreateForIndeterminateProgressAsync(SH.ServiceYaeWaitForGameResponseMessage)
-            .ConfigureAwait(false);
-
-        using (await contentDialogFactory.BlockAsync(dialog).ConfigureAwait(false))
-        {
-            await taskContext.SwitchToBackgroundAsync();
-            ByteString? storeBytes = default;
-            using (YaeDataArrayReceiver receiver = new())
-            {
-                TargetNativeConfiguration config;
-                try
-                {
-                    UserAndUid? userAndUid = await userService.GetCurrentUserAndUidAsync().ConfigureAwait(false);
-                    LaunchExecutionInvocationContext context = new()
-                    {
-                        ViewModel = viewModel,
-                        ServiceProvider = serviceProvider,
-                        LaunchOptions = serviceProvider.GetRequiredService<LaunchOptions>(),
-                        Identity = GameIdentity.Create(userAndUid, viewModel.GameAccount),
-                    };
-
-                    if (!TryGetGameVersion(context, out string? version, out bool isOversea))
-                    {
-                        return default;
-                    }
-
-                    AchievementFieldId? fieldId = await featureService.GetAchievementFieldIdAsync(version).ConfigureAwait(false);
-                    ArgumentNullException.ThrowIfNull(fieldId);
-
-                    config = TargetNativeConfiguration.Create(fieldId.NativeConfig, isOversea);
-                    YaeDataRequest request = YaeDataRequest.CreateForPlayerStore(config.StoreCmdId, withPlayerProps: false);
-                    await new YaeLaunchExecutionInvoker(config, receiver, request).InvokeAsync(context).ConfigureAwait(false);
-                }
-                catch (Exception ex)
-                {
-                    messenger.Send(InfoBarMessage.Error(ex));
-                    return default;
-                }
-
-                foreach (YaeData data in receiver.Array)
-                {
-                    using (data)
-                    {
-                        if (data.Kind is YaeCommandKind.ResponsePacket && data.CmdId == config.StoreCmdId)
-                        {
-                            storeBytes = data.Bytes;
-                            break;
-                        }
-                    }
-                }
-            }
-
-            return storeBytes;
-        }
-    }
-
     public async ValueTask<PlayerStoreResult?> GetPlayerStoreResultAsync(IViewModelSupportLaunchExecution viewModel)
     {
         ContentDialog dialog = await contentDialogFactory
@@ -255,15 +191,12 @@ public sealed partial class YaeService : IYaeService
                         Identity = GameIdentity.Create(userAndUid, viewModel.GameAccount),
                     };
 
-                    if (!TryGetGameVersion(context, out string? version, out bool isOversea))
+                    if (await GetFeatureAsync(context).ConfigureAwait(false) is not { } feature)
                     {
                         return default;
                     }
 
-                    AchievementFieldId? fieldId = await featureService.GetAchievementFieldIdAsync(version).ConfigureAwait(false);
-                    ArgumentNullException.ThrowIfNull(fieldId);
-
-                    config = TargetNativeConfiguration.Create(fieldId.NativeConfig, isOversea);
+                    config = feature.Config;
                     YaeDataRequest request = YaeDataRequest.CreateForPlayerStore(config.StoreCmdId, withPlayerProps: true);
                     await new YaeLaunchExecutionInvoker(config, receiver, request).InvokeAsync(context).ConfigureAwait(false);
                 }
@@ -306,17 +239,32 @@ public sealed partial class YaeService : IYaeService
         }
     }
 
+    private async ValueTask<(AchievementFieldId FieldId, TargetNativeConfiguration Config)?> GetFeatureAsync(LaunchExecutionInvocationContext context)
+    {
+        if (!TryGetGameVersion(context, out string? version, out bool isOversea))
+        {
+            return default;
+        }
+
+        AchievementFieldId? fieldId = await featureService.GetAchievementFieldIdAsync(version).ConfigureAwait(false);
+        if (fieldId?.NativeConfig is not { IsValid: true } nativeConfig)
+        {
+            Bootstrap.WriteStartupTrace("YaeFeatureUnavailable", $"version={version}");
+            messenger.Send(InfoBarMessage.Warning(SH.ServiceYaeEmbeddedYaeErrorTitle, SH.FormatServiceYaeFeatureUnavailable(version)));
+            return default;
+        }
+
+        return (fieldId, TargetNativeConfiguration.Create(nativeConfig, isOversea));
+    }
+
     private bool TryGetGameVersion(LaunchExecutionInvocationContext context, [NotNullWhen(true)] out string? version, out bool isOversea)
     {
         const string LockTrace = $"{nameof(YaeService)}.{nameof(TryGetGameVersion)}";
 
-        if (context.LaunchOptions.TryGetGameFileSystem(LockTrace, out IGameFileSystem? gameFileSystem) is not GameFileSystemErrorKind.None)
+        if (context.LaunchOptions.TryGetGameFileSystem(LockTrace, out IGameFileSystem? gameFileSystem) is not GameFileSystemErrorKind.None
+            || gameFileSystem is null)
         {
             context.ServiceProvider.GetRequiredService<IMessenger>().Send(InfoBarMessage.Error(SH.ServiceYaeGetGameVersionFailed));
-        }
-
-        if (gameFileSystem is null)
-        {
             version = default;
             isOversea = false;
             return false;

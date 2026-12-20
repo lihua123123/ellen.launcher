@@ -389,3 +389,18 @@
   - 代码：删除自测残留 using；清理改动文件里 30+ 处 IDE0005 无用 using；删除已废弃的 `ExceptionWindow.xaml(.cs)` 及 3 个本地化键（`ViewExceptionWindow*`）
   - 产物：删除 `.tmp/`、`.tools/`、根目录 `obj/`、`Installer/build-*.log`、主项目旧 `bin/obj` 后全量重编（0 错误，警告 130 → 110）；删除测试/领域/源生成子项目 `bin/obj`；删除 `publish/` 下 7.2.0.0 与 7.2.1.1 旧安装包，仅保留 7.3.0.1
   - 冒烟：清理后构建启动正常（窗口标题「艾莲 7.3.0.1」，无 `startup-error.log` 新增）
+
+
+---
+
+## 14. Embedded Yae 同步修复与 7.3.0.1 重发（12-21 02:3x）
+
+- **现象**：成就导入报 `ArgumentNullException (Parameter 'fieldId')` at `YaeService.GetAchievementAsync`；同链路背包同步 / 养成计划库存同步共用同一特征配置读取，同样失效。
+- **根因**：服务端 7.3 特征配置 `AchievementFieldId_7.3.0.json` 把 `methodRva.toInt32` 改名为 `toUInt16`（值仍是协议第 7 个 RVA 槽位，347430928 / 国际服 347495296）；客户端 `MethodRva.ToInt32` 是 `required`，反序列化抛 `JsonException` 被 `SendAsync` 吞掉返回 `Body=null`，随后 `ArgumentNullException.ThrowIfNull(fieldId)` 触发。
+- **修复**：
+  - `MethodRva` 全字段改为非 `required`；新增 `toUInt16` 并保留 `toInt32` 作为旧配置回退（`SlotToUInt16`）；`MethodRvaWrapper`/`NativeConfiguration`/`AchievementFieldId` 容错可空并提供 `IsValid`；`TargetNativeConfiguration.ToUInt16` 写入第 7 个 RVA 槽位（管道 `RequestRva` 补 `Flush`）。
+  - `FeatureService`：手工缓存，失败/无效结果不缓存，写 `startup-trace.log`（`FeatureFetchFailed`）；`YaeService` 统一走 `GetFeatureAsync`，配置缺失时提示 `ServiceYaeFeatureUnavailable`（中英文新增），修复 `TryGetGameVersion` 失败时弹两次错误。
+  - `AchievementParser`：字段读取改 `GetValueOrDefault`，自动识别回退失败时安全返回 null 不再抛 `InvalidOperationException`。
+  - 清理：「同类型注入」仅剩成就 / 背包 / 养成三入口，均走同一修复链路；删除未使用的 `YaeService.GetPlayerStoreBytesAsync` 与整个 `Service/Yae/AvatarData`（旧头像解析，无引用）。
+- **验证**（临时自测已移除并重编）：`GetAchievementFieldIdAsync("7.3.0")` 返回 id=11/status=6/cur=12/fin=8、store=28546/ach=23781、CN toU16=347430928、OS toU16=347495296；新旧/404 JSON 容错通过；合成 25 条成就包解析出 `80001/1/STATUS_FINISHED/1700000000`；清理后构建启动正常（窗口「艾莲 7.3.0.1」）。
+- **重发**：7.3.0.1 重打 `publish/Ellen.Launcher-7.3.0.1-Setup.exe`，249,192,105 字节，SHA256 `CBE84E6FF036F93529C84E55A397C1F9011CF4B2A79EE58EC2A58B0EBCF4EA42`；替换 GitHub Release 资产并更新 `latest.json`。

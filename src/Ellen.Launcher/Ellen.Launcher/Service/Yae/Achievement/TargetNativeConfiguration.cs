@@ -21,7 +21,7 @@ public sealed class TargetNativeConfiguration
 
     public required uint SimulatePointerClick { get; init; }
 
-    public required uint ToInt32 { get; init; }
+    public required uint ToUInt16 { get; init; }
 
     public required uint TcpStatePtr { get; init; }
 
@@ -31,7 +31,9 @@ public sealed class TargetNativeConfiguration
 
     public static TargetNativeConfiguration Create(NativeConfiguration config, bool isOversea)
     {
-        MethodRva methodRva = isOversea ? config.MethodRva.Oversea : config.MethodRva.Chinese;
+        MethodRvaWrapper wrapper = config.MethodRva ?? throw new InvalidOperationException("Native configuration has no method RVA table.");
+        MethodRva methodRva = (isOversea ? wrapper.Oversea : wrapper.Chinese)
+            ?? throw new InvalidOperationException("Native configuration has no method RVA for the selected region.");
 
         return new()
         {
@@ -45,7 +47,7 @@ public sealed class TargetNativeConfiguration
             FindGameObject = methodRva.FindGameObject,
             EventSystemUpdate = methodRva.EventSystemUpdate,
             SimulatePointerClick = methodRva.SimulatePointerClick,
-            ToInt32 = methodRva.ToInt32,
+            ToUInt16 = methodRva.SlotToUInt16,
             TcpStatePtr = methodRva.TcpStatePtr,
             SharedInfoPtr = methodRva.SharedInfoPtr,
             Decompress = methodRva.Decompress,

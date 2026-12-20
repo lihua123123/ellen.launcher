@@ -4107,4 +4107,7 @@
   <data name="ViewDialogUserAccountVerificationSmsHint" xml:space="preserve">
     <value>验证码将发送至账号绑定的手机，未收到请点右侧「发送」</value>
   </data>
+  <data name="ServiceYaeFeatureUnavailable" xml:space="preserve">
+    <value>当前游戏版本（{0}）的 Embedded Yae 配置不可用，请稍后重试或改用其它方式</value>
+  </data>
 </root>

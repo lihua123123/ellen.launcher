@@ -6,8 +6,8 @@ namespace Ellen.Launcher.Service.Yae.Achievement;
 public sealed class MethodRvaWrapper
 {
     [JsonPropertyName("chinese")]
-    public required MethodRva Chinese { get; init; }
+    public MethodRva? Chinese { get; init; }
 
     [JsonPropertyName("oversea")]
-    public required MethodRva Oversea { get; init; }
+    public MethodRva? Oversea { get; init; }
 }

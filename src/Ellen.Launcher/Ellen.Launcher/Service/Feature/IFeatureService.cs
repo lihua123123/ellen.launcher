@@ -7,5 +7,5 @@ namespace Ellen.Launcher.Service.Feature;
 
 public interface IFeatureService
 {
-    ValueTask<AchievementFieldId?> GetAchievementFieldIdAsync(string tag);
+    ValueTask<AchievementFieldId?> GetAchievementFieldIdAsync(string tag, CancellationToken token = default);
 }

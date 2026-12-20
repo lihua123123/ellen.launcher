@@ -3541,4 +3541,7 @@ Space Available: {2}</value>
   <data name="ViewDialogUserAccountVerificationSmsHint" xml:space="preserve">
     <value>The code will be sent to the phone bound to your account; tap Send if you did not receive it.</value>
   </data>
+  <data name="ServiceYaeFeatureUnavailable" xml:space="preserve">
+    <value>Embedded Yae configuration for game version {0} is unavailable. Please retry later or use another method.</value>
+  </data>
 </root>

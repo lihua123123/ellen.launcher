@@ -6,11 +6,16 @@ namespace Ellen.Launcher.Service.Yae.Achievement;
 public sealed class NativeConfiguration
 {
     [JsonPropertyName("storeCmdId")]
-    public required uint StoreCmdId { get; init; }
+    public uint StoreCmdId { get; init; }
 
     [JsonPropertyName("achievementCmdId")]
-    public required uint AchievementCmdId { get; init; }
+    public uint AchievementCmdId { get; init; }
 
     [JsonPropertyName("methodRva")]
-    public required MethodRvaWrapper MethodRva { get; init; }
+    public MethodRvaWrapper? MethodRva { get; init; }
+
+    [JsonIgnore]
+    public bool IsValid => StoreCmdId is not 0
+        && AchievementCmdId is not 0
+        && MethodRva is { Chinese: not null, Oversea: not null };
 }

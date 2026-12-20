@@ -373,3 +373,19 @@
 | 待真机验证 | 国服 -3235 新设备短信验证成功路径 | 缺真实触发账号 |
 | P2 | 14165 蛛蜕遗歌 图标 | 官方 WIKI 暂无词条，待收录后自动补 |
 | 低 | 2011 哲 / 2021 铃 / 50001 伊埃斯 图标 | 非卡池可抽物品，官方头像地址 404，仅元数据分类里存在 |
+
+
+---
+
+## 13. 7.3.0.1 发布与清理（12-21 02:0x）
+
+- **发布**
+  - 版本：`7.3.0.1`（csproj `7.3.0.1`、`installer.iss` `MyAppVersion 7.3.0.1`）
+  - 安装包：`publish/Ellen.Launcher-7.3.0.1-Setup.exe`，249,247,461 字节，SHA256 `BAEE3100D7CAC34DABA297B0E5ECD3A8581CBCE8460FFFD61F6E0999DB7069E8`
+  - 提交：`93380f8`（`release: 7.3.0.1（体检修复：角色同步/登录/异常兜底/请求回收/绝区零抽卡与图标）`），已推送 `main` / `master`，标签 `v7.3.0.1`
+  - GitHub Release：<https://github.com/lihua123123/ellen.launcher/releases/tag/v7.3.0.1>（已设为 Latest，资产 `Ellen.Launcher-7.3.0.1-Setup.exe`，digest 与本地一致）
+  - `latest.json` 已更新为 7.3.0.1（version / publishedAt / pageUrl / downloadUrl / sha256 / size / notes），远端 main 已生效
+- **清理**
+  - 代码：删除自测残留 using；清理改动文件里 30+ 处 IDE0005 无用 using；删除已废弃的 `ExceptionWindow.xaml(.cs)` 及 3 个本地化键（`ViewExceptionWindow*`）
+  - 产物：删除 `.tmp/`、`.tools/`、根目录 `obj/`、`Installer/build-*.log`、主项目旧 `bin/obj` 后全量重编（0 错误，警告 130 → 110）；删除测试/领域/源生成子项目 `bin/obj`；删除 `publish/` 下 7.2.0.0 与 7.2.1.1 旧安装包，仅保留 7.3.0.1
+  - 冒烟：清理后构建启动正常（窗口标题「艾莲 7.3.0.1」，无 `startup-error.log` 新增）

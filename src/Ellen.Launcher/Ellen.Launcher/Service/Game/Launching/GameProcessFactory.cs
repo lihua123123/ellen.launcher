@@ -52,12 +52,9 @@ public sealed class GameProcessFactory
 
     public static IProcess CreateForEmbeddedYae(BeforeLaunchExecutionContext context)
     {
-        LaunchOptions launchOptions = context.LaunchOptions;
-
+        // Yae 启动固定走命令行参数，登录票据只要 identity handler 生成了就总是传（不再受 UsingHoyolabAccount 开关限制）。
         string? authTicket = default;
-        bool useAuthTicket = launchOptions.AreCommandLineArgumentsEnabled.Value
-            && launchOptions.UsingHoyolabAccount.Value
-            && context.TryGetOption(LaunchExecutionOptionsKey.LoginAuthTicket, out authTicket)
+        bool useAuthTicket = context.TryGetOption(LaunchExecutionOptionsKey.LoginAuthTicket, out authTicket)
             && !string.IsNullOrEmpty(authTicket);
 
         string commandLine = new CommandLineBuilder()

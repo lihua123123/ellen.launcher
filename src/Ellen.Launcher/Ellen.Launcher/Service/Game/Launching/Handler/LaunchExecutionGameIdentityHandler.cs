@@ -7,8 +7,10 @@ using Ellen.Launcher.Core.ExceptionService;
 using Ellen.Launcher.Model.Entity.Primitive;
 using Ellen.Launcher.Service.Game.Account;
 using Ellen.Launcher.Service.Game.Launching.Context;
+using Ellen.Launcher.Service.Game.QuickLaunch;
 using Ellen.Launcher.Service.Game.Scheme;
 using Ellen.Launcher.Service.User;
+using Ellen.Launcher.ViewModel.User;
 using Ellen.Launcher.Web.Hoyolab.Passport;
 using Ellen.Launcher.Web.Hoyolab.Takumi.Binding;
 using Ellen.Launcher.Web.Response;
@@ -29,6 +31,23 @@ public sealed class LaunchExecutionGameIdentityHandler : AbstractLaunchExecution
         {
             (snapshotKeyName, snapshotValueName) = RegistryInterop.GetKeyValueName(context.TargetScheme.SchemeType);
             preLaunchRegistrySnapshot = Registry.GetValue(snapshotKeyName, snapshotValueName, Array.Empty<byte>()) as byte[];
+        }
+
+        // 启动器当前选中的米游社账号优先：Embedded Yae 也要用它，而不是注册表里游戏上次登录的账号。
+        if (context.Identity.UserAndUid is { } selected)
+        {
+            if (selected.IsOversea ^ context.TargetScheme.IsOversea)
+            {
+                EllenException.NotSupported(SH.ViewModelLaunchGameAccountAndServerNotMatch);
+            }
+
+            if (TrySwitchRegistrySession(context, selected))
+            {
+                return;
+            }
+
+            await HandleHoyolabAccountAsync(context, selected).ConfigureAwait(false);
+            return;
         }
 
         if (context.LaunchOptions.UsingHoyolabAccount.Value)
@@ -59,21 +78,33 @@ public sealed class LaunchExecutionGameIdentityHandler : AbstractLaunchExecution
         }
     }
 
+    /// <summary>
+    /// 按当前选中的米游社账号 mid 把之前的注册表登录快照写回；Embedded Yae 只用于原神。
+    /// </summary>
+    private static bool TrySwitchRegistrySession(BeforeLaunchExecutionContext context, UserAndUid selected)
+    {
+        IGameRegistrySessionService registrySession = context.ServiceProvider.GetRequiredService<IGameRegistrySessionService>();
+        registrySession.Capture(GameLaunchKind.Genshin, selected.IsOversea);
+
+        string? mid = selected.User.Mid;
+        return !string.IsNullOrEmpty(mid) && registrySession.TryApply(GameLaunchKind.Genshin, selected.IsOversea, mid);
+    }
+
     private static async ValueTask HandleHoyolabAccountAsync(BeforeLaunchExecutionContext context)
     {
-        if (context.TargetScheme.SchemeType is SchemeType.ChineseBilibili)
-        {
-            return;
-        }
-
         if (context.Identity.UserAndUid is not { } userAndUid)
         {
             return;
         }
 
-        if (userAndUid.IsOversea ^ context.TargetScheme.IsOversea)
+        await HandleHoyolabAccountAsync(context, userAndUid).ConfigureAwait(false);
+    }
+
+    private static async ValueTask HandleHoyolabAccountAsync(BeforeLaunchExecutionContext context, UserAndUid userAndUid)
+    {
+        if (context.TargetScheme.SchemeType is SchemeType.ChineseBilibili)
         {
-            EllenException.NotSupported(SH.ViewModelLaunchGameAccountAndServerNotMatch);
+            return;
         }
 
         using (IServiceScope scope = context.ServiceProvider.CreateScope())

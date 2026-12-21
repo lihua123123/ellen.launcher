@@ -66,7 +66,10 @@ public sealed partial class YaeService : IYaeService
                     AchievementFieldId fieldId = feature.FieldId;
                     TargetNativeConfiguration config = feature.Config;
                     YaeDataRequest request = YaeDataRequest.CreateForAchievement(config.AchievementCmdId);
-                    await new YaeLaunchExecutionInvoker(config, receiver, request).InvokeAsync(context).ConfigureAwait(false);
+                    using (YaeGameStateSnapshot.Capture(feature.IsOversea))
+                    {
+                        await new YaeLaunchExecutionInvoker(config, receiver, request).InvokeAsync(context).ConfigureAwait(false);
+                    }
 
                     UIAF? uiaf = default;
                     foreach (YaeData data in receiver.Array)
@@ -124,7 +127,10 @@ public sealed partial class YaeService : IYaeService
 
                     config = feature.Config;
                     YaeDataRequest request = YaeDataRequest.CreateForPlayerStore(config.StoreCmdId, withPlayerProps: true);
-                    await new YaeLaunchExecutionInvoker(config, receiver, request).InvokeAsync(context).ConfigureAwait(false);
+                    using (YaeGameStateSnapshot.Capture(feature.IsOversea))
+                    {
+                        await new YaeLaunchExecutionInvoker(config, receiver, request).InvokeAsync(context).ConfigureAwait(false);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -198,7 +204,10 @@ public sealed partial class YaeService : IYaeService
 
                     config = feature.Config;
                     YaeDataRequest request = YaeDataRequest.CreateForPlayerStore(config.StoreCmdId, withPlayerProps: true);
-                    await new YaeLaunchExecutionInvoker(config, receiver, request).InvokeAsync(context).ConfigureAwait(false);
+                    using (YaeGameStateSnapshot.Capture(feature.IsOversea))
+                    {
+                        await new YaeLaunchExecutionInvoker(config, receiver, request).InvokeAsync(context).ConfigureAwait(false);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -239,7 +248,7 @@ public sealed partial class YaeService : IYaeService
         }
     }
 
-    private async ValueTask<(AchievementFieldId FieldId, TargetNativeConfiguration Config)?> GetFeatureAsync(LaunchExecutionInvocationContext context)
+    private async ValueTask<(AchievementFieldId FieldId, TargetNativeConfiguration Config, bool IsOversea)?> GetFeatureAsync(LaunchExecutionInvocationContext context)
     {
         if (!TryGetGameVersion(context, out string? version, out bool isOversea))
         {
@@ -254,7 +263,7 @@ public sealed partial class YaeService : IYaeService
             return default;
         }
 
-        return (fieldId, TargetNativeConfiguration.Create(nativeConfig, isOversea));
+        return (fieldId, TargetNativeConfiguration.Create(nativeConfig, isOversea), isOversea);
     }
 
     private bool TryGetGameVersion(LaunchExecutionInvocationContext context, [NotNullWhen(true)] out string? version, out bool isOversea)

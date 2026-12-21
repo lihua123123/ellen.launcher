@@ -404,3 +404,20 @@
   - 清理：「同类型注入」仅剩成就 / 背包 / 养成三入口，均走同一修复链路；删除未使用的 `YaeService.GetPlayerStoreBytesAsync` 与整个 `Service/Yae/AvatarData`（旧头像解析，无引用）。
 - **验证**（临时自测已移除并重编）：`GetAchievementFieldIdAsync("7.3.0")` 返回 id=11/status=6/cur=12/fin=8、store=28546/ach=23781、CN toU16=347430928、OS toU16=347495296；新旧/404 JSON 容错通过；合成 25 条成就包解析出 `80001/1/STATUS_FINISHED/1700000000`；清理后构建启动正常（窗口「艾莲 7.3.0.1」）。
 - **重发**：7.3.0.1 重打 `publish/Ellen.Launcher-7.3.0.1-Setup.exe`，249,192,105 字节，SHA256 `CBE84E6FF036F93529C84E55A397C1F9011CF4B2A79EE58EC2A58B0EBCF4EA42`；替换 GitHub Release 资产并更新 `latest.json`。
+
+
+---
+
+## 15. Embedded Yae 账号与分辨率污染修复（12-21 14:0x）
+
+### 15.1 根因
+
+- **分辨率**：`GameProcessFactory.CreateForEmbeddedYae` 固定 `-screen-fullscreen 0 -screen-width 800 -screen-height 450`；Unity 把窗口设置写回 `HKCU\Software\miHoYo\原神` 的 `Screenmanager Resolution Width/Height`、`Is Fullscreen mode`、`UnitySelectMonitor` 等 PlayerPrefs；Yae 收到 SessionEnd 后 `gameProcess.Kill()` 强杀，不恢复这些值；普通启动 `GameLaunchService` 只传 `-screen-fullscreen 1` 不传宽高，直接沿用 800×450。
+- **账号**：`EmbeddedYaeLaunchExecutionViewModel` 的 `GameAccount` 取 `LaunchSchemeFilteredGameAccountsView` 里按注册表当前账号检测出的账号（且 DB `game_accounts` 为空时为 null）；`LaunchExecutionGameIdentityHandler` 在 `UsingHoyolabAccount`（默认 false）下完全忽略 `Identity.UserAndUid`（启动器当前选中的账号），只用注册表当前账号，因此刚玩过账号2后做账号1的 Yae 同步仍登录账号2。
+
+### 15.2 修复
+
+- **账号**：`LaunchExecutionGameIdentityHandler.BeforeAsync` 优先使用 `Identity.UserAndUid`（启动器当前选中米游社账号）：先 `IGameRegistrySessionService.Capture(Genshin)` 再按 `selected.User.Mid` `TryApply` 写回该账号的注册表登录快照；无快照时调用原 `HandleHoyolabAccountAsync` 申请登录票据。`GameProcessFactory.CreateForEmbeddedYae` 不再受 `UsingHoyolabAccount`/`AreCommandLineArgumentsEnabled` 限制，存在 `LoginAuthTicket` 就追加 `login_auth_ticket=`。
+- **分辨率/登录态恢复**：新增 `Service/Yae/YaeGameStateSnapshot.cs`，Yae 调用前快照目标区服注册表（`Software\miHoYo\原神` 或 `Genshin Impact`）的 `MIHOYOSDK`、`Screenmanager*`、`UnitySelectMonitor*` 值（含类型）；`YaeService` 三个入口 `using (YaeGameStateSnapshot.Capture(feature.IsOversea)) { InvokeAsync }`，调用返回或抛异常后恢复并删除游戏新增的显示键，防止污染用户原窗口设置与登录账号。
+- **验证**（临时自测已移除并重编）：快照恢复模拟写入 800×450/fullscreen 0/假 SDK/新 `Screenmanager` 键 → Dispose 后原 2560×1440/fullscreen 1/SDK 全部逐字节恢复、新增键被删；当前用户解析为选中账号1（mid `0xn1hcp5do_mhy`，PreferredUid 113307013）；注册表与自测备份比对完全一致。
+- **重发**：7.3.0.1 再次重打，249,233,657 字节，SHA256 `150B1A50064D1421A92959778A10FEBC24085D6BCC9652FB1650A9BC7AAD45E8`，替换 GitHub Release 资产并更新 `latest.json`/发布说明。

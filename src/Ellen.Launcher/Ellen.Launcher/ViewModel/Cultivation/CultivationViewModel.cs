@@ -943,6 +943,18 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
                         CalculateBatchConsumption batchConsumption = OfflineCalculator.CalculateWikiAvatarConsumption(delta, avatar);
                         if (batchConsumption.OverallConsume.IsEmpty)
                         {
+                            // 等级/天赋已达到或超过计划目标（delta 已夹到目标值，From == To）时材料自然是空的；
+                            // 不能因此跳过，否则当前等级永远停在创建计划时的旧值（例如实际 90 仍显示 60）。
+                            // 保留条目但写回达到目标后的等级信息并清掉旧材料；未能证明全部达标的空结果仍跳过，避免误清。
+                            if (IsAllTargetsReached(levelInformation))
+                            {
+                                CopyLevelInformation(levelInfo, levelInformation);
+                                await cultivationService.SaveEntryLevelInformationAsync(levelInfo).ConfigureAwait(false);
+                                await cultivationService.ReplaceEntryItemsAsync(entryView.Entry.InnerId, [], broadcast: false).ConfigureAwait(false);
+                                ++updated;
+                                continue;
+                            }
+
                             ++skipped;
                             continue;
                         }
@@ -1218,6 +1230,28 @@ public sealed partial class CultivationViewModel : Abstraction.ViewModel, IRecip
 
             return list.List.FirstOrDefault();
         }
+    }
+
+    private static bool IsAllTargetsReached(LevelInformation info)
+    {
+        return info.AvatarLevelFrom >= info.AvatarLevelTo
+            && info.SkillALevelFrom >= info.SkillALevelTo
+            && info.SkillELevelFrom >= info.SkillELevelTo
+            && info.SkillQLevelFrom >= info.SkillQLevelTo
+            && info.AvatarLevelTo is not 0U;
+    }
+
+    private static void CopyLevelInformation(CultivateEntryLevelInformation target, LevelInformation source)
+    {
+        target.AvatarLevelFrom = source.AvatarLevelFrom;
+        target.AvatarLevelTo = source.AvatarLevelTo;
+        target.AvatarIsPromoting = source.AvatarIsPromoting;
+        target.SkillALevelFrom = source.SkillALevelFrom;
+        target.SkillALevelTo = source.SkillALevelTo;
+        target.SkillELevelFrom = source.SkillELevelFrom;
+        target.SkillELevelTo = source.SkillELevelTo;
+        target.SkillQLevelFrom = source.SkillQLevelFrom;
+        target.SkillQLevelTo = source.SkillQLevelTo;
     }
 
     /// <summary>把含命座加成的天赋等级折算成基础等级（下限 1）。</summary>

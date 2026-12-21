@@ -44,7 +44,7 @@ public interface ICultivationService
         uint componentMaterialId);
 
     /// <summary>按条目整体替换养成材料（保留同 ItemId 的完成状态），并广播条目变更。</summary>
-    ValueTask ReplaceEntryItemsAsync(Guid entryId, ImmutableArray<CalculateItem> items);
+    ValueTask ReplaceEntryItemsAsync(Guid entryId, ImmutableArray<CalculateItem> items, bool broadcast = true);
 
     ValueTask RemoveProjectAsync(CultivateProject project);
 

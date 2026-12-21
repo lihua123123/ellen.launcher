@@ -421,3 +421,14 @@
 - **分辨率/登录态恢复**：新增 `Service/Yae/YaeGameStateSnapshot.cs`，Yae 调用前快照目标区服注册表（`Software\miHoYo\原神` 或 `Genshin Impact`）的 `MIHOYOSDK`、`Screenmanager*`、`UnitySelectMonitor*` 值（含类型）；`YaeService` 三个入口 `using (YaeGameStateSnapshot.Capture(feature.IsOversea)) { InvokeAsync }`，调用返回或抛异常后恢复并删除游戏新增的显示键，防止污染用户原窗口设置与登录账号。
 - **验证**（临时自测已移除并重编）：快照恢复模拟写入 800×450/fullscreen 0/假 SDK/新 `Screenmanager` 键 → Dispose 后原 2560×1440/fullscreen 1/SDK 全部逐字节恢复、新增键被删；当前用户解析为选中账号1（mid `0xn1hcp5do_mhy`，PreferredUid 113307013）；注册表与自测备份比对完全一致。
 - **重发**：7.3.0.1 再次重打，249,233,657 字节，SHA256 `150B1A50064D1421A92959778A10FEBC24085D6BCC9652FB1650A9BC7AAD45E8`，替换 GitHub Release 资产并更新 `latest.json`/发布说明。
+
+
+---
+
+## 16. 养成计划同步达标条目被跳过修复（12-22 00:1x）
+
+- **现象**：养成计划项目「2」中瓦列里 `10000137` 实际等级 90（账号 105707925 的 `avatar_infos` 已缓存 90/命座0/技能 30601=10、30602=8、30605=1），但「同步角色等级与天赋」后条目仍显示 `AvatarLevelFrom=60 → AvatarLevelTo=90`、旧材料 11 项不变。
+- **根因**：同步用 `AvatarPromotionDelta` 把当前等级/天赋夹到目标（`min(actual,target)`）；实际已达到/超过全部计划目标时（瓦列里 90/90、A min(10,9)=9、E min(8,6)=6、Q 1/1），`CalculateWikiAvatarConsumption` 返回空消耗，原逻辑 `if (OverallConsume.IsEmpty) { skipped++; continue; }` 直接跳过，导致 `LevelInformation` 永不更新、旧材料不清除；其他仍有未达标技能的条目能更新，只有全部达标条目静默卡在旧值。
+- **修复**：`CultivationViewModel` 空消耗时再判定 `IsAllTargetsReached(levelInformation)`（Avatar/A/E/Q 的 From 全部 >= To），达标则 `CopyLevelInformation` 写回 `levelInfo` + `SaveEntryLevelInformationAsync` + `ReplaceEntryItemsAsync(id, [], broadcast:false)` 清旧材料并计入 `updated`；未达标的空结果仍跳过避免元数据缺失时误清。`ICultivationService`/`CultivationService.ReplaceEntryItemsAsync` 增 `broadcast` 可选参数。`CultivateEntryView.ParseLevelTexts` 对 AvatarAndSkill 在 From==To 时显示 `Lv.{From}`（隐藏箭头）而不是整行隐藏。
+- **验证**：`dotnet build -c Release -p:Platform=x64` 0 错误（用户运行中的启动器曾占用 bin，先临时输出目录验证，关闭后标准构建通过）。未在界面上实际点击验证（避免改用户当前计划数据）。
+- **重发**：7.3.0.1 再次重打，249,186,354 字节，SHA256 `5EE1DD43705148BB9266BB1625BC122906057EE6A4236B1BB6DB8F7D34615F17`，替换 GitHub Release 资产并更新 `latest.json`/发布说明。

@@ -353,7 +353,7 @@ public sealed partial class CultivationService : ICultivationService
     /// 按条目整体替换养成材料（等级/技能变更后云端复算），同 ItemId 的勾选完成状态保留，
     /// 并按项目失效条目集合缓存、广播条目变更让统计/背包页重建。
     /// </summary>
-    public async ValueTask ReplaceEntryItemsAsync(Guid entryId, ImmutableArray<CalculateItem> items)
+    public async ValueTask ReplaceEntryItemsAsync(Guid entryId, ImmutableArray<CalculateItem> items, bool broadcast = true)
     {
         await taskContext.SwitchToBackgroundAsync();
 
@@ -376,7 +376,10 @@ public sealed partial class CultivationService : ICultivationService
 
         cultivationRepository.AddCultivateItemRange(toAdd);
         entryCollectionCache.TryRemove(projectId, out _);
-        messenger.Send(new CultivationEntriesChangedMessage(projectId));
+        if (broadcast)
+        {
+            messenger.Send(new CultivationEntriesChangedMessage(projectId));
+        }
     }
 
     public void SaveCultivateItem(CultivateItemView item)

@@ -172,7 +172,13 @@ public sealed partial class CultivateEntryView : Item, IPropertyValuesProvider
             // From 为空表示无等级变化（整行隐藏）；To 为空表示无目标值（仅突破提示等，隐藏箭头）。
             return entry.Type switch
             {
-                CultivateType.AvatarAndSkill or CultivateType.CustomAvatarMaterial => info.AvatarLevelFrom != info.AvatarLevelTo
+                CultivateType.AvatarAndSkill => info.AvatarLevelFrom != info.AvatarLevelTo
+                    ? ($"Lv.{info.AvatarLevelFrom}", $"Lv.{info.AvatarLevelTo}")
+                    : info.AvatarIsPromoting
+                        ? ($"Lv.{info.AvatarLevelFrom} ({SH.ViewModelCultivationEntryViewPromoteOnlyHint})", string.Empty)
+                        // 等级已追平目标（同步后等级达到计划目标）时仍显示当前等级，隐藏箭头与目标值。
+                        : ($"Lv.{info.AvatarLevelFrom}", string.Empty),
+                CultivateType.CustomAvatarMaterial => info.AvatarLevelFrom != info.AvatarLevelTo
                     ? ($"Lv.{info.AvatarLevelFrom}", $"Lv.{info.AvatarLevelTo}")
                     : info.AvatarIsPromoting
                         ? ($"Lv.{info.AvatarLevelFrom} ({SH.ViewModelCultivationEntryViewPromoteOnlyHint})", string.Empty)

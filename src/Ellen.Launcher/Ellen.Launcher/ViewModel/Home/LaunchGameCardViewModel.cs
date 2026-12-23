@@ -51,6 +51,7 @@ public sealed partial class LaunchGameCardViewModel : Abstraction.ViewModelSlim,
     private readonly IUserService userService;
     private readonly IGameLaunchService gameLaunchService;
     private readonly IGameInstallationLocator installationLocator;
+    private readonly IGameServerConversionService serverConversion;
     private readonly IZZZAvatarCacheService zzzAvatarCacheService;
     private readonly IGameRoleCollectionService gameRoleCollectionService;
     private readonly LaunchOptions launchOptions;
@@ -125,6 +126,7 @@ public sealed partial class LaunchGameCardViewModel : Abstraction.ViewModelSlim,
         {
             await taskContext.SwitchToMainThreadAsync();
             EnsureFallbackIcons();
+            InitializeTargetServers();
 
             await RefreshAsync(refreshAccount: true, refreshInstallations: true).ConfigureAwait(false);
 
@@ -470,6 +472,21 @@ public sealed partial class LaunchGameCardViewModel : Abstraction.ViewModelSlim,
     {
         GenshinEntry.IconSource ??= GameIconProvider.CreateBundledIcon(GenshinFallbackIconUri);
         ZenlessZoneZeroEntry.IconSource ??= GameIconProvider.CreateBundledIcon(ZenlessZoneZeroFallbackIconUri);
+    }
+
+    private void InitializeTargetServers()
+    {
+        GenshinEntry.SetServerSilently(serverConversion.GetTarget(GameLaunchKind.Genshin));
+        ZenlessZoneZeroEntry.SetServerSilently(serverConversion.GetTarget(GameLaunchKind.ZenlessZoneZero));
+        GenshinEntry.TargetServerChanged -= OnEntryTargetServerChanged;
+        ZenlessZoneZeroEntry.TargetServerChanged -= OnEntryTargetServerChanged;
+        GenshinEntry.TargetServerChanged += OnEntryTargetServerChanged;
+        ZenlessZoneZeroEntry.TargetServerChanged += OnEntryTargetServerChanged;
+    }
+
+    private void OnEntryTargetServerChanged(GameLaunchEntry entry, GameServerType server)
+    {
+        serverConversion.SetTarget(entry.Kind, server);
     }
 
     private void UpdateSummary()

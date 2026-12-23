@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Ellen.Launcher.Service;
 using Ellen.Launcher.Service.BackgroundMediaPlayer;
+using Ellen.Launcher.Service.Game.QuickLaunch;
 using Ellen.Launcher.UI.Windowing;
 using Ellen.Launcher.UI.Windowing.Abstraction;
 using Ellen.Launcher.ViewModel;
@@ -23,6 +24,7 @@ public sealed partial class MainWindow : Microsoft.UI.Xaml.Window,
 {
     private readonly App app;
     private readonly IBackgroundMediaPlayerService backgroundMediaPlayerService;
+    private readonly IGameServerConversionService gameServerConversionService;
 
     public static MainWindow Instance { get; private set; } = null!;
 
@@ -50,6 +52,8 @@ public sealed partial class MainWindow : Microsoft.UI.Xaml.Window,
 
         app = scope.ServiceProvider.GetRequiredService<App>();
         backgroundMediaPlayerService = serviceProvider.GetRequiredService<IBackgroundMediaPlayerService>();
+        gameServerConversionService = serviceProvider.GetRequiredService<IGameServerConversionService>();
+        gameServerConversionService.OverlayStateChanged += OnConversionOverlayStateChanged;
 
         // P5 启动探针：只在 ELLEN_STARTUP_PROBE 设置时记录，正常启动无副作用。
         Service.EnemyArchive.StartupProbe.Mark("mainwindow-ctor");
@@ -68,6 +72,19 @@ public sealed partial class MainWindow : Microsoft.UI.Xaml.Window,
     public FrameworkElement TitleBarCaptionAccess { get => MainView.TitleBar; }
 
     public ImmutableArray<FrameworkElement> TitleBarPassthrough { get => []; }
+
+    private void OnConversionOverlayStateChanged(bool visible, string? text)
+    {
+        MainView.DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!string.IsNullOrEmpty(text))
+            {
+                ConversionOverlayText.Text = text;
+            }
+
+            ConversionOverlay.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        });
+    }
 
     private void RootGrid_PointerPressed(object sender, PointerRoutedEventArgs e)
     {

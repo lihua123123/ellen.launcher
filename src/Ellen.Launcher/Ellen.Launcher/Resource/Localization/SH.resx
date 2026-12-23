@@ -1174,7 +1174,7 @@
     <value>设置路径</value>
   </data>
   <data name="ViewCardLaunchGamePathHintInSettings" xml:space="preserve">
-    <value>未找到游戏，请在「设置 → 游戏」里添加安装地址</value>
+    <value>请在设置页添加游戏路径</value>
   </data>
   <data name="ViewCardLaunchGameElevationCancelled" xml:space="preserve">
     <value>未获得管理员授权，游戏未启动（在 UAC 弹窗里点「是」即可）</value>
@@ -4109,5 +4109,29 @@
   </data>
   <data name="ServiceYaeFeatureUnavailable" xml:space="preserve">
     <value>当前游戏版本（{0}）的 Embedded Yae 配置不可用，请稍后重试或改用其它方式</value>
+  </data>
+  <data name="ViewCardLaunchGameServerOfficial" xml:space="preserve">
+    <value>官服</value>
+  </data>
+  <data name="ViewCardLaunchGameServerBilibili" xml:space="preserve">
+    <value>B服</value>
+  </data>
+  <data name="ViewCardLaunchGameServerConverting" xml:space="preserve">
+    <value>正在转换游戏服务器，请稍候…</value>
+  </data>
+  <data name="ViewCardLaunchGameServerConverted" xml:space="preserve">
+    <value>已切换到{0}，正在启动游戏…</value>
+  </data>
+  <data name="ViewCardLaunchGameServerConvertFailed" xml:space="preserve">
+    <value>转换到{0}失败：{1}</value>
+  </data>
+  <data name="ViewCardLaunchGameServerToolTip" xml:space="preserve">
+    <value>目标服务器：{0}（与当前客户端不一致时，启动前自动转换）</value>
+  </data>
+  <data name="ViewCardLaunchGameBilibiliDetail" xml:space="preserve">
+    <value>B站账号登录</value>
+  </data>
+  <data name="ViewCardLaunchGameConvertingOverlay" xml:space="preserve">
+    <value>正在转换{0}服中</value>
   </data>
 </root>

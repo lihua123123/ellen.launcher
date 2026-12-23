@@ -21,6 +21,7 @@ public sealed partial class GameLaunchService : IGameLaunchService
     private readonly IServiceProvider serviceProvider;
     private readonly IGameInstallationLocator installationLocator;
     private readonly IGameRegistrySessionService registrySession;
+    private readonly IGameServerConversionService serverConversion;
     private readonly ITaskContext taskContext;
     private readonly IMessenger messenger;
 
@@ -47,7 +48,7 @@ public sealed partial class GameLaunchService : IGameLaunchService
         return kind switch
         {
             GameLaunchKind.Genshin => ProcessFactory.IsRunning([GameConstants.YuanShenProcessName, GameConstants.GenshinImpactProcessName], out _),
-            GameLaunchKind.ZenlessZoneZero => ProcessFactory.IsRunning([GameConstants.ZenlessZoneZeroProcessName], out _),
+            GameLaunchKind.ZenlessZoneZero => ProcessFactory.IsRunning([GameConstants.ZenlessZoneZeroProcessName, "PCGamePlatform"], out _),
             _ => false,
         };
     }
@@ -67,26 +68,75 @@ public sealed partial class GameLaunchService : IGameLaunchService
 
         string executablePath = installation.ExecutablePath!;
         string workingDirectory = installation.InstallDirectory!;
+        GameServerType target = serverConversion.GetTarget(kind);
 
-        BindingUser? currentUser = await GetCurrentUserAsync().ConfigureAwait(false);
+        // 启动前渠道转换：只做「官服 ↔ B服」的客户端文件/配置转换，账号等功能仍按渠道各自判断。
+        // 已经就绪时 EnsureServerAsync 直接返回（不触碰磁盘/网络），不会弹出遮罩。
+        bool overlayRequested = false;
+        InlineProgress<GameServerConvertProgress> convertProgress = new((_) =>
+        {
+            if (!overlayRequested)
+            {
+                overlayRequested = true;
+                taskContext.InvokeOnMainThread(() => serverConversion.ShowConversionOverlay(target));
+            }
+        });
+        GameServerConvertResult converted = await serverConversion
+            .EnsureServerAsync(kind, executablePath, target, convertProgress, token)
+            .ConfigureAwait(false);
 
-        // 和 Starward 一样：游戏登录态存在注册表里，启动前把「当前选中的账号」的快照写回注册表，
-        // 游戏就会直接登录这个账号；本机还没有该账号快照时退回通行证登录票据（login_auth_ticket）。
-        (string? authTicket, string? loginError) = await ResolveLoginAsync(kind, currentUser, token).ConfigureAwait(false);
-        if (!string.IsNullOrEmpty(loginError)
-            && userHasWarnedLoginFailureOnce())
+        if (overlayRequested)
+        {
+            // 转换完成（或失败）后先把遮罩停留一小会儿再收起，随后才拉起游戏。
+            await Task.Delay(250).ConfigureAwait(false);
+            await taskContext.SwitchToMainThreadAsync();
+            serverConversion.HideConversionOverlay();
+        }
+
+        if (!converted.Ok)
+        {
+            return new(GameLaunchOutcome.Failed, SH.FormatViewCardLaunchGameServerConvertFailed(GetServerDisplayName(target), converted.Message ?? string.Empty));
+        }
+
+        if (converted.Converted)
         {
             await taskContext.SwitchToMainThreadAsync();
-            messenger.Send(InfoBarMessage.Warning(SH.ViewModelLaunchGameCreateAuthTicketFailed, loginError));
+            messenger.Send(InfoBarMessage.Success(SH.FormatViewCardLaunchGameServerConverted(GetServerDisplayName(target))));
             await taskContext.SwitchToBackgroundAsync();
         }
 
+        string launchExecutable = serverConversion.ResolveLaunchExecutable(kind, executablePath, target);
+        if (!File.Exists(launchExecutable))
+        {
+            return new(GameLaunchOutcome.Failed, $"找不到可执行文件：{launchExecutable}");
+        }
+
+        // B服使用 B站账号体系：不使用米游社账号快照 / login_auth_ticket，也不改注册表登录态。
+        string? authTicket = null;
+        if (target is GameServerType.Official)
+        {
+            BindingUser? currentUser = await GetCurrentUserAsync().ConfigureAwait(false);
+
+            // 和 Starward 一样：游戏登录态存在注册表里，启动前把「当前选中的账号」的快照写回注册表，
+            // 游戏就会直接登录这个账号；本机还没有该账号快照时退回通行证登录票据（login_auth_ticket）。
+            string? loginError;
+            (authTicket, loginError) = await ResolveLoginAsync(kind, currentUser, token).ConfigureAwait(false);
+            if (!string.IsNullOrEmpty(loginError)
+                && userHasWarnedLoginFailureOnce())
+            {
+                await taskContext.SwitchToMainThreadAsync();
+                messenger.Send(InfoBarMessage.Warning(SH.ViewModelLaunchGameCreateAuthTicketFailed, loginError));
+                await taskContext.SwitchToBackgroundAsync();
+            }
+        }
+
+        // B服同样启动游戏本体：绝区零会由内置 PCGameSDK 拉起 B站登录窗，原神走 B站渠道 SDK。
         string arguments = BuildArguments(authTicket);
 
         try
         {
             await taskContext.SwitchToBackgroundAsync();
-            using (IProcess process = ProcessFactory.CreateDirect(arguments, executablePath, workingDirectory))
+            using (IProcess process = ProcessFactory.CreateDirect(arguments, launchExecutable, workingDirectory))
             {
                 process.Start();
             }
@@ -96,7 +146,7 @@ public sealed partial class GameLaunchService : IGameLaunchService
             // 《原神》《绝区零》的可执行文件清单里声明了 requireAdministrator（反作弊驱动需要），
             // 启动器不是管理员时 CreateProcess 会直接失败（ERROR_ELEVATION_REQUIRED）。
             // 退回 ShellExecute + runas，让 UAC 只提权游戏本身 —— Starward 也是这样做的。
-            return await LaunchElevatedAsync(kind, arguments, executablePath, workingDirectory).ConfigureAwait(false);
+            return await LaunchElevatedAsync(kind, arguments, launchExecutable, workingDirectory).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
@@ -105,6 +155,11 @@ public sealed partial class GameLaunchService : IGameLaunchService
 
         await NotifyGameStartedAsync(kind).ConfigureAwait(false);
         return new(GameLaunchOutcome.Started);
+    }
+
+    private static string GetServerDisplayName(GameServerType server)
+    {
+        return server is GameServerType.Bilibili ? SH.ViewCardLaunchGameServerBilibili : SH.ViewCardLaunchGameServerOfficial;
     }
 
     private async ValueTask<GameLaunchResult> LaunchElevatedAsync(GameLaunchKind kind, string arguments, string executablePath, string workingDirectory)
@@ -232,6 +287,14 @@ public sealed partial class GameLaunchService : IGameLaunchService
         {
             SentrySdk.CaptureException(ex);
             return (null, ex.Message);
+        }
+    }
+
+    private sealed class InlineProgress<T>(Action<T> handler) : IProgress<T>
+    {
+        public void Report(T value)
+        {
+            handler(value);
         }
     }
 }

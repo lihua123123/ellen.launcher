@@ -17,13 +17,13 @@
     mc:Ignorable="d">
 
     <UserControl.Resources>
-        <!--  单个游戏磁贴：低一层级的卡片背景，与首页其它卡片保持一致的视觉重量  -->
-        <Style x:Key="LaunchGameTileStyle" TargetType="Grid">
+        <!--  单个游戏行：低一层级的卡片背景，与首页其它卡片保持一致的视觉重量  -->
+        <Style x:Key="LaunchGameRowStyle" TargetType="Grid">
             <Setter Property="Background" Value="{ThemeResource ControlAltFillColorSecondaryBrush}"/>
             <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}"/>
-            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Padding" Value="8,0"/>
         </Style>
     </UserControl.Resources>
 
@@ -33,8 +33,8 @@
 
     <Grid>
         <Grid
-            Margin="12"
-            RowSpacing="8"
+            Margin="10"
+            RowSpacing="6"
             Visibility="{Binding IsInitialized, Converter={StaticResource BoolToVisibilityConverter}}">
 
             <Grid.RowDefinitions>
@@ -123,63 +123,148 @@
                     Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolToVisibilityRevertConverter}}"/>
             </Grid>
 
-            <!--  游戏启动入口  -->
-            <Grid Grid.Row="2" ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition/>
-                    <ColumnDefinition/>
-                </Grid.ColumnDefinitions>
+            <!--  游戏启动入口：两行横向条目（图标+名称 / 服务器切换 / 启动按钮）  -->
+            <Grid Grid.Row="2" RowSpacing="6">
+                <Grid.RowDefinitions>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
 
+                <!--  原神  -->
                 <Grid
-                    Grid.Column="0"
-                    RowSpacing="6"
-                    Style="{StaticResource LaunchGameTileStyle}"
+                    Grid.Row="0"
+                    ColumnSpacing="6"
+                    Style="{StaticResource LaunchGameRowStyle}"
                     ToolTipService.ToolTip="{Binding GenshinEntry.ToolTipText}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                    <Grid Grid.Row="0" ColumnSpacing="8">
+                    <Image
+                        Grid.Column="0"
+                        Width="32"
+                        Height="32"
+                        VerticalAlignment="Center"
+                        Source="{Binding GenshinEntry.IconSource}"/>
+
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Spacing="1">
+                        <TextBlock
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{shuxm:ResourceString Name=ViewCardLaunchGameGenshinTitle}"/>
+                        <TextBlock
+                            FontSize="11"
+                            Opacity="0.7"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{Binding GenshinEntry.DetailText}"
+                            TextTrimming="CharacterEllipsis"
+                            TextWrapping="NoWrap"/>
+                    </StackPanel>
+
+                    <Grid
+                        Grid.Column="2"
+                        Width="72"
+                        Height="24"
+                        VerticalAlignment="Center"
+                        ColumnSpacing="2"
+                        Visibility="{Binding GenshinEntry.IsInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
 
-                        <Image
-                            Width="28"
-                            Height="28"
-                            Source="{Binding GenshinEntry.IconSource}"/>
+                        <Grid
+                            Grid.Column="0"
+                            Background="Transparent"
+                            Tapped="OnServerOptionTapped"
+                            Tag="Genshin:Official">
+                            <Border
+                                Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="5"/>
+                            <Border
+                                Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                CornerRadius="5"
+                                Visibility="{Binding GenshinEntry.IsOfficialSelected, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                Text="{shuxm:ResourceString Name=ViewCardLaunchGameServerOfficial}"
+                                Visibility="{Binding GenshinEntry.IsOfficialSelected, Converter={StaticResource BoolToVisibilityRevertConverter}}"/>
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                Text="{shuxm:ResourceString Name=ViewCardLaunchGameServerOfficial}"
+                                Visibility="{Binding GenshinEntry.IsOfficialSelected, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </Grid>
 
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <Grid
+                            Grid.Column="1"
+                            Background="Transparent"
+                            Tapped="OnServerOptionTapped"
+                            Tag="Genshin:Bilibili">
+                            <Border
+                                Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="5"/>
+                            <Border
+                                Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                CornerRadius="5"
+                                Visibility="{Binding GenshinEntry.IsBilibiliSelected, Converter={StaticResource BoolToVisibilityConverter}}"/>
                             <TextBlock
-                                Style="{StaticResource BodyStrongTextBlockStyle}"
-                                Text="{shuxm:ResourceString Name=ViewCardLaunchGameGenshinTitle}"/>
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                Text="{shuxm:ResourceString Name=ViewCardLaunchGameServerBilibili}"
+                                Visibility="{Binding GenshinEntry.IsBilibiliSelected, Converter={StaticResource BoolToVisibilityRevertConverter}}"/>
                             <TextBlock
-                                Opacity="0.7"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{Binding GenshinEntry.DetailText}"
-                                TextTrimming="CharacterEllipsis"
-                                TextWrapping="NoWrap"/>
-                        </StackPanel>
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                Text="{shuxm:ResourceString Name=ViewCardLaunchGameServerBilibili}"
+                                Visibility="{Binding GenshinEntry.IsBilibiliSelected, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </Grid>
                     </Grid>
 
-                    <Grid Grid.Row="1" VerticalAlignment="Bottom">
+                    <Grid Grid.Column="3" VerticalAlignment="Center">
                         <Button
+                            MinWidth="68"
                             MinHeight="28"
-                            Padding="8,3"
-                            HorizontalAlignment="Stretch"
+                            Padding="8,0"
+                            FontSize="12"
+                            VerticalAlignment="Center"
                             Command="{Binding LaunchCommand}"
                             CommandParameter="{Binding GenshinEntry}"
-                            Content="{Binding GenshinEntry.ActionText}"
                             IsEnabled="{Binding GenshinEntry.CanLaunch}"
                             Style="{StaticResource AccentButtonStyle}"
-                            Visibility="{Binding GenshinEntry.IsInstalled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            Visibility="{Binding GenshinEntry.IsInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <FontIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="10"
+                                    Glyph="&#xE768;"/>
+                                <TextBlock VerticalAlignment="Center" Text="{Binding GenshinEntry.ActionText}"/>
+                            </StackPanel>
+                        </Button>
                         <!--
                             未检测到安装时不再给「设置路径」按钮：路径统一在设置页维护，
                             这里只提示去哪里设置，避免首页出现两套入口。
                         -->
                         <TextBlock
+                            MaxWidth="76"
                             VerticalAlignment="Center"
                             Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                             Style="{StaticResource CaptionTextBlockStyle}"
@@ -189,52 +274,137 @@
                     </Grid>
                 </Grid>
 
+                <!--  绝区零  -->
                 <Grid
-                    Grid.Column="1"
-                    RowSpacing="6"
-                    Style="{StaticResource LaunchGameTileStyle}"
+                    Grid.Row="1"
+                    ColumnSpacing="6"
+                    Style="{StaticResource LaunchGameRowStyle}"
                     ToolTipService.ToolTip="{Binding ZenlessZoneZeroEntry.ToolTipText}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                    <Grid Grid.Row="0" ColumnSpacing="8">
+                    <Image
+                        Grid.Column="0"
+                        Width="32"
+                        Height="32"
+                        VerticalAlignment="Center"
+                        Source="{Binding ZenlessZoneZeroEntry.IconSource}"/>
+
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Spacing="1">
+                        <TextBlock
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{shuxm:ResourceString Name=ViewCardLaunchGameZenlessZoneZeroTitle}"/>
+                        <TextBlock
+                            FontSize="11"
+                            Opacity="0.7"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{Binding ZenlessZoneZeroEntry.DetailText}"
+                            TextTrimming="CharacterEllipsis"
+                            TextWrapping="NoWrap"/>
+                    </StackPanel>
+
+                    <Grid
+                        Grid.Column="2"
+                        Width="72"
+                        Height="24"
+                        VerticalAlignment="Center"
+                        ColumnSpacing="2"
+                        Visibility="{Binding ZenlessZoneZeroEntry.IsInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
 
-                        <Image
-                            Width="28"
-                            Height="28"
-                            Source="{Binding ZenlessZoneZeroEntry.IconSource}"/>
+                        <Grid
+                            Grid.Column="0"
+                            Background="Transparent"
+                            Tapped="OnServerOptionTapped"
+                            Tag="ZZZ:Official">
+                            <Border
+                                Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="5"/>
+                            <Border
+                                Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                CornerRadius="5"
+                                Visibility="{Binding ZenlessZoneZeroEntry.IsOfficialSelected, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                Text="{shuxm:ResourceString Name=ViewCardLaunchGameServerOfficial}"
+                                Visibility="{Binding ZenlessZoneZeroEntry.IsOfficialSelected, Converter={StaticResource BoolToVisibilityRevertConverter}}"/>
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                Text="{shuxm:ResourceString Name=ViewCardLaunchGameServerOfficial}"
+                                Visibility="{Binding ZenlessZoneZeroEntry.IsOfficialSelected, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </Grid>
 
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <Grid
+                            Grid.Column="1"
+                            Background="Transparent"
+                            Tapped="OnServerOptionTapped"
+                            Tag="ZZZ:Bilibili">
+                            <Border
+                                Background="{ThemeResource ControlFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="5"/>
+                            <Border
+                                Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                CornerRadius="5"
+                                Visibility="{Binding ZenlessZoneZeroEntry.IsBilibiliSelected, Converter={StaticResource BoolToVisibilityConverter}}"/>
                             <TextBlock
-                                Style="{StaticResource BodyStrongTextBlockStyle}"
-                                Text="{shuxm:ResourceString Name=ViewCardLaunchGameZenlessZoneZeroTitle}"/>
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                Text="{shuxm:ResourceString Name=ViewCardLaunchGameServerBilibili}"
+                                Visibility="{Binding ZenlessZoneZeroEntry.IsBilibiliSelected, Converter={StaticResource BoolToVisibilityRevertConverter}}"/>
                             <TextBlock
-                                Opacity="0.7"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{Binding ZenlessZoneZeroEntry.DetailText}"
-                                TextTrimming="CharacterEllipsis"
-                                TextWrapping="NoWrap"/>
-                        </StackPanel>
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                Text="{shuxm:ResourceString Name=ViewCardLaunchGameServerBilibili}"
+                                Visibility="{Binding ZenlessZoneZeroEntry.IsBilibiliSelected, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </Grid>
                     </Grid>
 
-                    <Grid Grid.Row="1" VerticalAlignment="Bottom">
+                    <Grid Grid.Column="3" VerticalAlignment="Center">
                         <Button
+                            MinWidth="68"
                             MinHeight="28"
-                            Padding="8,3"
-                            HorizontalAlignment="Stretch"
+                            Padding="8,0"
+                            FontSize="12"
+                            VerticalAlignment="Center"
                             Command="{Binding LaunchCommand}"
                             CommandParameter="{Binding ZenlessZoneZeroEntry}"
-                            Content="{Binding ZenlessZoneZeroEntry.ActionText}"
                             IsEnabled="{Binding ZenlessZoneZeroEntry.CanLaunch}"
                             Style="{StaticResource AccentButtonStyle}"
-                            Visibility="{Binding ZenlessZoneZeroEntry.IsInstalled, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            Visibility="{Binding ZenlessZoneZeroEntry.IsInstalled, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <FontIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="10"
+                                    Glyph="&#xE768;"/>
+                                <TextBlock VerticalAlignment="Center" Text="{Binding ZenlessZoneZeroEntry.ActionText}"/>
+                            </StackPanel>
+                        </Button>
                         <TextBlock
+                            MaxWidth="76"
                             VerticalAlignment="Center"
                             Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                             Style="{StaticResource CaptionTextBlockStyle}"

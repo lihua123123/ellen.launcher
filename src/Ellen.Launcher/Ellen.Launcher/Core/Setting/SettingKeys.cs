@@ -199,6 +199,9 @@ public static class SettingKeys
     public const string LaunchGamePath                                   = "Ellen::Game::Path";
     public const string LaunchGamePathEntries                            = "Ellen::Game::Path::Entries";
     public const string LaunchZZZGamePath                                = "Ellen::Game::ZZZ::Path";
+    /// <summary>首页启动卡片选择的目标服务器：Official / Bilibili（启动时自动转换客户端渠道）。</summary>
+    public const string LaunchGenshinServer                              = "Ellen::Game::Genshin::Server";
+    public const string LaunchZZZServer                                  = "Ellen::Game::ZZZ::Server";
     public const string LaunchIsWindowsHDREnabled                        = "Ellen::Game::Registry::WindowsHDR::Enabled";
 
     // Advanced Start

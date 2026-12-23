@@ -4,6 +4,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Ellen.Launcher.Service.Game.QuickLaunch;
 using Ellen.Launcher.ViewModel.Abstraction;
 using Ellen.Launcher.ViewModel.Home;
 
@@ -34,5 +35,34 @@ public sealed partial class LaunchGameCard : UserControl
     {
         Unloaded -= OnUnloaded;
         (DataContext as LaunchGameCardViewModel)?.StopRunningStatePolling();
+    }
+
+    /// <summary>
+    /// 服务器选项（官服 / B服）：只在用户点击时写回并持久化，
+    /// 不使用控件默认索引，避免覆盖已保存的 B服选择。
+    /// </summary>
+    private void OnServerOptionTapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string tag } || DataContext is not LaunchGameCardViewModel viewModel)
+        {
+            return;
+        }
+
+        string[] parts = tag.Split(':', 2);
+        if (parts.Length != 2)
+        {
+            return;
+        }
+
+        GameLaunchEntry? entry = parts[0] switch
+        {
+            "Genshin" => viewModel.GenshinEntry,
+            "ZZZ" => viewModel.ZenlessZoneZeroEntry,
+            _ => null,
+        };
+
+        entry?.SelectServer(parts[1].Equals("Bilibili", StringComparison.OrdinalIgnoreCase)
+            ? GameServerType.Bilibili
+            : GameServerType.Official);
     }
 }

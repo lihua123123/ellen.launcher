@@ -9,5 +9,33 @@
 
     <Grid PointerPressed="RootGrid_PointerPressed">
         <shuxv:MainView x:Name="MainView"/>
+
+        <!--  转服遮罩：转换期间盖住整窗并拦截输入，转换完成后由启动服务收起  -->
+        <Grid
+            x:Name="ConversionOverlay"
+            Background="#80000000"
+            Visibility="Collapsed">
+            <Border
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Padding="26,20"
+                Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                    <ProgressRing
+                        Width="28"
+                        Height="28"
+                        VerticalAlignment="Center"
+                        IsActive="True"/>
+                    <TextBlock
+                        x:Name="ConversionOverlayText"
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

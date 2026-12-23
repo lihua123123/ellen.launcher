@@ -494,17 +494,20 @@ public sealed partial class PackageConverter : IPackageConverter
             }
         }
 
-        // 重命名 _Data 目录
-        try
+        // 重命名 _Data 目录（仅跨区服时名称不同；国服官服 ↔ B服都是 YuanShen_Data，不能对同一路径 Move）
+        if (!string.Equals(context.FromDataFolderName, context.ToDataFolderName, StringComparison.OrdinalIgnoreCase))
         {
-            context.Progress.Report(new(SH.FormatServiceGamePackageConvertMoveFileRename(context.FromDataFolderName, context.ToDataFolderName)));
-            DirectoryOperation.Move(context.FromDataFolder, context.ToDataFolder);
-        }
-        catch (IOException ex)
-        {
-            // Access to the path is denied.
-            // When user install the game in special folder like 'Program Files'
-            throw EllenException.Throw(SH.ServiceGamePackageRenameDataFolderFailed, ex);
+            try
+            {
+                context.Progress.Report(new(SH.FormatServiceGamePackageConvertMoveFileRename(context.FromDataFolderName, context.ToDataFolderName)));
+                DirectoryOperation.Move(context.FromDataFolder, context.ToDataFolder);
+            }
+            catch (IOException ex)
+            {
+                // Access to the path is denied.
+                // When user install the game in special folder like 'Program Files'
+                throw EllenException.Throw(SH.ServiceGamePackageRenameDataFolderFailed, ex);
+            }
         }
 
         return true;

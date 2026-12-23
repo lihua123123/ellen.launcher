@@ -1,9 +1,9 @@
 {
-  "version": "7.3.0.1",
-  "publishedAt": "2026-12-22T00:28:11+08:00",
-  "pageUrl": "https://github.com/lihua123123/ellen.launcher/releases/tag/v7.3.0.1",
-  "downloadUrl": "https://github.com/lihua123123/ellen.launcher/releases/download/v7.3.0.1/Ellen.Launcher-7.3.0.1-Setup.exe",
-  "sha256": "5EE1DD43705148BB9266BB1625BC122906057EE6A4236B1BB6DB8F7D34615F17",
-  "size": 249186354,
-  "notes": "体检与稳定性专项：修复养成计划「同步角色等级与天赋」误报「未获取到角色」，现区分已更新 / 已是最新 / 未获取；恢复国服账密登录并实现新设备短信验证（-3235）与邮箱验证接口；命令与界面未处理异常不再弹窗杀进程，统一写入错误日志并在右下角提示；深境螺旋 / 幻想真境剧诗 / 幽境危战 / 便笺 / 签到 / 旅人日记 / 抽卡等刷新接入取消与 15s 连接超时，重试与重定向不再依赖 HttpRequestMessage 私有字段反射；绝区零抽卡记录改用米游社记录接口（20 条/页，has_more 翻页）并补齐新版本音擎 / 邦布 / 代理人图标；修复 Yae 5.6.1 协议适配、日志体积轮转与正常退出日志分流；修复成就 / 背包 / 养成计划 Embedded Yae 同步：兼容 7.3 特征配置 toUInt16 键名变更（此前成就导入报 fieldId 为空），并补充配置缺失提示与解析回退；Embedded Yae 同步改用启动器当前选中的米游社账号（注册表登录快照/登录票据）并修复同步后游戏以 800×450 覆盖分辨率不恢复：同步前后快照并恢复原神登录态与 Screenmanager/UnitySelectMonitor 屏幕设置；修复养成计划「同步角色等级与天赋」：属性/天赋已达到计划目标的条目不再被误跳过，会写回当前等级并清空旧材料（此前实际等级 90 仍停留在建计划时的旧值）。。"
+  "version": "7.3.0.2",
+  "publishedAt": "2026-12-24T03:29:06+08:00",
+  "pageUrl": "https://github.com/lihua123123/ellen.launcher/releases/tag/v7.3.0.2",
+  "downloadUrl": "https://github.com/lihua123123/ellen.launcher/releases/download/v7.3.0.2/Ellen.Launcher-7.3.0.2-Setup.exe",
+  "sha256": "6618FFA27E6655E6CC0B89A3728A9772899DF00D6184DB6687FFE2022B948297",
+  "size": 332882660,
+  "notes": "新增首页「游戏启动」卡片官服 ↔ B服 转换（仅启动游戏）：重绘为两行横向条目，原神 / 绝区零可分别选择官服或 B服并持久化；实际需要转服时弹出全窗口遮罩「正在转换官服中 / 正在转换B服中」，转换完成后自动收起遮罩再启动游戏；原神复用 HoyoPlay/Sophon 渠道清单并修复同 _Data 目录移动失败与官服配置快照恢复；绝区零内置 B服渠道叠加层（72 个文件 / SHA-256 校验），修复 B服启动失败：改为启动游戏本体、由 PCGameSDK 拉起 B站登录窗（此前直接启动 PCGamePlatform 会静默退出）；怪物图鉴更新至 755 条：新增嵌合海盘兽（含幽境变体「嵌合海盘兽·恒质几丁」）与永恒超验统辖矩阵，补全新怪物一图流与幽境一图流（共 4883 张图 / 776 缩略图），随包离线图鉴与线上数据同步更新。"
 }

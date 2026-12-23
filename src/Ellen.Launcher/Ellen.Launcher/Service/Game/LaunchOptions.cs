@@ -46,6 +46,15 @@ public sealed partial class LaunchOptions : DbStoreOptions, IRestrictedGamePathA
     [field: MaybeNull]
     public IObservableProperty<string> ZZZGamePath { get => field ??= CreateProperty(SettingKeys.LaunchZZZGamePath, string.Empty); }
 
+    /// <summary>
+    /// 启动卡片选择的目标服务器（Official / Bilibili）；启动时若与客户端当前渠道不一致会先转换。
+    /// </summary>
+    [field: MaybeNull]
+    public IObservableProperty<string> GenshinServer { get => field ??= CreateProperty(SettingKeys.LaunchGenshinServer, "Official"); }
+
+    [field: MaybeNull]
+    public IObservableProperty<string> ZZZServer { get => field ??= CreateProperty(SettingKeys.LaunchZZZServer, "Official"); }
+
     [field: MaybeNull]
     public IObservableProperty<bool> UsingHoyolabAccount { get => field ??= CreateProperty(SettingKeys.LaunchUsingHoyolabAccount, false); }
 

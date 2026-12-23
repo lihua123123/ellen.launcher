@@ -45,6 +45,72 @@ public sealed partial class GameLaunchEntry : ObservableObject
     public partial string? ExecutablePath { get; set; }
 
     /// <summary>
+    /// 目标服务器下拉框选中项：0 = 官服，1 = B服。
+    /// </summary>
+    [ObservableProperty]
+    public partial int ServerIndex { get; set; }
+
+    /// <summary>
+    /// 用户切换目标服务器后由 ViewModel 持久化。
+    /// </summary>
+    public event Action<GameLaunchEntry, GameServerType>? TargetServerChanged;
+
+    public GameServerType TargetServer
+    {
+        get => ServerIndex == 1 ? GameServerType.Bilibili : GameServerType.Official;
+    }
+
+    public bool IsOfficialSelected
+    {
+        get => ServerIndex == 0;
+    }
+
+    public bool IsBilibiliSelected
+    {
+        get => ServerIndex == 1;
+    }
+
+
+    public string TargetServerLabel
+    {
+        get => TargetServer is GameServerType.Bilibili ? SH.ViewCardLaunchGameServerBilibili : SH.ViewCardLaunchGameServerOfficial;
+    }
+
+    private bool suppressServerChanged;
+
+    /// <summary>
+    /// 用户在服务器分段选择里切换目标服务器（会触发持久化回调）。
+    /// </summary>
+    public void SelectServer(GameServerType server)
+    {
+        int index = server is GameServerType.Bilibili ? 1 : 0;
+        if (ServerIndex != index)
+        {
+            ServerIndex = index;
+        }
+    }
+
+    /// <summary>
+    /// 程序内初始化下拉框时使用，不触发持久化回调。
+    /// </summary>
+    public void SetServerSilently(GameServerType server)
+    {
+        int index = server is GameServerType.Bilibili ? 1 : 0;
+        if (ServerIndex != index)
+        {
+            suppressServerChanged = true;
+            try
+            {
+                ServerIndex = index;
+            }
+            finally
+            {
+                suppressServerChanged = false;
+            }
+        }
+    }
+
+    /// <summary>
     /// 当前米游社账号在该游戏下的角色 UID；账号没有该游戏角色时为 <see langword="null"/>。
     /// </summary>
     [ObservableProperty]
@@ -59,6 +125,11 @@ public sealed partial class GameLaunchEntry : ObservableObject
     {
         get
         {
+            if (TargetServer is GameServerType.Bilibili)
+            {
+                return SH.ViewCardLaunchGameBilibiliDetail;
+            }
+
             return AccountUid is { Length: > 0 } uid
                 ? SH.FormatViewCardLaunchGameUid(uid)
                 : IsInstalled ? SH.ViewCardLaunchGameNeedsInGameLogin : SH.ViewCardLaunchGameStatusNotInstalled;
@@ -101,7 +172,8 @@ public sealed partial class GameLaunchEntry : ObservableObject
             string details = !IsInstalled || string.IsNullOrEmpty(ExecutablePath)
                 ? SH.ViewCardLaunchGamePathNotSet
                 : string.IsNullOrEmpty(Version) ? ExecutablePath : $"{Version} · {ExecutablePath}";
-            return AccountUid is { Length: > 0 } uid ? $"{SH.FormatViewCardLaunchGameUid(uid)}\n{details}" : details;
+            string account = AccountUid is { Length: > 0 } uid ? $"{SH.FormatViewCardLaunchGameUid(uid)}\n" : string.Empty;
+            return $"{account}{details}\n{string.Format(SH.ViewCardLaunchGameServerToolTip, TargetServerLabel)}";
         }
     }
 
@@ -147,8 +219,20 @@ public sealed partial class GameLaunchEntry : ObservableObject
         NotifyDerivedStateChanged();
     }
 
+    partial void OnServerIndexChanged(int value)
+    {
+        if (!suppressServerChanged)
+        {
+            TargetServerChanged?.Invoke(this, TargetServer);
+        }
+
+        NotifyDerivedStateChanged();
+    }
+
     private void NotifyDerivedStateChanged()
     {
+        OnPropertyChanged(nameof(IsOfficialSelected));
+        OnPropertyChanged(nameof(IsBilibiliSelected));
         OnPropertyChanged(nameof(DetailText));
         OnPropertyChanged(nameof(ActionText));
         OnPropertyChanged(nameof(CanLaunch));
